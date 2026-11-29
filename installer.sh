@@ -18,12 +18,18 @@ mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
 ln -sfn ../sons "$K/code/sons"
 python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
 
+# skill motion (risingjerry/motion-skill)
+if [ ! -d ~/.claude/skills/motion ]; then
+  git clone -q https://github.com/risingjerry/motion-skill.git ~/.claude/skills/motion
+  (cd ~/.claude/skills/motion && npm install --no-fund --no-audit && python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt)
+fi
+
 # méthode face cam (lourd : torch CPU)
 if [ "$1" = "--facecam" ]; then
   pip install --break-system-packages -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
   pip install --break-system-packages -q deepfilternet
   IO=$(python3 -c "import df,os;print(os.path.join(os.path.dirname(df.__file__),'io.py'))")
-  sed -i 's/^from torchaudio.backend.common import AudioMetaData$/AudioMetaData = object/' "$IO"
+  sed -i -E 's/^(\s*)from torchaudio\.backend\.common import AudioMetaData\s*$/\1AudioMetaData = object/' "$IO"
   if [ ! -d /root/dfmodels ]; then
     git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Rikorose/DeepFilterNet /root/dfsrc
     git -C /root/dfsrc sparse-checkout set models
