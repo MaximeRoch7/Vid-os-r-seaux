@@ -172,93 +172,23 @@ class Title:
             y += 118
 
 
-class MapAnim:
-    """Carte schématique du jour : côte, villes, tracé qui se dessine."""
-    LON0, LON1, LAT0, LAT1 = 114.80, 116.30, -33.80, -34.80
-    COAST = [(115.00, -33.52), (115.02, -33.62), (115.05, -33.80), (115.00, -33.95), (115.00, -34.10),
+# Carte du jour 3 (Margaret River -> Pemberton). Coordonnées approximatives ; tracé réel par RouteMap.
+J3_BOUNDS = (114.80, 116.30, -33.80, -34.80)
+J3_COAST = [(115.00, -33.52), (115.02, -33.62), (115.05, -33.80), (115.00, -33.95), (115.00, -34.10),
              (115.03, -34.22), (115.05, -34.30), (115.14, -34.37), (115.17, -34.32), (115.28, -34.33),
              (115.55, -34.42), (115.80, -34.60), (116.00, -34.83), (116.30, -34.95)]
-    PLACES = {'Margaret River': (115.075, -33.955), 'Bride Cave': (115.035, -34.05),
+J3_PLACES = {n: (lon, lat, 22, -20) for n, (lon, lat) in {'Margaret River': (115.075, -33.955), 'Bride Cave': (115.035, -34.05),
               'Boranup': (115.05, -34.15), 'Hamelin Bay': (115.03, -34.22), 'Jewel Cave': (115.10, -34.27),
-              'Nannup': (115.765, -33.98), 'Beedelup Falls': (115.86, -34.41), 'Pemberton': (116.03, -34.44)}
-    ROUTE = ['Margaret River', 'Bride Cave', 'Boranup', 'Hamelin Bay', 'Jewel Cave', 'Nannup',
+              'Nannup': (115.765, -33.98), 'Beedelup Falls': (115.86, -34.41), 'Pemberton': (116.03, -34.44)}.items()}
+J3_ROUTE = ['Margaret River', 'Bride Cave', 'Boranup', 'Hamelin Bay', 'Jewel Cave', 'Nannup',
              'Beedelup Falls', 'Pemberton']
 
-    def __init__(self, t0, t1, p_from, p_to, show_upto, title='JOUR 3'):
-        self.t0, self.t1, self.pf, self.pt, self.upto, self.title = t0, t1, p_from, p_to, show_upto, title
-        self.bx, self.by, self.bw, self.bh = 70, 330, 940, 860
-        self.static = self._static()
-        pts = [self.xy(*self.PLACES[n]) for n in self.ROUTE]
-        self.pts = pts
-        self.seglen = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
 
-    def xy(self, lon, lat):
-        x = self.bx + (lon - self.LON0) / (self.LON1 - self.LON0) * self.bw
-        y = self.by + (lat - self.LAT0) / (self.LAT1 - self.LAT0) * self.bh
-        return (x, y)
-
-    def _static(self):
-        im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        d = ImageDraw.Draw(im)
-        d.rounded_rectangle((self.bx - 20, self.by - 110, self.bx + self.bw + 20, self.by + self.bh + 20), 36,
-                            fill=OCEAN + (240,))
-        land = [self.xy(*p) for p in self.COAST] + [self.xy(116.4, -34.95), self.xy(116.4, -33.4),
-                                                      self.xy(115.0, -33.4)]
-        mask = Image.new('L', (W, H), 0)
-        ImageDraw.Draw(mask).polygon(land, fill=255)
-        box = Image.new('L', (W, H), 0)
-        ImageDraw.Draw(box).rounded_rectangle((self.bx - 20, self.by - 110, self.bx + self.bw + 20,
-                                               self.by + self.bh + 20), 36, fill=255)
-        from PIL import ImageChops
-        mask = ImageChops.multiply(mask, box)
-        landc = Image.new('RGBA', (W, H), SAND + (255,))
-        im.paste(landc, (0, 0), mask)
-        cl = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(cl).line([self.xy(*p) for p in self.COAST], fill=(255, 255, 255, 200), width=4)
-        im.paste(cl, (0, 0), ImageChops.multiply(cl.getchannel('A'), box))
-        d = ImageDraw.Draw(im)
-        d.text((self.bx + 10, self.by - 95), self.title, font=font(FONT_B, 54), fill=ACCENT)
-        d.text((self.bx + 300, self.by - 82), 'Margaret River – Pemberton', font=font(FONT_M, 36), fill=WHITE)
-        d.text(self.xy(114.86, -34.62), 'Océan Indien', font=font(FONT_M, 30), fill=SEA_LIGHT)
-        return im
-
-    def draw(self, base, t):
-        a = _alpha_in_out(t, self.t0, self.t1, 0.3, 0.35)
-        if a <= 0: return
-        k = ease_io((t - self.t0 - 0.3) / max(0.5, (self.t1 - self.t0 - 0.9)))
-        prog = self.pf + (self.pt - self.pf) * k  # en nb de segments
-        lay = self.static.copy()
-        d = ImageDraw.Draw(lay)
-        # tracé complet en pointillés pâles
-        for i in range(len(self.pts) - 1):
-            d.line([self.pts[i], self.pts[i + 1]], fill=LAND_EDGE + (255,), width=5)
-        # tracé parcouru
-        done = []
-        for i in range(len(self.pts) - 1):
-            if prog <= i: break
-            f = min(1, prog - i)
-            p0, p1 = self.pts[i], self.pts[i + 1]
-            done.append((p0, (p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f)))
-        for p0, p1 in done:
-            d.line([p0, p1], fill=ACCENT + (255,), width=10)
-        fl = font(FONT_B, 32)
-        for j, n in enumerate(self.ROUTE[:self.upto + 1]):
-            x, y = self.pts[j]
-            reached = prog >= j - 0.02
-            r = 13 if reached else 9
-            d.ellipse((x - r, y - r, x + r, y + r), fill=(ACCENT if reached else (255, 255, 255)) + (255,),
-                      outline=DARK + (255,), width=4)
-            tw = _text_w(d, n, fl)
-            tx = x + 22 if x < 700 or n == 'Nannup' else x - tw - 22
-            if n == 'Pemberton': tx = x - tw / 2; ty = y + 18
-            elif n == 'Beedelup Falls': tx = x - tw - 20; ty = y - 20
-            else: ty = y - 22
-            d.text((tx + 2, ty + 2), n, font=fl, fill=(0, 0, 0, 160))
-            d.text((tx, ty), n, font=fl, fill=WHITE if reached else (235, 235, 235))
-        if done:
-            x, y = done[-1][1]
-            d.ellipse((x - 20, y - 20, x + 20, y + 20), fill=WHITE + (255,), outline=ACCENT + (255,), width=6)
-        _paste(base, lay, 0, 40 * (1 - ease_out((t - self.t0) / 0.4)), a)
+def MapAnim(t0, t1, p_from, p_to, show_upto, title='JOUR 3'):
+    """Carte du jour 3, désormais une RouteMap (vraie côte, vraies routes)."""
+    from gfx4 import RouteMap   # import ici : gfx4 importe gfx
+    return RouteMap(t0, t1, p_from, p_to, show_upto, J3_BOUNDS, J3_COAST, J3_PLACES, J3_ROUTE, title=title,
+                    subtitle='Margaret River – Pemberton', sea='Océan Indien', sea_at=(114.86, -34.62))
 
 
 class EndCard:

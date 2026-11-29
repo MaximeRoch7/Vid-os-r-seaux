@@ -5,40 +5,105 @@ from PIL import Image, ImageDraw, ImageChops
 from engine import W, H, FPS, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io, run
 from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, _shadowed_text, WHITE
+import osm
 
 
 class RouteMap:
-    """Carte schématique d'une journée : côte, lieux, tracé qui se dessine (même DA que MapAnim).
-    places: {nom: (lon, lat, dx, dy)} — dx/dy = décalage de l'étiquette en px."""
+    """Carte d'une journée : vraie côte (OSM), tracé sur les vraies routes (OSRM) qui se dessine, lieux.
+    places: {nom: (lon, lat, dx, dy)} — dx/dy = décalage de l'étiquette en px. coast : côte dessinée à la
+    main, utilisée seulement si les données réelles manquent (real=False ou hors ligne sans cache).
+    Données © OpenStreetMap : mettre osm.ATTRIBUTION dans la description de la publication."""
     def __init__(self, t0, t1, p_from, p_to, show_upto, bounds, coast, places, route,
-                 title='JOUR 4', subtitle='', sea='Océan Austral', sea_at=None):
+                 title='JOUR 4', subtitle='', sea='Océan Austral', sea_at=None, real=True, roads=True):
         self.t0, self.t1, self.pf, self.pt, self.upto = t0, t1, p_from, p_to, show_upto
         self.LON0, self.LON1, self.LAT0, self.LAT1 = bounds
         self.coast, self.places, self.route = coast, places, route
         self.title, self.subtitle, self.sea, self.sea_at = title, subtitle, sea, sea_at
+        self.real, self.roads = real, roads
         self.bx, self.by, self.bw, self.bh = 70, 330, 940, 860
         self.static = self._static()
-        self.pts = [self.xy(*self.places[n][:2]) for n in route]
+        ll = [self.places[n][:2] for n in route]
+        self.paths = []
+        for i in range(len(ll) - 1):
+            r = None
+            if real and roads:
+                try: r = osm.route(ll[i], ll[i + 1])
+                except Exception as e: print('RouteMap : pas de tracé routier', route[i], '->', route[i + 1], e)
+            self.paths.append([self.xy(*p) for p in (r or [ll[i], ll[i + 1]])])
+        # chaque arrêt est posé là où la route passe vraiment (point accroché à la route par OSRM)
+        self.pts = [p[0] for p in self.paths] + [self.paths[-1][-1]] if self.paths else [self.xy(*ll[0])]
+        self.cum = [[0.0] + [sum(math.dist(p[j], p[j + 1]) for j in range(k)) for k in range(1, len(p))]
+                    for p in self.paths]
 
     def xy(self, lon, lat):
         return (self.bx + (lon - self.LON0) / (self.LON1 - self.LON0) * self.bw,
                 self.by + (lat - self.LAT0) / (self.LAT1 - self.LAT0) * self.bh)
 
+    def _land_mask(self, box_r):
+        mask = Image.new('L', (W, H), 0); d = ImageDraw.Draw(mask)
+        polys = []
+        if self.real:
+            try: polys = osm.land((self.LON0, self.LON1, self.LAT0, self.LAT1))
+            except Exception as e: print('RouteMap : pas de côte réelle', e)
+        rings = []
+        for g in polys:
+            for pg in getattr(g, 'geoms', [g]):
+                if pg.geom_type != 'Polygon': continue
+                d.polygon([self.xy(*c) for c in pg.exterior.coords], fill=255)
+                for hole in pg.interiors: d.polygon([self.xy(*c) for c in hole.coords], fill=0)
+                rings += [pg.exterior] + list(pg.interiors)
+        if not polys and self.coast:   # repli : côte dessinée à la main
+            c = self.coast
+            d.polygon([self.xy(*p) for p in c] + [self.xy(c[-1][0] + 1, c[-1][1]), self.xy(c[-1][0] + 1, self.LAT0 + 1),
+                                                    self.xy(c[0][0] - 1, self.LAT0 + 1), self.xy(c[0][0] - 1, c[0][1])], fill=255)
+            rings = [c]
+        return mask, rings
+
+    def _true_aspect(self):
+        """Élargit le cadre (jamais ne le coupe) pour que 1 km fasse autant de px en largeur qu'en hauteur."""
+        k = math.cos(math.radians((self.LAT0 + self.LAT1) / 2))
+        w, h = abs(self.LON1 - self.LON0) * k, abs(self.LAT1 - self.LAT0)
+        want = self.bw / self.bh
+        if w / h < want:
+            d = (h * want / k - abs(self.LON1 - self.LON0)) / 2 * (1 if self.LON1 > self.LON0 else -1)
+            self.LON0, self.LON1 = self.LON0 - d, self.LON1 + d
+        else:
+            d = (w / want - h) / 2 * (1 if self.LAT1 > self.LAT0 else -1)
+            self.LAT0, self.LAT1 = self.LAT0 - d, self.LAT1 + d
+
     def _static(self):
+        if self.real: self._true_aspect()
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         box_r = (self.bx - 20, self.by - 110, self.bx + self.bw + 20, self.by + self.bh + 20)
         ImageDraw.Draw(im).rounded_rectangle(box_r, 36, fill=OCEAN + (240,))
-        c = self.coast
-        land = [self.xy(*p) for p in c] + [self.xy(c[-1][0] + 1, c[-1][1]), self.xy(c[-1][0] + 1, self.LAT0 + 1),
-                                           self.xy(c[0][0] - 1, self.LAT0 + 1), self.xy(c[0][0] - 1, c[0][1])]
-        mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).polygon(land, fill=255)
+        mask, rings = self._land_mask(box_r)
         box = Image.new('L', (W, H), 0); ImageDraw.Draw(box).rounded_rectangle(box_r, 36, fill=255)
         mask = ImageChops.multiply(mask, box)
         im.paste(Image.new('RGBA', (W, H), SAND + (255,)), (0, 0), mask)
-        cl = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(cl).line([self.xy(*p) for p in c], fill=(255, 255, 255, 200), width=4)
+        span_km = 111 * max(abs(self.LAT1 - self.LAT0),
+                            abs(self.LON1 - self.LON0) * math.cos(math.radians((self.LAT0 + self.LAT1) / 2)))
+        # shortcut: fleuves Natural Earth trop simplifiés sous 120 km de cadre (décalage visible) ; tracé exact = Overpass, bloqué ici
+        if self.real and span_km >= 120:
+            try: rivers, lakes = osm.water((self.LON0, self.LON1, self.LAT0, self.LAT1))
+            except Exception as e: rivers, lakes = [], []; print('RouteMap : pas de fleuves ni de lacs', e)
+            wl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dw = ImageDraw.Draw(wl)
+            for g in lakes:
+                for pg in getattr(g, 'geoms', [g]):
+                    if pg.geom_type == 'Polygon': dw.polygon([self.xy(*c) for c in pg.exterior.coords], fill=OCEAN + (255,))
+            for g in rivers:
+                for ln in getattr(g, 'geoms', [g]):
+                    if ln.geom_type == 'LineString':
+                        dw.line([self.xy(*c) for c in ln.coords], fill=OCEAN + (255,), width=5, joint='curve')
+            im.paste(wl, (0, 0), ImageChops.multiply(wl.getchannel('A'), box))
+        cl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); dc = ImageDraw.Draw(cl)
+        for r in rings:
+            pts = [self.xy(*c[:2]) for c in getattr(r, 'coords', r)]
+            if len(pts) > 1: dc.line(pts, fill=(255, 255, 255, 200), width=3, joint='curve')
         im.paste(cl, (0, 0), ImageChops.multiply(cl.getchannel('A'), box))
         d = ImageDraw.Draw(im)
+        if self.real:   # bandeau encre : titre lisible quelle que soit la côte dessous
+            d.rounded_rectangle((box_r[0], box_r[1], box_r[2], self.by - 24), 36, fill=DARK + (245,))
+            d.rectangle((box_r[0], self.by - 60, box_r[2], self.by - 24), fill=DARK + (245,))
         d.text((self.bx + 10, self.by - 95), self.title, font=font(FONT_B, 54), fill=ACCENT)
         tw = _text_w(d, self.title, font(FONT_B, 54))
         d.text((self.bx + 40 + tw, self.by - 82), self.subtitle, font=font(FONT_M, 36), fill=WHITE)
@@ -46,21 +111,34 @@ class RouteMap:
             d.text(self.xy(*self.sea_at), self.sea, font=font(FONT_M, 30), fill=SEA_LIGHT)
         return im
 
+    def _partial(self, i, f):
+        """Les f premiers (0..1) du tracé i, en longueur réelle."""
+        p, c = self.paths[i], self.cum[i]
+        L = c[-1] * f
+        out = [p[0]]
+        for j in range(1, len(p)):
+            if c[j] >= L:
+                seg = c[j] - c[j - 1]
+                k = (L - c[j - 1]) / seg if seg else 1
+                out.append((p[j - 1][0] + (p[j][0] - p[j - 1][0]) * k, p[j - 1][1] + (p[j][1] - p[j - 1][1]) * k))
+                return out
+            out.append(p[j])
+        return out
+
     def draw(self, base, t):
         a = _alpha_in_out(t, self.t0, self.t1, 0.3, 0.35)
         if a <= 0: return
         k = ease_io((t - self.t0 - 0.3) / max(0.5, (self.t1 - self.t0 - 0.9)))
         prog = self.pf + (self.pt - self.pf) * k
         lay = self.static.copy(); d = ImageDraw.Draw(lay)
-        for i in range(len(self.pts) - 1):
-            d.line([self.pts[i], self.pts[i + 1]], fill=LAND_EDGE + (255,), width=5)
-        done = []
-        for i in range(len(self.pts) - 1):
+        for p in self.paths:
+            d.line(p, fill=LAND_EDGE + (255,), width=5, joint='curve')
+        head = None
+        for i in range(len(self.paths)):
             if prog <= i: break
-            f = min(1, prog - i); p0, p1 = self.pts[i], self.pts[i + 1]
-            done.append((p0, (p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f)))
-        for p0, p1 in done:
-            d.line([p0, p1], fill=ACCENT + (255,), width=10)
+            part = self._partial(i, min(1, prog - i))
+            if len(part) > 1: d.line(part, fill=ACCENT + (255,), width=10, joint='curve')
+            head = part[-1]
         fl = font(FONT_B, 32)
         for j, n in enumerate(self.route[:self.upto + 1]):
             x, y = self.pts[j]; reached = prog >= j - 0.02; r = 13 if reached else 9
@@ -69,13 +147,44 @@ class RouteMap:
             dx, dy = self.places[n][2:4]
             tx, ty = x + dx, y + dy
             if dx < 0: tx = x + dx - _text_w(d, n, fl)
+            if tx + _text_w(d, n, fl) > self.bx + self.bw + 10: tx = x - abs(dx) - _text_w(d, n, fl)  # bord droit
+            tx = max(tx, self.bx - 10)
             d.text((tx + 2, ty + 2), n, font=fl, fill=(0, 0, 0, 160))
             d.text((tx, ty), n, font=fl, fill=WHITE if reached else (235, 235, 235))
-        if done:
-            x, y = done[-1][1]
+        if head:
+            x, y = head
             d.ellipse((x - 20, y - 20, x + 20, y + 20), fill=WHITE + (255,), outline=ACCENT + (255,), width=6)
         _paste(base, lay, 0, 40 * (1 - ease_out((t - self.t0) / 0.4)), a)
 
+
+def RealMap(t0, t1, stops, title, subtitle='', p_from=0, p_to=None, show_upto=None, labels=None,
+            offsets=None, sea=None, sea_at=None, pad=0.15, tall=False):
+    """Carte d'itinéraire à partir des seuls noms de lieux (géocodés par Nominatim, puis tracé routier OSRM).
+    stops : ['Adelaide Arcade, Adelaide', 'Murray Bridge, South Australia'] — nom précis + région.
+    labels : noms affichés (défaut : avant la première virgule). offsets : {nom affiché: (dx, dy)}.
+    Le cadre englobe tout le trajet réel avec une marge pad. Regarder le rendu : étiquettes à reposer
+    avec offsets si elles se chevauchent. Données © OpenStreetMap (osm.ATTRIBUTION en description)."""
+    ll = []
+    for q in stops:
+        c = osm.geocode(q)
+        if not c: raise ValueError(f'lieu introuvable : {q!r} (préciser la ville, la région, le pays)')
+        ll.append(c)
+    names = labels or [q.split(',')[0].strip() for q in stops]
+    offsets = offsets or {}
+    pts = list(ll)
+    for a, b in zip(ll, ll[1:]):
+        pts += osm.route(a, b) or []
+    lo0, lo1 = min(p[0] for p in pts), max(p[0] for p in pts)
+    la0, la1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    m = pad * max(lo1 - lo0, la1 - la0, 0.02)
+    bounds = (lo0 - m, lo1 + m, la1 + m, la0 - m)      # nord en haut
+    places = {n: (c[0], c[1]) + tuple(offsets.get(n, (22, -20))) for n, c in zip(names, ll)}
+    n = len(names) - 1
+    cls = RouteMap
+    if tall:
+        from gfx15 import TallRouteMap as cls
+    return cls(t0, t1, p_from, n if p_to is None else p_to, n if show_upto is None else show_upto, bounds, [],
+               places, names, title=title, subtitle=subtitle, sea=sea or '', sea_at=sea_at)
 
 # Données de la carte du jour 4 (Pemberton → Albany), coordonnées approximatives.
 J4_BOUNDS = (115.90, 118.05, -34.20, -35.62)

@@ -32,6 +32,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 - **Openverse** : `python3 kit/outils/openverse.py search|get "mots" [DOSSIER] [--n N] [--min S] [--max S]`, directement depuis la session (plus besoin de Firecrawl ni de faire télécharger l'utilisateur). Filtre CC0 / domaine public revérifié sur chaque résultat, un `.json` de provenance à côté de chaque fichier. Plafond de 20 résultats par recherche.
 - **Skill motion** (`~/.claude/skills/motion`) : pour une animation que le kit ne sait pas faire (logo, schéma animé, morphing de formes, 3D CSS). Toujours en vertical : `size: [1080, 1920]` dans `MotionKit.define` et `#stage` en 1080 × 1920 px, rendu `node scripts/render.mjs video page.html out.mp4 --scale 1` (vérifié : 1080 × 1920, 30 i/s). Couleurs et police de la DA du kit, pas celles du template. La vidéo sortie, muette, entre au montage comme un plan vidéo (`kind: 'v'`), sans étalonnage. Sans compte ni quota.
 - **ffmpeg** : `vidstabdetect` / `vidstabtransform` (stabilisation en deux passes), `scdet` (coupes dans un long rush), `tonemap` / `zscale` disponibles.
+- **Cartes réelles** (`kit/code/osm.py`, utilisé par `RouteMap` et `RealMap` de `gfx4`) : côte réelle (polygones de terres OpenStreetMap), tracé qui suit les vraies routes (calcul d'itinéraire OSRM), lieux trouvés par leur nom (Nominatim), fleuves et lacs Natural Earth dès que le cadre couvre au moins 120 km (en dessous ils seraient décalés : ils n'apparaissent pas). Une étape à plus de 2 km d'une route (île, bateau, sentier) est tracée en ligne droite. Proportions vraies (1 km = autant de px en largeur qu'en hauteur). Réponses en cache dans `kit/cartes/cache/`, à commiter.
 - **Méthode face cam (en test)** : `rembg[cpu]` (`u2net_human_seg`), `uniface`, DeepFilterNet3 dans `/root/dfmodels/DeepFilterNet3`, installés par `installer.sh --facecam`.
 - **En option seulement**, si l'utilisateur le demande pour ce montage : invideo, HyperFrames, Adobe, Canva. Ne jamais les réclamer ni attendre après eux ; signaler tout filigrane, export limité ou refus de rendu.
 - Tu peux recommander tout outil gratuit utile. Si une étape dans un logiciel tiers gratuit est nécessaire après ton travail, la signaler en précisant l'étape.
@@ -88,7 +89,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
   3. `earshot find FICHIER "description" --top 3` pour choisir le meilleur passage ;
   4. ajouter au kit un extrait de 40 s : `kit/sons/NOM_cc0.mp3` avec son `.json` de provenance, puis `python3 kit/outils/real-sfx/scripts/setup.py add-library kit kit/sons --tier main --index`, commit et push.
   - Si un téléchargement échoue : donner à l'utilisateur, en une seule liste par montage avec le premier rendu, le titre et le lien de chaque son à télécharger et à joindre.
-- **Licences** : CC0 ou domaine public uniquement, pour les sons, images et musiques. Jamais rien qui oblige à créditer quelqu'un.
+- **Licences** : CC0 ou domaine public uniquement, pour les sons, images et musiques. Jamais rien qui oblige à créditer quelqu'un. **Seule exception, choisie par l'utilisateur : les cartes**, faites avec des données OpenStreetMap (ODbL), qui imposent la mention `osm.ATTRIBUTION` (« Carte : données © OpenStreetMap, openstreetmap.org/copyright ») dans la description de chaque publication qui montre une carte (voir « Textes de publication »). Rien à l'écran.
 - **Placement et niveaux** : real-sfx (`mix.py`, puis `critique.py` et `levels.py`), `--voice-safe` sous la voix off. Un son d'ambiance réel passe par `earshot measure` avant d'être placé (niveau, bruit de fond).
 
 ## Voix off
@@ -153,7 +154,7 @@ S'ajoute à la méthode voix off seule, qui reste valable : ne rien retirer de l
 - À chaque nouveau sujet ou nouvelle journée, proposer au moins un élément nouveau qui sert la scène, dans la DA du kit : compteur, jauge, comparaison d'échelle, split-screen, loupe sur un détail, carte d'identité d'un animal, ligne du temps, tirage photo qui se développe, transition par masque… Un morphing ou une animation de forme hors de portée de PIL se fait avec le skill motion (voir « Outils »).
 - Un élément nouveau apporte une information ou une émotion, pas seulement de la décoration. 1 ou 2 nouveautés fortes par partie au maximum.
 - Un élément utilisé dans une série reste identique dans les parties suivantes du même sujet. Un fil rouge d'une série revient à chaque étape avec le même aspect.
-- Pour une vraie carte (rues, relief), vérifier d'abord si l'accès aux tuiles cartographiques est possible ; sinon, carte schématique du kit, sans préciser visuellement qu'elle l'est.
+- **Carte d'un trajet** : `gfx4.RealMap(t0, t1, ['Lieu précis, région', ...], 'JOUR X', 'Départ – Arrivée', labels=[...])` à partir des noms des lieux (vérifier sur le rendu que chaque point est au bon endroit : un nom ambigu se géocode ailleurs ; préciser la région ou le pays). Options : `offsets` pour décaler une étiquette, `sea`/`sea_at` pour nommer une mer (posée sur la vraie mer), `tall=True` pour un trajet nord-sud, `p_from`/`p_to`/`show_upto` pour dérouler le trajet sur plusieurs plans. Les cartes de jours déjà faites (`MapJ4` à `MapJ15`, `MapAnim`, `TripMap`) passent par la même `RouteMap` : vraie côte et vraies routes ; leurs étiquettes de mer, posées sur l'ancienne côte approximative, sont à vérifier avant réemploi. Une carte reste dans la DA (lagon, eucalyptus, mandarine) : jamais de tuiles de carte toutes faites.
 - Chaque nouvel élément rejoint le kit du repo avec son aperçu (voir « Kit montage »).
 
 ## Miniature (premier plan)
@@ -187,6 +188,7 @@ Vérifiés par commande, jamais de mémoire :
 - `critique.py` de real-sfx lancé sur le mix, avertissements lus ;
 - teasings de la partie précédente payés, teasing de fin présent, quatre appels à l'engagement présents ;
 - aucune musique, aucun son à créditer ;
+- carte : chaque point au bon endroit, aucune étiquette qui se chevauche ou sort du cadre, noms de mer sur la mer ; mention `osm.ATTRIBUTION` présente dans chaque description de la page de publication ;
 - miniature : planche `check()` regardée, image en premier plan (0,2 s), fichier `JX_PY_miniature_bulle.jpg` identique joint au rendu final ;
 - page de publication : `pubpage.check` réussi (chaque champ dans sa limite et à au moins 90 %, compté en UTF-16 : un emoji compte 2 ; hashtags comptés par champ), ordre respecté.
 
@@ -195,6 +197,8 @@ Un contrôle qui échoue : corriger et refaire, sans envoyer. Dire les résultat
 ## Textes de publication
 
 **Utiliser toute la capacité de chaque champ** : au moins 90 % de la limite, sans la dépasser. Contenu utile uniquement : hook dans les premiers mots, histoire et anecdotes de chaque lieu (faits vérifiés), itinéraire, conseils pratiques, question pour les commentaires, appels à l'engagement. Pas de répétition ni de liste de mots-clés. Limites à confirmer sur chaque plateforme.
+
+**Partie avec une carte** : la mention `osm.ATTRIBUTION` (60 caractères) va à la fin de la légende TikTok, de la publication Meta, de la description Snapchat, de la description YouTube et de la description Bulle, et compte dans leurs limites. Pas dans les titres.
 
 **Ordre de publication de l'utilisateur, à respecter tel quel** :
 
@@ -227,4 +231,5 @@ Facebook Reels : 90 s maximum si la vidéo est enregistrée dans l'application F
 - La transcription turbo n'a été comparée à small que sur une voix de synthèse.
 - Un gros téléchargement Google Drive (plusieurs Go) à travers le proxy de la session n'a pas été testé.
 - La DA Boussole n'a été vue que sur des photos CC0 : vérifier la lisibilité du mandarine sur les premiers vrais rushes (ciel clair, sable) et le dire à l'utilisateur.
+- Le serveur public d'OSRM (router.project-osrm.org) est un service de démonstration, sans garantie : s'il ne répond pas, `RouteMap` trace des lignes droites et le signale ; le cache évite de le rappeler pour une carte déjà faite.
 - Je n'entends pas : les contrôles de voix, de son et de synchronisation sont des mesures et des estimations de modèles ; l'utilisateur fait l'écoute finale.

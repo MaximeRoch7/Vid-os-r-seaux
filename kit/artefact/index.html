@@ -133,6 +133,7 @@ a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
       <tr><td data-l="Étape">Voix off</td><td data-l="Outil">Whisper large-v3-turbo dans <code>voicecut</code></td><td data-l="Apport">Texte plus juste que small, mêmes temps de mots calés sur la parole.</td></tr>
       <tr><td data-l="Étape">Bruitages</td><td data-l="Outil">earshot 1.0, real-sfx, uisfx</td><td data-l="Apport">Sons générés, écoutés par modèle, placés et dosés.</td></tr>
       <tr><td data-l="Étape">Sons réels</td><td data-l="Outil"><code>kit/outils/openverse.py</code></td><td data-l="Apport">Téléchargement direct, licence et provenance gardées.</td></tr>
+      <tr><td data-l="Étape">Cartes</td><td data-l="Outil"><code>kit/code/osm.py</code> : OSM, OSRM, Natural Earth</td><td data-l="Apport">Vraie côte, tracé sur les vraies routes, fleuves au-delà de 120 km. Mention « Carte : données © OpenStreetMap » dans chaque description.</td></tr>
       <tr><td data-l="Étape">Aperçus</td><td data-l="Outil"><code>kit/outils/apercus.py</code></td><td data-l="Apport">Refait cette planche depuis le code après chaque changement.</td></tr>
     </tbody>
   </table></div>
@@ -149,8 +150,9 @@ const E=[
  ['subs','Subs','gfx','Sous-titres mot à mot'],
  ['endcard','EndCard','gfx','Fin de partie et teasing'],
  ['archive','Archive','gfx','Photo d\'archive en tirage'],
- ['map','MapAnim','gfx','Carte du jour, tracé qui se dessine'],
- ['routemap','RouteMap','gfx4 · gfx15','Itinéraire sur carte réelle'],
+ ['map','MapAnim','gfx','Carte du jour 3, vraie côte et vraies routes'],
+ ['routemap','RouteMap','gfx4 · gfx15','Itinéraire : côte OSM, tracé routier OSRM'],
+ ['realmap','RealMap','gfx4','Carte faite à partir des seuls noms de lieux'],
  ['odometer','Odometer','gfx4','Compteur kilométrique'],
  ['height','HeightGauge','gfx4','Jauge de hauteur et repères'],
  ['checklist','Checklist','gfx5','Liste qui se coche'],
