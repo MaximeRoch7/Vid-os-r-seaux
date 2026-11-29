@@ -19,20 +19,11 @@ mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
 ln -sfn ../sons "$K/code/sons"
 python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
 
-# Whisper small (modèle actuel de words.py), téléchargé ici au lieu d'être joint
+# Whisper pour voicecut.transcribe : turbo (défaut du skill montage-cloud) et small (ancien circuit)
 mkdir -p /root/models
-[ -f /root/models/ggml-small-q8_0.bin ] || curl -fsSL -o /root/models/ggml-small-q8_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q8_0.bin
-
-# WhisperX (words_x.py), dans son propre venv pour ne pas toucher au torch de DeepFilterNet
-if [ ! -x /root/asr/bin/python ]; then
-  python3 -m venv /root/asr && /root/asr/bin/pip install -q whisperx
-fi
-# le téléchargeur NLTK refuse le proxy de la session : fichier récupéré à la main
-if [ ! -d /root/nltk_data/tokenizers/punkt_tab ]; then
-  mkdir -p /root/nltk_data/tokenizers
-  curl -fsSL -o /tmp/punkt_tab.zip https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/tokenizers/punkt_tab.zip
-  unzip -oq /tmp/punkt_tab.zip -d /root/nltk_data/tokenizers
-fi
+for m in large-v3-turbo-q8_0 small-q8_0; do
+  [ -f /root/models/ggml-$m.bin ] || curl -fsSL -o /root/models/ggml-$m.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$m.bin
+done
 
 # graphify (graphe du code)
 command -v uv >/dev/null || pip install --break-system-packages -q uv

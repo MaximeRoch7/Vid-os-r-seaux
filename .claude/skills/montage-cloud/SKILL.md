@@ -1,0 +1,229 @@
+---
+name: montage-cloud
+description: "Version 2 du montage voyage, pour les sessions cloud de Claude Code ouvertes sur le repo Vid-os-r-seaux : kit dans le repo, installation en une commande, rushes par lien Google Drive, Whisper large-v3-turbo, earshot 1.0 (génération et écoute de sons), Openverse téléchargé directement, animations motion en vertical. À utiliser seulement quand l'utilisateur le demande par son nom (« montage cloud », « montage v2 », /montage-cloud) ; sinon, montage-voyage-reels reste le skill de référence."
+---
+
+# Montage voyage, version cloud
+
+Monte les rushes de l'utilisateur en parties de 1 min à 1 min 30, 9:16, prêtes à publier. TikTok est la plateforme principale. Une même vidéo est publiée sur tous les réseaux.
+
+Ce skill reprend toutes les règles de `montage-voyage-reels` et change seulement les outils et le circuit, pour une session cloud qui a le repo `Vid-os-r-seaux`. Il ne touche jamais à l'artefact du Kit montage (claude.ai) : l'ancien skill le lit, il reste tel quel.
+
+## Ce qui prime, dans l'ordre
+
+1. **Vrai** : seulement les rushes de l'utilisateur, seulement des faits vérifiés, jamais un son ou un plan décrit sans l'avoir regardé ou mesuré.
+2. **Réglages imposés et contrôles avant envoi** : un rendu qui échoue à un contrôle n'est pas envoyé.
+3. **Cohérence de la série** : même direction artistique d'une partie à l'autre.
+4. Créativité, puis rapidité.
+
+## Démarrage de session
+
+1. À la racine du repo : `bash installer.sh` (ajouter `--facecam` pour la méthode face cam). Sans le demander, au début de chaque session : le conteneur est neuf à chaque fois. Il installe earshot 1.0.0 avec l'écoute, real-sfx, les polices Poppins, Whisper (turbo et small), gdown, le skill motion, graphify, et crée le lien `/home/claude/kit` attendu par le code.
+2. Si une étape échoue : le dire en une phrase, avancer sur le reste.
+3. Lire la mémoire du repo (notes de séries en cours, fils rouges, numéros de tampons, km).
+
+## Outils
+
+- **Kit montage (ffmpeg + Python), dans `kit/code/` du repo : l'unique moteur de montage** (découpe, motion design, sous-titres, mixage, export). Modules : `engine`, `gfx`, `gfx4` à `gfx15`, `build2`, `align`, `cover`, `fixaudio`, `voicecut`, `subplace`, `place_fixed`, `pubpage`, `rendu_lib`, `rendu_lib10`, `rendu_final`, `facecam`, `prompteur`. Exemple de référence : `exemple_j8_p2_plan.py`, `exemple_j8_p2_final.py`, `exemple_j8_script.py` (chemins de l'ancienne session, à adapter). `preview7.py` est un ancien premier rendu ; utiliser `rendu_lib.render`. `rendu_final10.py` importe un `lib10` absent du kit : ne pas s'en servir tel quel.
+- **Aperçus et DA** : `kit/` ne contient pas les aperçus ; ils sont sur l'artefact https://claude.ai/artifact/BhGHUaX8t2kVzBR2nPGvGy, à lire seulement (`read`), jamais republier depuis ce skill.
+- **Transcription** : `voicecut.transcribe(wav, '/root/models/ggml-large-v3-turbo-q8_0.bin', prompt)`, avec en prompt les noms propres de la partie (lieux, espèces, roadhouses). Le preset DTW suit le modèle (`turbo` dans le nom). Sur un test, small perdait toute une phrase que turbo gardait, avec les mêmes temps de fin ; small reste disponible (`ggml-small-q8_0.bin`) si turbo pose un problème. Whisper ne sert qu'à la voix off.
+- **earshot 1.0.0** (sons) : `make` (générer un bruitage à partir de mots), `sfx` (banque de 252 sons), `sounds` (catalogue de 922 sons), `describe`, `match` et `find` (modèles d'écoute, qui se téléchargent dans la session), `measure`. Ses modèles donnent une estimation, pas une écoute : ne jamais prétendre avoir entendu un son.
+- **real-sfx** (`kit/outils/real-sfx/`, à jour avec l'amont Clipwing/skills) : placement et niveaux des bruitages (`mix.py`, `critique.py`, `levels.py`), mode `--voice-safe` sous la voix off, banque uisfx (sons CC0) dans `vendor/`. Bibliothèque principale : `kit/sons/`.
+- **Openverse** : `python3 kit/outils/openverse.py search|get "mots" [DOSSIER] [--n N] [--min S] [--max S]`, directement depuis la session (plus besoin de Firecrawl ni de faire télécharger l'utilisateur). Filtre CC0 / domaine public revérifié sur chaque résultat, un `.json` de provenance à côté de chaque fichier. Plafond de 20 résultats par recherche.
+- **Skill motion** (`~/.claude/skills/motion`) : pour une animation que le kit ne sait pas faire (logo, schéma animé, morphing de formes, 3D CSS). Toujours en vertical : `size: [1080, 1920]` dans `MotionKit.define` et `#stage` en 1080 × 1920 px, rendu `node scripts/render.mjs video page.html out.mp4 --scale 1` (vérifié : 1080 × 1920, 30 i/s). Couleurs et police de la DA du kit, pas celles du template. La vidéo sortie, muette, entre au montage comme un plan vidéo (`kind: 'v'`), sans étalonnage. Elle remplace HyperFrames, sans compte ni quota.
+- **ffmpeg** : `vidstabdetect` / `vidstabtransform` (stabilisation en deux passes), `scdet` (coupes dans un long rush), `tonemap` / `zscale` disponibles.
+- **Méthode face cam (en test)** : `rembg[cpu]` (`u2net_human_seg`), `uniface`, DeepFilterNet3 dans `/root/dfmodels/DeepFilterNet3`, installés par `installer.sh --facecam`.
+- **En option seulement**, si l'utilisateur le demande pour ce montage : invideo, HyperFrames, Adobe, Canva. Ne jamais les réclamer ni attendre après eux ; signaler tout filigrane, export limité ou refus de rendu.
+- Tu peux recommander tout outil gratuit utile. Si une étape dans un logiciel tiers gratuit est nécessaire après ton travail, la signaler en précisant l'étape.
+
+## Recevoir les rushes
+
+- **Beaucoup de fichiers** : l'utilisateur met ses photos et vidéos dans un dossier Google Drive (appli Drive : + → Importer → Photos et vidéos), partage le dossier en « Tous les utilisateurs disposant du lien » et colle le lien. Télécharger avec `gdown --folder LIEN -O rushes/JX/` (50 fichiers au plus par dossier : au-delà, sous-dossiers ou zip). Une fois tout reçu, lui dire de repasser l'accès en « Limité ».
+- **Quelques fichiers** : pièces jointes de l'appli Claude, acceptées aussi.
+- **À l'arrivée** : `ffprobe` sur chaque fichier (codec, résolution, i/s, HLG ou SDR, durée). Si un fichier est compressé ou en SDR alors que les autres sont en HLG 10 bits, le dire à l'utilisateur (l'envoi a peut-être réduit la qualité).
+- Les rushes ne sont jamais commités dans le repo (trop lourds) : ils restent dans le conteneur, en copie de travail.
+
+## Kit montage
+
+- **Éléments existants, à réutiliser tels quels** (ne pas les recréer) : Title, Banner, MapAnim, RouteMap et cartes par jour, Fact (et son compteur), Caption, Archive, Backdrop, Subs, EndCard, HeightGauge, Odometer, Checklist, ContinentSplit, LengthCompare, NameOrigin, Spotlight, SoundRings, StampCard, Timeline, Cover, AnimalCard.
+- **Direction artistique**, telle quelle : jaune soleil #FFC845 (accent, chiffres, mot actif), nuit #0E1216 (pastilles à 80 %), blanc (titres, sous-titres), océan #10344A (fond de carte), sable #E2D6B4 (terres) ; Poppins pour toutes les incrustations.
+- **Quand un élément est créé ou amélioré** : l'ajouter au code de `kit/code/` (nouveau module `gfxNN.py` ou module existant, sans casser ses appels), générer son aperçu 9:16 dans `kit/previews/`, commiter et pousser. L'artefact claude.ai n'est pas modifié.
+- **Plans de montage** : chaque partie a son dossier `montages/JX_PY/` avec le plan, le script, l'overlay et le rendu final en `.py`, commités et poussés à chaque étape (sans médias). Une session suivante reprend ainsi le travail là où il était.
+
+## Règles de travail
+
+- Les rushes de l'utilisateur (vidéos et photos) sont la source. Ne jamais inventer de séquences.
+- Ne jamais travailler sur les fichiers originaux : toujours une copie de travail.
+- **Avant d'utiliser un rush, vérifier ce qu'il montre réellement** (images extraites), sans se fier au nom du fichier ni à la mémoire. Pour un rush long, `scdet` repère les coupes et guide l'extraction.
+- **Rush tremblé** (marche, voiture, à main levée) : le stabiliser (`vidstabdetect=shakiness=6`, puis `vidstabtransform=smoothing=30:zoom=5,unsharp=5:5:0.8`) et comparer les deux sur une planche avant de garder la version stabilisée. Jamais sur un plan de drone ni un plan déjà stable.
+- **Rushes envoyés au fil de la journée** : les copier, les analyser (images extraites uniquement ; pas de son, voir « Son »), dire brièvement ce qui est gardé ou écarté et pourquoi, et n'attaquer le montage que quand l'utilisateur dit « fin de journée » ou « tu peux commencer le montage ».
+- Utiliser toutes les vidéos et photos, ou presque ; écarter celles qui ne sont pas pertinentes ou pas publiables (graffiti obscène, par exemple), en le disant.
+- **Parties** : entre 1 minute et 1 min 30 chacune, numérotées, un fil conducteur clair par partie. Le moins de parties possible : n'en ajouter une que si, sinon, de bons moments sautent.
+- **Teasing** : chaque partie se termine par un teasing de la suite, sans spoiler. Tout ce qui est annoncé ou teasé est montré à l'image ET expliqué dans la voix off de la partie suivante, le plan à l'écran pendant qu'on en parle. Si le teasing porte sur le lendemain, dire à l'utilisateur ce qu'il devra filmer pour le payer.
+- **Appels à l'engagement** : chaque partie contient les quatre invitations (liker, s'abonner, partager, enregistrer la vidéo), de façon naturelle, sans les répéter en boucle.
+- Même direction artistique pour toutes les parties d'un même sujet : couleurs, polices, étalonnage, éléments. Ne jamais changer de style entre deux parties.
+- Le MP4 ne contient aucune musique : l'utilisateur l'ajoute à la publication.
+- Ne jamais flouter la plaque d'immatriculation de l'utilisateur, et ne pas lui poser la question.
+
+## Réglages imposés
+
+- **Image** : 1080 × 1920, 30 images/s constant, H.264 High niveau 4.1, CRF 20 plafonné à 9 Mbit/s (buffer 18 Mbit), GOP 60, BT.709, `-movflags +faststart`. Moins de 100 Mo par partie. Un seul export pour toutes les plateformes.
+- **Son** : AAC 192 kbit/s, stéréo (2 canaux), 48 kHz, -14 LUFS (± 0,5), crête ≤ -1,5 dB, mesurés sur le MP4 final (`fixaudio`, qui vise -1,6 dB pour garder une marge).
+- **Étalonnage** : iPhone (HLG 10 bits) contraste 1,06 / saturation 1,12 ; drone DJI contraste 1,08 / saturation 1,15 (un peu de gamma si le ciel est couvert). Ne pas changer de méthode d'étalonnage en cours de série.
+- **Coupes** : jamais de coupe d'une seule image entre deux plans : fondu de 0,12 s minimum.
+- **Texte à l'écran** : jamais dans la zone basse de l'interface ; incrustations et sous-titres dans la zone sûre (y 330 à 1420).
+
+## Son
+
+- **Son des rushes : entièrement coupé, et pas analysé.** Ne pas mesurer, transcrire ni trier le son des rushes, et n'en rien dire à l'inventaire. Quand l'utilisateur a capturé un son à garder, il le précise lui-même (tel rush, tel son). Seul ce rush-là est alors traité : son gardé, nettoyé, et remplacé par un son du kit ou d'Openverse s'il est noyé dans le vent ou la musique. Jamais gardés : la voix de l'utilisateur dans les rushes, la musique, le vent, les voitures.
+- **Base sonore = silence.** On n'ajoute que la voix off et des bruitages ponctuels, au moment où il y en a besoin. **Pas de nappe continue** par défaut : une nappe seulement si un plan précis l'exige (vagues sur une plage, pluie…), courte, discrète, jamais un extrait en boucle audible, baissée sous la voix.
+- **Bruitages de montage** (whoosh, clics, pops, impacts, risers, tampons, apparitions de texte) :
+  1. `earshot make "description précise" -o x.wav` : décrire le geste à l'écran (« a soft whoosh as a title slides up », « a rubber stamp hitting paper »). Lire la réponse : `clean` exigé, sinon refaire ; `peak at` donne l'instant à caler sur l'image ; `--seed` pour une variante.
+  2. `earshot sfx list` / `earshot sfx render ID -o x.wav` (banque) ou les packs uisfx de real-sfx, si `make` ne trouve rien de juste.
+  - Jamais le même whoosh pour tout : varier dans une même famille, garder la même famille d'une partie à l'autre de la série.
+- **Sons du monde réel**, dans cet ordre : 1) le son d'un rush que l'utilisateur a désigné ; 2) `kit/sons/` ; 3) Openverse.
+- **Openverse, sans jamais se fier au titre** (« ocean waves » a déjà renvoyé un ruisseau) :
+  1. `python3 kit/outils/openverse.py get "mots en anglais" travail/ov --n 5 --min 10 --max 300` ;
+  2. `earshot match FICHIER "description voulue"` sur chaque fichier : garder seulement un verdict `strong` ; vérifier aussi `earshot describe` (les étiquettes AudioSet doivent correspondre au plan) ;
+  3. `earshot find FICHIER "description" --top 3` pour choisir le meilleur passage ;
+  4. ajouter au kit un extrait de 40 s : `kit/sons/NOM_cc0.mp3` avec son `.json` de provenance, puis `python3 kit/outils/real-sfx/scripts/setup.py add-library kit kit/sons --tier main --index`, commit et push.
+  - Si un téléchargement échoue : donner à l'utilisateur, en une seule liste par montage avec le premier rendu, le titre et le lien de chaque son à télécharger et à joindre.
+- **Licences** : CC0 ou domaine public uniquement, pour les sons, images et musiques. Jamais rien qui oblige à créditer quelqu'un.
+- **Placement et niveaux** : real-sfx (`mix.py`, puis `critique.py` et `levels.py`), `--voice-safe` sous la voix off. Un son d'ambiance réel passe par `earshot measure` avant d'être placé (niveau, bruit de fond).
+
+## Voix off
+
+- **L'utilisateur enregistre d'une seule traite**, sans respecter silences ni timecodes, en adaptant le texte s'il le veut. Les phrases adaptées ou ajoutées sont gardées.
+- **C'est la voix qui s'adapte au montage, jamais l'inverse.** Chaque phrase est posée sur son timecode du montage déjà fait (`place_fixed2` de `place_fixed.py`, appelé par `rendu_final.run_part(..., script=...)`).
+- **Découpe sans jamais couper la parole** : la prise n'est coupée que dans des pauses mesurées d'au moins 0,25 s ; deux morceaux qui se touchent (parole continue) sont fusionnés ; deux phrases dites sans pause restent collées. Chaque morceau est prolongé jusqu'au retour au bruit de fond + 8 dB (`_protect_edges`). `place_fixed2` vérifie chaque point de coupe et refuse toute coupe qui tombe dans la parole.
+- **Son naturel** : débit d'origine, jamais accéléré ni étiré ; respirations et pauses internes gardées. **Aucun bruit de fond** : pas de « son de la pièce » en boucle entre les phrases (`ROOMTONE=0` par défaut) ; la voix est débruitée fortement (`afftdn` + porte `agate`) pour qu'aucun souffle de la prise ne s'entende.
+- **Si la voix déborde** : seuls les plans concernés sont rallongés, en gardant l'ordre et le contenu des plans ; la partie reste sous 1 min 30. Dire à l'utilisateur quels plans ont changé et de combien.
+- **Les moments clés suivent les mots** : un tampon, un chiffre ou un nom à l'écran s'affiche quand la voix le dit (ancres sur des mots, `word_anchors`).
+- **Traitement** : passe-haut, débruitage léger, compression ; voix rallongée de 5 s de silence AVANT `loudnorm` (sinon il avale la fin), puis recoupée ; pas de `loudnorm` sur le mix final (le -14 LUFS est fait par `fixaudio`).
+- **Piège ffmpeg** : après `adelay` + `amix`, ne jamais finir par `apad,atrim` ; utiliser `apad=whole_dur=` et `-t` à la sortie.
+- **Début et fin** : la voix du hook démarre après la miniature ; la vidéo finit au moins 0,5 s après la dernière syllabe.
+- **Transcription** : `voicecut.transcribe` avec le modèle turbo (voir « Outils »). Les mots mal compris sont corrigés d'après le script (`fix_words`) ; un doute sur ce que l'utilisateur a réellement dit lui est signalé.
+
+## Méthode face cam (en test)
+
+S'ajoute à la méthode voix off seule, qui reste valable : ne rien retirer de l'une pour l'autre. Code : `facecam.py` et `prompteur.py` du kit ; exemple complet : `exemple_j1_facecam.py`.
+
+- **But** : l'utilisateur est visible pendant toute la vidéo ou presque. Il est en plein écran sur le hook (`FaceHook`), puis détouré en bas à gauche pendant la voix off (`FaceCam` : x 6, y 1100, 540 × 600, buste en fondu, tête dans la zone sûre).
+- **Ton du script** : familier, à la première personne, un voyageur dans lequel on se reconnaît, pas un cours d'histoire. Toujours une histoire courte, une anecdote et un élément qui fait réagir par lieu, mais racontés par lui.
+- **Hook** : il teste un moment fort situé loin dans la vidéo (rétention). On ne montre qu'un aperçu de ce moment dans le hook, et une phrase rappelle la promesse vers le milieu.
+- **Script livré en prompteur karaoké** (`make_prompter`), en plus du script texte habituel, avec le premier rendu : vidéo paysage 1600 × 720 sur fond nuit, décompte, phrase en cours en grand près du haut de l'image, mot à dire en jaune au rythme voulu (environ 5,2 syllabes par seconde, pauses après la ponctuation), phrase suivante en petit, barre jaune de respiration entre deux phrases. Seulement le texte. Il la lit sur son Samsung Fold en écran scindé : appli caméra en bas, prompteur juste sous l'objectif.
+- **Tournage** (à lui rappeler) : vertical, 1080p 30 i/s, moins de 400 Mo par fichier, téléphone fixe à hauteur des yeux, fond uni et contrasté (serviette bleue derrière lui dans la voiture : pas de noir sur noir), lumière sur le visage. Finir chaque phrase en regardant l'objectif, garder 1 s, puis seulement passer à la suivante.
+- **Montage** : assembler les fichiers (`vo_source`), transcrire, choisir la meilleure prise de chaque phrase (les reprises « non, on recommence » sont écartées), bornes sur les plages de parole mesurées. Même découpe pour la voix et pour l'image (synchronisation des lèvres) : `CLIPS = [(début_source, fin_source, timecode_montage, texte)]`. Fenêtres d'affichage : `windows(CLIPS, HIDE)`. Il est caché pendant le son d'origine d'un rush où il parle, pendant une incrustation qui occupe le bas, et sur un moment fort à laisser respirer.
+- **Détourage** : `segment` (rembg `u2net_human_seg`, une image sur deux, masque interpolé). Vérifier une image sur fond vert avant tout : aucun morceau de siège ou de sac collé à lui.
+- **Il ne lit jamais à l'écran** : `pose` mesure l'orientation de sa tête et de son regard à chaque image (uniface). `vis_alpha` fait disparaître la face cam environ 0,17 s avant qu'il tourne la tête (plus de 12° pour la tête ou le regard), et la fait revenir quand il est de nouveau face caméra. Sur le hook, figer la dernière image face caméra, ou faire arriver le plan suivant plus tôt.
+- **Voix** : `voix_propre` (DeepFilterNet3, puis EQ -4 dB à 250 Hz, +3 dB à 3,5 kHz et +3 dB au-dessus de 8 kHz, de-esser, compression douce, sans porte de bruit), puis `align_words`, `check_sync` et `check_voice_intact` comme d'habitude. Conseil à lui donner : un micro-cravate filaire améliore le plus la prise.
+- **Sous-titres** : jamais sur la face cam (x < 550 et y > 1100) ; au-dessus d'elle par défaut (y ≈ 960), sinon plan par plan comme d'habitude.
+
+## Sous-titres
+
+- Uniquement au rendu final, avec la voix. Jamais au premier rendu.
+- Mot à mot, mot actif en jaune, synchronisation parfaite : `align_words` cale chaque mot sur les vraies plages de parole de la piste posée (guidé par Whisper, collé aux attaques mesurées). Jamais les temps de jetons bruts seuls.
+- **Emplacement soigné plan par plan** : jamais sur un élément important (écriture, panneau, plaque, sujet, animal, monument, élément remarquable du décor) ni sur une incrustation ; dans une zone sans importance (ciel uni, route, végétation ou eau uniforme) de la zone sûre ; le centre (y ≈ 960) quand il est libre ; position fixe pendant un plan, changée seulement aux coupes. Méthode : `subplace.plan_positions` propose une position par plan, puis la planche `subplace.contact_sheet` est **regardée plan par plan** et corrigée à la main (`overrides`, une valeur pour chaque plan).
+
+## Contenu informatif
+
+- Pour chaque lieu : une histoire courte, une anecdote et un élément qui fait réagir en commentaire.
+- Seulement des faits dont tu es sûr, vérifiés sur des sources officielles ou spécialisées (offices de tourisme, parcs nationaux, musées, organismes publics, presse, panneaux photographiés par l'utilisateur). Pas de Wikipédia.
+- Pas de récapitulatif des recherches : les informations vont directement dans le script et les textes.
+- Signaler à l'utilisateur toute erreur factuelle dans ce qu'il dit, et toute incohérence entre sa voix et l'image, avant de livrer.
+
+## Déroulement, pour chaque partie
+
+1. **Inventaire des rushes** : images extraites de chaque fichier, ce qu'il montre, durée, format (pas d'analyse du son, sauf rush désigné par l'utilisateur). Plan de montage : ordre des plans, durées, incrustations, teasings à payer. Plan commité dans `montages/JX_PY/`.
+2. **Script de voix off + premier rendu**, envoyés ensemble. Le premier rendu n'a ni voix ni sous-titres ; il a déjà les bruitages et les incrustations. Le script comprend :
+   - le texte à lire, naturel, phrasé à l'oral, avec des mots de liaison entre les plans, et calibré pour tenir dans la durée de chaque plan au débit de l'utilisateur ;
+   - le timecode de chaque phrase, selon le montage ;
+   - les silences voulus, justifiés ;
+   - pour chaque moment : face caméra ou voix off, justifié en une phrase ;
+   - le hook : phrase exacte des 3 premières secondes, ton, conseil de diction (rythme, respiration, sourire audible) et méthode de test avant enregistrement ;
+   - les appels à l'engagement et le teasing de la suite, dans le texte.
+   Si l'utilisateur fait modifier le texte, vérifier que les nouvelles phrases tiennent dans leurs plans, et le dire sinon.
+3. **Enregistrement** par l'utilisateur, qui fournit le fichier audio (pièce jointe ou Drive).
+4. **Rendu final** : voix posée sur le montage (section « Voix off »), sous-titres, nappes, bruitages, contrôles.
+5. **Contrôles avant envoi**, puis envoi du MP4 et de la page de publication. Commit et push des `.py` de la partie.
+6. **Retouches** : appliquées sur le rendu final, la voix restant posée.
+
+## Création de nouveaux éléments
+
+- À chaque nouveau sujet ou nouvelle journée, proposer au moins un élément nouveau qui sert la scène, dans la DA du kit : compteur, jauge, comparaison d'échelle, split-screen, loupe sur un détail, carte d'identité d'un animal, ligne du temps, tirage photo qui se développe, transition par masque… Un morphing ou une animation de forme hors de portée de PIL se fait avec le skill motion (voir « Outils »).
+- Un élément nouveau apporte une information ou une émotion, pas seulement de la décoration. 1 ou 2 nouveautés fortes par partie au maximum.
+- Un élément utilisé dans une série reste identique dans les parties suivantes du même sujet. Un fil rouge d'une série revient à chaque étape avec le même aspect.
+- Pour une vraie carte (rues, relief), vérifier d'abord si l'accès aux tuiles cartographiques est possible ; sinon, carte schématique du kit, sans préciser visuellement qu'elle l'est.
+- Chaque nouvel élément rejoint le kit du repo avec son aperçu (voir « Kit montage »).
+
+## Miniature (premier plan)
+
+La miniature est le **premier plan du MP4**. Sur tous les réseaux sauf Bulle, l'utilisateur choisit la première image de la vidéo comme couverture ; rien à lui rappeler à l'envoi.
+
+**Exception Bulle** : le même JPEG que le premier plan (`Cover.save`) est livré en fichier à part, nommé `JX_PY_miniature_bulle.jpg`, avec le MP4 final (SendUserFile), et affiché dans la page de publication (`pubpage.page(..., cover=...)`). Le profil Bulle n'en montre que le centre en 3:4 : c'est déjà la zone de texte de `Cover`.
+
+- **Outil** : `Cover` de `cover.py`, dans la DA du kit ; jamais refaite à la main.
+- **Dans la vidéo** : `seg_cover`, 0,2 s (6 images), fondu de 0,12 s vers le hook, comptée dans la durée.
+- **Cadrage** : tout le texte dans le 3:4 central (y 240 à 1680).
+- **Photo principale** : la meilleure image de la partie, regardée avant usage, nette, lisible en tout petit.
+- **Titre** : 4 mots au plus, sur 2 lignes au plus : le lieu ou la promesse de la partie.
+- **Série** : `day`, `part`/`parts`, `series` (ex. `PERTH -> ADÉLAÏDE`), `place` (sans flèche Unicode : utiliser un tiret), `km` seulement avec le chiffre donné par l'utilisateur.
+- **Tirages** : 0 à 2 autres photos de la partie.
+- **Cohérence** : mêmes positions, tailles et couleurs d'une partie à l'autre.
+- **Contrôle** : planche `check()` regardée : titre lisible à taille de grille, rien de coupé en 3:4, orthographe, jour, partie, lieu et km exacts.
+
+## Contrôles avant chaque envoi
+
+Vérifiés par commande, jamais de mémoire :
+
+- `ffprobe` : 1080 × 1920, 30 images/s, H.264 High, 2 canaux, 48 kHz, durée entre 60 et 90 s (miniature comprise), moins de 100 Mo ;
+- son mesuré sur le MP4 : -14 LUFS (± 0,5), crête ≤ -1,5 dB ;
+- planche d'images toutes les 2 à 3 s, regardée : rien dans la zone basse, aucun texte coupé, couleurs de la DA, bon rush au bon moment ;
+- premier rendu : aucune voix, aucun sous-titre ;
+- rendu final : `place_fixed2` sans coupe dans la parole ; `check_voice_intact` réussi sur le MP4 ; `check_sync` réussi (au moins 90 % des attaques après une pause avec un sous-titre à 0,10 s près, aucun sous-titre qui démarre dans un silence, écart médian avec Whisper ≤ 0,10 s) ; trois passages regardés (début, milieu, fin) ; orthographe relue ;
+- emplacement des sous-titres : planche `contact_sheet` regardée plan par plan ;
+- méthode face cam : planche regardée (détourage propre, jamais de plan où il lit ou regarde ailleurs, sous-titres jamais sur lui), lèvres synchronisées avec la voix ;
+- chaque son Openverse utilisé : verdict `strong` d'`earshot match` noté, licence CC0 ou pdm dans son `.json` ;
+- `critique.py` de real-sfx lancé sur le mix, avertissements lus ;
+- teasings de la partie précédente payés, teasing de fin présent, quatre appels à l'engagement présents ;
+- aucune musique, aucun son à créditer ;
+- miniature : planche `check()` regardée, image en premier plan (0,2 s), fichier `JX_PY_miniature_bulle.jpg` identique joint au rendu final ;
+- page de publication : `pubpage.check` réussi (chaque champ dans sa limite et à au moins 90 %, compté en UTF-16 : un emoji compte 2 ; hashtags comptés par champ), ordre respecté.
+
+Un contrôle qui échoue : corriger et refaire, sans envoyer. Dire les résultats chiffrés à l'utilisateur, et ce qui n'a pas pu être vérifié (le son est mesuré et estimé par des modèles, pas écouté).
+
+## Textes de publication
+
+**Utiliser toute la capacité de chaque champ** : au moins 90 % de la limite, sans la dépasser. Contenu utile uniquement : hook dans les premiers mots, histoire et anecdotes de chaque lieu (faits vérifiés), itinéraire, conseils pratiques, question pour les commentaires, appels à l'engagement. Pas de répétition ni de liste de mots-clés. Limites à confirmer sur chaque plateforme.
+
+**Ordre de publication de l'utilisateur, à respecter tel quel** :
+
+| Ordre | Champ | Limite | Hashtags |
+|---|---|---|---|
+| 1 | TikTok, légende | 4 000 caractères dans l'application (2 200 via les outils de programmation : si l'application refuse, repasser à 2 200) | 3 à 5 pertinents, à la fin |
+| 2 | Instagram + Facebook + Threads (une seule publication, option Meta) | 500 caractères, hashtags compris (limite de Threads) | 5 au plus |
+| 3 | Snapchat Spotlight, description | 160 caractères, hashtags compris | 2 à 5 |
+| 4 | YouTube Shorts, titre | 100 caractères, avec 1 ou 2 hashtags dedans | compris dans les 100 |
+| 5 | YouTube Shorts, description | 5 000 caractères | hashtags supplémentaires à la fin ; 15 au plus pour titre + description réunis |
+| 6 | Bulle, titre | 100 caractères (c'est le hook de la notification) | aucun |
+| 7 | Bulle, description | 3 000 caractères, hashtags compris | 10, à la fin |
+
+Bulle : limites données par l'utilisateur, à confirmer dans l'application. Bulle demande aussi une catégorie, une sous-catégorie et une déclaration d'usage de l'IA : c'est l'utilisateur qui la coche, pas Claude ; ne pas la remplir à sa place ni lui affirmer qu'elle est inutile.
+
+Avec des hashtags dans le titre, la rangée de hashtags affichée au-dessus du titre peut disparaître : c'est le choix de l'utilisateur, ne pas le remettre en cause.
+
+**Livraison : une page de publication par partie** (artefact HTML publié, généré par `pubpage.py`), jamais une page pour plusieurs parties. Les champs y sont dans l'ordre ci-dessus, chacun avec son nombre de caractères et un bouton **Copier**.
+
+Facebook Reels : 90 s maximum si la vidéo est enregistrée dans l'application Facebook, 3 min si elle est importée. À confirmer avant publication.
+
+## Sortie pour chaque partie
+
+1. Avec le premier rendu : le script (timecodes, hook) et, seulement si un téléchargement Openverse a échoué, la liste des sons à joindre. En méthode face cam, ajouter la vidéo du prompteur karaoké (`JX_PY_prompteur.mp4`).
+2. Avec le rendu final : le MP4 (SendUserFile), la miniature Bulle `JX_PY_miniature_bulle.jpg` (SendUserFile) et la page de publication de la partie.
+
+## Points non vérifiés à signaler
+
+- Aucun montage complet n'a encore été fait avec ce skill : le premier sert de test, le dire à l'utilisateur et comparer avec l'ancien circuit si un doute apparaît.
+- La transcription turbo n'a été comparée à small que sur une voix de synthèse.
+- Un gros téléchargement Google Drive (plusieurs Go) à travers le proxy de la session n'a pas été testé.
+- Je n'entends pas : les contrôles de voix, de son et de synchronisation sont des mesures et des estimations de modèles ; l'utilisateur fait l'écoute finale.

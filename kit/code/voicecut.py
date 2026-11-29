@@ -42,7 +42,9 @@ def _model(model):
     # DTW : horodatage calé sur l'attention du modèle, bien plus juste que les timestamps de jetons
     # (qui répartissent le texte à peu près uniformément). Exige flash_attn=False.
     return Model(model, print_progress=False, print_realtime=False,
-                 context_params={'dtw_token_timestamps': True, 'dtw_aheads_preset': pw.WHISPER_AHEADS_SMALL,
+                 context_params={'dtw_token_timestamps': True,
+                                 'dtw_aheads_preset': pw.WHISPER_AHEADS_LARGE_V3_TURBO if 'turbo' in str(model)
+                                 else pw.WHISPER_AHEADS_SMALL,   # le preset doit correspondre au modèle
                                  'flash_attn': False})
 
 
