@@ -7,7 +7,7 @@ K="$PWD/kit"
 
 pip install --break-system-packages -q torch --index-url https://download.pytorch.org/whl/cpu
 pip install --break-system-packages -q "earshot[listen,measure,images] @ git+https://github.com/Leonxlnx/earshot@v1.0.0"
-pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown pyshp
+pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown pyshp pillow-heif
 
 F=/usr/share/fonts/truetype/google-fonts; mkdir -p $F
 for f in barlowcondensed/BarlowCondensed-ExtraBold barlow/Barlow-SemiBold barlow/Barlow-Regular; do   # DA Boussole
@@ -18,6 +18,8 @@ done
 mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
 ln -sfn ../sons "$K/code/sons"
 python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
+# modèle qui décrit un son en mots (MiDashengLM-0.6B, ~3 Go, hors du repo)
+[ -d "$K/outils/real-sfx/vendor/models/midashenglm-0.6b" ] || python3 "$K/outils/real-sfx/scripts/hear.py" install --yes
 
 # Whisper pour voicecut.transcribe : turbo (par défaut) et small (secours)
 mkdir -p /root/models

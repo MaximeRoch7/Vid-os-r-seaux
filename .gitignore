@@ -11,3 +11,5 @@ montages/**/*.wav
 montages/**/*.m4a
 montages/**/*.jpg
 montages/**/*.png
+kit/outils/real-sfx/vendor/models/
+kit/outils/real-sfx/vendor/venv*/

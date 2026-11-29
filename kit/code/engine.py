@@ -1,6 +1,10 @@
 """Moteur de montage local : ffmpeg + PIL. 1080x1920, 30 fps."""
 import subprocess, os, math, json, random
 from PIL import Image, ImageOps, ImageDraw, ImageFont, ImageFilter
+try:   # photos iPhone en HEIC : lisibles par tout le kit (PIL) dès qu'engine est importé
+    import pillow_heif; pillow_heif.register_heif_opener()
+except ImportError:
+    pass
 
 W, H, FPS = 1080, 1920, 30
 # DA « Boussole » : toutes les couleurs et polices du kit viennent d'ici
