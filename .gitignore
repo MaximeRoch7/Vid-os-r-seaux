@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+kit/outils/real-sfx/library_index.json
+motion-exemple/
+graphify-out/
+rushes/
+travail/
+montages/**/*.mp4
+montages/**/*.mov
+montages/**/*.wav
+montages/**/*.m4a
+montages/**/*.jpg
+montages/**/*.png
