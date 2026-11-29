@@ -18,6 +18,25 @@ mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
 ln -sfn ../sons "$K/code/sons"
 python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
 
+# Whisper small (modèle actuel de words.py), téléchargé ici au lieu d'être joint
+mkdir -p /root/models
+[ -f /root/models/ggml-small-q8_0.bin ] || curl -fsSL -o /root/models/ggml-small-q8_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q8_0.bin
+
+# WhisperX (words_x.py), dans son propre venv pour ne pas toucher au torch de DeepFilterNet
+if [ ! -x /root/asr/bin/python ]; then
+  python3 -m venv /root/asr && /root/asr/bin/pip install -q whisperx
+fi
+# le téléchargeur NLTK refuse le proxy de la session : fichier récupéré à la main
+if [ ! -d /root/nltk_data/tokenizers/punkt_tab ]; then
+  mkdir -p /root/nltk_data/tokenizers
+  curl -fsSL -o /tmp/punkt_tab.zip https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/tokenizers/punkt_tab.zip
+  unzip -oq /tmp/punkt_tab.zip -d /root/nltk_data/tokenizers
+fi
+
+# graphify (graphe du code)
+command -v uv >/dev/null || pip install --break-system-packages -q uv
+[ -x ~/.local/bin/graphify ] || { uv tool install graphifyy && ~/.local/bin/graphify install; }
+
 # skill motion (risingjerry/motion-skill)
 if [ ! -d ~/.claude/skills/motion ]; then
   git clone -q https://github.com/risingjerry/motion-skill.git ~/.claude/skills/motion
@@ -36,4 +55,4 @@ if [ "$1" = "--facecam" ]; then
     mkdir -p /root/dfmodels && unzip -oq /root/dfsrc/models/DeepFilterNet3.zip -d /root/dfmodels
   fi
 fi
-echo "Kit prêt. Manque : le modèle Whisper ggml-small-q8_0.bin (à joindre)."
+echo "Kit prêt."

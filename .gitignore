@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 kit/outils/real-sfx/library_index.json
 motion-exemple/
+graphify-out/
