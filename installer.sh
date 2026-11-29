@@ -5,7 +5,8 @@ set -e
 cd "$(dirname "$0")"
 K="$PWD/kit"
 
-pip install --break-system-packages -q --no-deps git+https://github.com/Leonxlnx/earshot@v0.4.1
+pip install --break-system-packages -q torch --index-url https://download.pytorch.org/whl/cpu
+pip install --break-system-packages -q "earshot[listen,measure,images] @ git+https://github.com/Leonxlnx/earshot@v1.0.0"
 pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown
 
 F=/usr/share/fonts/truetype/google-fonts; mkdir -p $F
