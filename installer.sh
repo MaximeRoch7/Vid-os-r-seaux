@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 K="$PWD/kit"
 
 pip install --break-system-packages -q --no-deps git+https://github.com/Leonxlnx/earshot@v0.4.1
-pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface
+pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown
 
 F=/usr/share/fonts/truetype/google-fonts; mkdir -p $F
 for s in Bold Medium Regular; do
