@@ -7,7 +7,7 @@ K="$PWD/kit"
 
 pip install --break-system-packages -q torch --index-url https://download.pytorch.org/whl/cpu
 pip install --break-system-packages -q "earshot[listen,measure,images] @ git+https://github.com/Leonxlnx/earshot@v1.0.0"
-pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown pyshp
+pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown pyshp pillow-heif
 
 F=/usr/share/fonts/truetype/google-fonts; mkdir -p $F
 for f in barlowcondensed/BarlowCondensed-ExtraBold barlow/Barlow-SemiBold barlow/Barlow-Regular; do   # DA Boussole

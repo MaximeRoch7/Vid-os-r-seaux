@@ -40,7 +40,8 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 
 ## Recevoir les rushes
 
-- **Beaucoup de fichiers** : l'utilisateur met ses photos et vidéos dans un dossier Google Drive (appli Drive : + → Importer → Photos et vidéos), partage le dossier en « Tous les utilisateurs disposant du lien » et colle le lien. Télécharger avec `gdown --folder LIEN -O rushes/JX/` (50 fichiers au plus par dossier : au-delà, sous-dossiers ou zip). Une fois tout reçu, lui dire de repasser l'accès en « Limité ».
+- **Dossier Drive de l'utilisateur** (lien dans la mémoire du repo, note drive-rushes ; ne jamais le recopier dans le repo, une page ou un commit) : un sous-dossier par sujet. Lister sans télécharger (`gdown.download_folder(URL, skip_download=True)`), puis télécharger seulement le sous-dossier du montage demandé, fichier par fichier (`gdown.download(id=..., output=...)`) dans `rushes/SUJET/`. Si le lien ne répond pas, lui demander d'ouvrir le partage du dossier en « Tous les utilisateurs disposant du lien ».
+- **Photos HEIC** (iPhone) : lues par tout le kit grâce à `pillow-heif`, enregistré par `engine.py` ; vérifier l'orientation sur l'image extraite.
 - **Quelques fichiers** : pièces jointes de l'appli Claude, acceptées aussi.
 - **À l'arrivée** : `ffprobe` sur chaque fichier (codec, résolution, i/s, HLG ou SDR, durée). Si un fichier est compressé ou en SDR alors que les autres sont en HLG 10 bits, le dire à l'utilisateur (l'envoi a peut-être réduit la qualité).
 - Les rushes ne sont jamais commités dans le repo (trop lourds) : ils restent dans le conteneur, en copie de travail.
