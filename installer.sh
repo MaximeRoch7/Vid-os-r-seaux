@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Réinstalle l'environnement du Kit montage voyage dans une nouvelle session cloud.
+# Réinstalle l'environnement du kit Boussole (skill montage-cloud) dans une nouvelle session cloud.
 # Usage : bash installer.sh   (depuis la racine du repo)
 set -e
 cd "$(dirname "$0")"
@@ -10,8 +10,8 @@ pip install --break-system-packages -q "earshot[listen,measure,images] @ git+htt
 pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown
 
 F=/usr/share/fonts/truetype/google-fonts; mkdir -p $F
-for s in Bold Medium Regular; do
-  [ -f $F/Poppins-$s.ttf ] || curl -fsSL -o $F/Poppins-$s.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-$s.ttf
+for f in barlowcondensed/BarlowCondensed-ExtraBold barlow/Barlow-SemiBold barlow/Barlow-Regular; do   # DA Boussole
+  [ -f $F/$(basename $f).ttf ] || curl -fsSL -o $F/$(basename $f).ttf https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf
 done
 
 # le code du kit pointe en dur vers /home/claude/kit
@@ -19,7 +19,7 @@ mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
 ln -sfn ../sons "$K/code/sons"
 python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
 
-# Whisper pour voicecut.transcribe : turbo (défaut du skill montage-cloud) et small (ancien circuit)
+# Whisper pour voicecut.transcribe : turbo (par défaut) et small (secours)
 mkdir -p /root/models
 for m in large-v3-turbo-q8_0 small-q8_0; do
   [ -f /root/models/ggml-$m.bin ] || curl -fsSL -o /root/models/ggml-$m.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$m.bin

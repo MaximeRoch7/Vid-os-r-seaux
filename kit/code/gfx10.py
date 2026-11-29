@@ -4,16 +4,15 @@
 - BlowholeDiagram : coupe schématique d'un blowhole (pluie qui creuse, vague qui s'engouffre, jet).
 - MapJ10 : carte du jour 10 (Ceduna -> Smoky Bay -> Streaky Bay -> Point Labatt -> Talia -> Elliston
   -> Lake Hamilton -> Coffin Bay), côte ouest de l'Eyre Peninsula, schématique.
-Même DA que le kit : jaune soleil, nuit, blanc, océan, sable, Poppins."""
+Même DA que le kit (Boussole, définie dans engine.py)."""
 import math, random
 from PIL import Image, ImageDraw, ImageFilter
 from engine import W, H, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 from gfx8 import _stamp_img
 
-OCEAN = (16, 52, 74)
-SAND = (226, 214, 180)
 
 
 class StampCardBonus:
@@ -22,7 +21,7 @@ class StampCardBonus:
     events : liste ordonnée de
        ('stamp', case, (nom, 'Par 4', '370 m', lieu), t)   -> tampon qui s'écrase, la case se remplit
        ('erase', case, t)                                  -> une gomme frotte la case, elle se vide
-    notes : [(t0, t1, texte)] pastille jaune dans la carte, à la place de la ligne du trou (ex. 'OFFICIELLEMENT : 14/18')."""
+    notes : [(t0, t1, texte)] pastille mandarine dans la carte, à la place de la ligne du trou (ex. 'OFFICIELLEMENT : 14/18')."""
     def __init__(self, t0, t1, before, events, total=18, y=300, notes=(), title='NULLARBOR LINKS',
                  sub='le golf le plus long du monde · 1 365 km'):
         self.t0, self.t1, self.before, self.ev, self.total, self.y = t0, t1, before, events, total, y

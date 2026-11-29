@@ -1,0 +1,1 @@
+Dans ce repo, tout montage, rush, voix off, miniature ou texte de publication passe par le skill `montage-cloud` et le kit Boussole (`kit/`, page https://claude.ai/artifact/EbnEjxEMjm3q9CRwQwGea9) : n'utiliser aucun autre skill de montage ni aucun autre artefact de kit.

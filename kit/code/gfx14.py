@@ -1,14 +1,15 @@
 """Nouveaux éléments du kit (jour 14) :
-- ShipTour : « visite à bord » d'un navire. Silhouette du bateau dans une pastille nuit, compteur de pièces
-  (04 / 10) et étiquette de la pièce en cours ; un point jaune avance le long de la coque à chaque pièce
+- ShipTour : « visite à bord » d'un navire. Silhouette du bateau dans une pastille encre, compteur de pièces
+  (04 / 10) et étiquette de la pièce en cours ; un point mandarine avance le long de la coque à chaque pièce
   (ordre de la visite, pas l'emplacement exact à bord). Pour le HMAS Whyalla ; réutilisable pour tout navire,
   train ou bâtiment visité pièce par pièce.
 - MapJ14 : carte du jour 14 (Whyalla -> Port Augusta -> Quorn -> Hawker -> Wilpena Pound, retour par Warren
   Gorge et Quorn ; Spencer Gulf).
-Même DA que le kit : jaune soleil, nuit, blanc, océan, sable, Poppins."""
+Même DA que le kit (Boussole, définie dans engine.py)."""
 import math
 from PIL import Image, ImageDraw
 from engine import W, H, FPS, font, FONT_B, FONT_M, FONT_R, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 
@@ -26,7 +27,7 @@ def _ship_shape(w, h):
 
 class ShipTour:
     """steps = [(t, 'SALLE DES MACHINES')] : à chaque t (calé sur la voix), le compteur passe à la pièce
-    suivante et le point jaune avance. name = nom du navire, affiché en petit."""
+    suivante et le point mandarine avance. name = nom du navire, affiché en petit."""
     def __init__(self, t0, t1, steps, name='HMAS WHYALLA', y=300, kicker='VISITE À BORD'):
         self.t0, self.t1, self.steps, self.y = t0, t1, steps, y
         self.w, self.h = 940, 340
@@ -49,7 +50,7 @@ class ShipTour:
                fill=(150, 160, 166, 255), width=7)
         # eau
         d.line([(self.sx - 20, self.sy + 0.86 * self.sh), (self.sx + self.sw + 20, self.sy + 0.86 * self.sh)],
-               fill=(90, 150, 180, 255), width=3)
+               fill=SEA_LIGHT + (255,), width=3)
         self.static = im
         n = len(steps)
         self.px = [self.sx + self.sw * (0.94 - 0.88 * i / max(1, n - 1)) for i in range(n)]   # proue -> poupe
@@ -118,5 +119,5 @@ def MapJ14(t0, t1, p_from=0, p_to=7, show_upto=7, subtitle='Whyalla – Flinders
     m = RouteMap(t0, t1, p_from, p_to, show_upto, J14_BOUNDS, J14_COAST, J14_PLACES, J14_ROUTE,
                  title='JOUR 14', subtitle=subtitle, sea='Spencer\nGulf', sea_at=(137.66, -33.22))
     d = ImageDraw.Draw(m.static)
-    d.text(m.xy(138.45, -32.55), 'Flinders\nRanges', font=font(FONT_M, 30), fill=(120, 105, 75))
+    d.text(m.xy(138.45, -32.55), 'Flinders\nRanges', font=font(FONT_M, 30), fill=LAND_EDGE)
     return m

@@ -1,0 +1,179 @@
+<title>Kit montage Boussole</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;600&display=swap">
+<style>
+/* VOICE everyday : outil de travail d'un monteur de voyage
+   IDEA une planche contact : chaque élément du kit est une image de pellicule numérotée
+   PICTURE la miniature en grand + la bande de pellicule des éléments, rendus par le vrai code
+   COLOUR papier / encre, mandarine #FF7A3D en accent, lagon #134E5E en appui, eucalyptus pâle
+   TYPE Barlow Condensed 800 (titres, chiffres) + Barlow 400/600 (texte)
+   LAYOUT portable : miniature à gauche, DA à droite ; téléphone : titre, miniature, DA, puis la planche */
+:root{color-scheme:light dark;--bg:light-dark(#F7F1E7,#181614);--ink:light-dark(#181614,#FFFAF2);--mut:light-dark(#5b554e,#b9b1a6);--card:light-dark(#fffaf2,#221f1c);--line:light-dark(#e3d9c8,#34302b);--acc:#FF7A3D;--sea:#134E5E;--land:#CDD6B8;--film:#181614}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(40px,7vw,68px)}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.lead{font-size:18px;max-width:60ch;margin:10px 0 0;color:var(--mut)}
+.acc{color:var(--acc)}
+.first{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr);margin-top:24px}
+@media(min-width:820px){.first{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}}
+.hero{background:var(--film);border-radius:18px;padding:14px 26px;position:relative}
+.hero::before,.hero::after{content:"";position:absolute;top:10px;bottom:10px;width:8px;background:repeating-linear-gradient(#F7F1E7 0 10px,transparent 10px 22px);opacity:.55;border-radius:2px}
+.hero::before{left:8px}.hero::after{right:8px}
+.hero img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px}
+.hero p{color:#cfc7bb;font-size:14px;margin:10px 0 2px}
+.da{display:grid;gap:18px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px}
+.s{border-radius:14px;padding:12px;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line)}
+.s b{font:800 22px/1.1 "Barlow Condensed",sans-serif}.s span{font-size:14px;opacity:.85}.s code{font-size:13px}
+.type{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.type .big{font-size:clamp(34px,5vw,48px)}
+.type p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.rules{margin:0;padding-left:20px;font-size:15px}.rules li{margin:3px 0}
+.film{background:var(--film);color:#FFFAF2}
+.film .lead{color:#cfc7bb}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+figure{margin:0;background:#221f1c;border-radius:10px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#2c2824}
+figcaption{padding:8px 10px 10px;font-size:14px;line-height:1.35}
+figcaption b{display:flex;justify-content:space-between;gap:6px;font:800 19px/1.1 "Barlow Condensed",sans-serif}
+figcaption b i{font-style:normal;color:var(--acc);white-space:nowrap}
+figcaption code{color:#b9b1a6;font-size:13px}
+.two{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.sounds{display:grid;gap:8px;margin-top:14px}
+.snd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.snd span{font-weight:600}.snd audio{height:36px;max-width:220px}
+.steps{counter-reset:s;list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.steps li::before{content:counter(s);font:800 24px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.steps code,.tools code{overflow-wrap:anywhere;font-size:14px}
+.tools{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.tools th,.tools td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tools th{font-weight:600;color:var(--mut)}
+.scroll{overflow-x:auto}
+.small{font-size:14px;color:var(--mut)}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+@media(max-width:600px){.tools{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}}
+</style>
+
+<section class="band"><div class="in">
+  <h1>Kit montage <span class="acc">Boussole</span></h1>
+  <p class="lead">Le moteur de montage de mes vidéos de voyage verticales, dans sa nouvelle direction artistique. Chaque image ci-dessous est rendue par le vrai code du kit, dans le repo <code>Vid-os-r-seaux</code> (<code>kit/code/</code>).</p>
+  <div class="first">
+    <div class="hero">
+      <img src="previews/cover.jpg" alt="Miniature d'exemple : JOUR 3, PARTIE 1/2, titre GORGES TURQUOISE sur une photo de gorges, pastilles 1 022 km et lieu">
+      <p>Miniature : premier plan de chaque partie (0,2 s), texte dans le 3:4 central.</p>
+    </div>
+    <div class="da">
+      <div class="sw">
+        <div class="s" style="background:#FF7A3D;color:#181614"><b>Mandarine</b><span>mot actif, chiffres, accents</span><code>#FF7A3D</code></div>
+        <div class="s" style="background:#181614;color:#FFFAF2"><b>Encre</b><span>pastilles à 80 %, contours</span><code>#181614</code></div>
+        <div class="s" style="background:#FFFAF2;color:#181614"><b>Coquille</b><span>titres, sous-titres</span><code>#FFFAF2</code></div>
+        <div class="s" style="background:#134E5E;color:#FFFAF2"><b>Lagon</b><span>mer des cartes</span><code>#134E5E</code></div>
+        <div class="s" style="background:#CDD6B8;color:#181614"><b>Eucalyptus</b><span>terres des cartes</span><code>#CDD6B8</code></div>
+        <div class="s" style="background:#F7F1E7;color:#181614"><b>Papier</b><span>tirages, dossiers</span><code>#F7F1E7</code></div>
+      </div>
+      <div class="type">
+        <div class="big">BARLOW CONDENSED <span class="acc">800</span></div>
+        <p>Titres, chiffres et sous-titres : étroite, elle loge plus de mots par ligne en 9:16.</p>
+        <div style="font:600 24px/1.3 Barlow,sans-serif;margin-top:12px">Barlow 600 et 400</div>
+        <p>Libellés, pastilles, légendes. Tous les accents français ; pas de flèche → : dessinée à la main (miniature) ou remplacée par un tiret.</p>
+      </div>
+      <ul class="rules">
+        <li>1080 × 1920, 30 i/s, H.264 High 4.1, -14 LUFS, crête ≤ -1,5 dB.</li>
+        <li>Texte seulement dans la zone sûre : y 330 à 1420.</li>
+        <li>Sous-titres mot à mot, contour encre de 7 px, mot actif en mandarine.</li>
+        <li>Une seule DA par série : jamais de changement entre deux parties.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band film"><div class="in">
+  <h2>La planche : <span class="acc" id="count"></span> éléments</h2>
+  <p class="lead">À réutiliser tels quels, sans les recréer. Les données affichées sont des exemples tirés des voyages précédents ; les fonds sont des photos CC0 d'Openverse.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div>
+    <h2>Le son</h2>
+    <p class="lead">Base silencieuse, voix off, bruitages ponctuels. Rien qui oblige à créditer.</p>
+    <ol class="steps">
+      <li><span>Bruitage de montage décrit en mots : <code>earshot make "a soft whoosh as a title slides up" -o x.wav</code>, prise <code>clean</code> exigée, <code>peak at</code> calé sur l'image.</span></li>
+      <li><span>Son réel cherché sur Openverse : <code>python3 kit/outils/openverse.py get "rain on car roof" travail/ov</code> (CC0 ou domaine public, revérifié).</span></li>
+      <li><span>Jamais sur la foi du titre : <code>earshot match FICHIER "description"</code>, verdict <code>strong</code> seulement. « Ocean waves » a déjà renvoyé un ruisseau.</span></li>
+      <li><span>Meilleur passage avec <code>earshot find</code>, extrait de 40 s ajouté à <code>kit/sons/</code>, puis placement et niveaux par real-sfx (<code>--voice-safe</code> sous la voix).</span></li>
+    </ol>
+  </div>
+  <div>
+    <h2>Sons du kit</h2>
+    <p class="lead">Bibliothèque principale de real-sfx. Chaque son réel ajouté rejoint cette liste.</p>
+    <div class="sounds" id="sounds"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Les outils</h2>
+  <p class="lead">Tout s'installe en une commande au début de chaque session cloud : <code>bash installer.sh</code> à la racine du repo.</p>
+  <div class="scroll"><table class="tools stack">
+    <thead><tr><th>Étape</th><th>Outil</th><th>Ce qu'il apporte</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Étape">Rushes</td><td data-l="Outil">Lien Google Drive + <code>gdown</code></td><td data-l="Apport">Tout l'album d'un coup, qualité d'origine vérifiée à l'arrivée.</td></tr>
+      <tr><td data-l="Étape">Images</td><td data-l="Outil">ffmpeg <code>vidstab</code>, <code>scdet</code></td><td data-l="Apport">Plans tremblés stabilisés, coupes repérées dans les longs rushes.</td></tr>
+      <tr><td data-l="Étape">Motion design</td><td data-l="Outil"><code>kit/code/gfx*.py</code></td><td data-l="Apport">Les éléments de la planche, image par image, dans la DA.</td></tr>
+      <tr><td data-l="Étape">Animations</td><td data-l="Outil">Skill motion, en 1080 × 1920</td><td data-l="Apport">Morphings et schémas animés hors de portée du kit, sans compte ni quota.</td></tr>
+      <tr><td data-l="Étape">Voix off</td><td data-l="Outil">Whisper large-v3-turbo dans <code>voicecut</code></td><td data-l="Apport">Texte plus juste que small, mêmes temps de mots calés sur la parole.</td></tr>
+      <tr><td data-l="Étape">Bruitages</td><td data-l="Outil">earshot 1.0, real-sfx, uisfx</td><td data-l="Apport">Sons générés, écoutés par modèle, placés et dosés.</td></tr>
+      <tr><td data-l="Étape">Sons réels</td><td data-l="Outil"><code>kit/outils/openverse.py</code></td><td data-l="Apport">Téléchargement direct, licence et provenance gardées.</td></tr>
+      <tr><td data-l="Étape">Aperçus</td><td data-l="Outil"><code>kit/outils/apercus.py</code></td><td data-l="Apport">Refait cette planche depuis le code après chaque changement.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Fonds des aperçus : photos CC0 d'Openverse (StockSnap, rawpixel, WordPress Photos), provenance dans <code>kit/previews/fonds/*.json</code>.</p>
+</div></section>
+
+<script>
+{
+const E=[
+ ['title','Title','gfx','Titre de séquence avec surtitre'],
+ ['banner','Banner','gfx','Nom d\'un lieu et sa précision'],
+ ['fact','Fact','gfx','Chiffre clé, avec compteur'],
+ ['caption','Caption','gfx','Légende courte sur un plan'],
+ ['subs','Subs','gfx','Sous-titres mot à mot'],
+ ['endcard','EndCard','gfx','Fin de partie et teasing'],
+ ['archive','Archive','gfx','Photo d\'archive en tirage'],
+ ['map','MapAnim','gfx','Carte du jour, tracé qui se dessine'],
+ ['routemap','RouteMap','gfx4 · gfx15','Itinéraire sur carte réelle'],
+ ['odometer','Odometer','gfx4','Compteur kilométrique'],
+ ['height','HeightGauge','gfx4','Jauge de hauteur et repères'],
+ ['checklist','Checklist','gfx5','Liste qui se coche'],
+ ['continents','ContinentSplit','gfx5','Dérive des continents'],
+ ['lengthcompare','LengthCompare','gfx6','Comparaison de longueurs'],
+ ['nameorigin','NameOrigin','gfx6','Origine d\'un nom, prononciation'],
+ ['spotlight','Spotlight','gfx6','Cercle sur un détail'],
+ ['soundrings','SoundRings','gfx7','Ondes autour d\'une source sonore'],
+ ['stampcard','StampCard','gfx8 · gfx10','Carte à tampons, fil rouge'],
+ ['timeline','Timeline','gfx9','Ligne du temps'],
+ ['blowhole','BlowholeDiagram','gfx10','Schéma en trois étapes'],
+ ['pairtags','PairTags','gfx11','Étiquettes reliées à des points'],
+ ['animalcard','AnimalCard','gfx12','Carte d\'identité d\'un animal'],
+ ['earthclock','EarthClock','gfx13','Temps géologiques sur 24 h'],
+ ['dossier','DossierCard','gfx13','Dossier tapé et tampon'],
+ ['shiptour','ShipTour','gfx14','Visite d\'un navire, pièce par pièce'],
+ ['quotecard','QuoteCard','gfx15','Citation d\'archive'],
+ ['cover','Cover','cover','Miniature, premier plan']
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('count').textContent=E.length;
+document.getElementById('grid').innerHTML=E.map(([f,n,m,d],i)=>`<figure><img loading="lazy" src="previews/${f}.jpg" alt="Aperçu de ${esc(n)} : ${esc(d)}"><figcaption><b>${esc(n)}<i>${String(i+1).padStart(2,'0')}</i></b>${esc(d)}<br><code>${esc(m)}.py</code></figcaption></figure>`).join('');
+const S=[['goelands_cc0.mp3','Goélands'],['goeland_cri_cc0.ogg','Cri de goéland'],['vagues_plage_cc0.mp3','Vagues sur la plage'],['vagues_rochers_cc0.mp3','Vagues sur les rochers'],['pluie_parebrise_cc0.mp3','Pluie sur le pare-brise'],['vent_plaine_cc0.mp3','Vent sur la plaine'],['sousmarin_synth_cc0.mp3','Sous-marin (synthèse)']];
+document.getElementById('sounds').innerHTML=S.map(([f,n])=>`<div class="snd"><span>${esc(n)}</span><audio controls preload="none" src="sons/${f}"></audio></div>`).join('');
+}
+</script>

@@ -3,6 +3,7 @@ et carte du jour 8 (Norseman → Mundrabilla, Eyre Highway). Même DA que le res
 import math, random
 from PIL import Image, ImageDraw, ImageFilter
 from engine import W, H, font, FONT_B, FONT_M, FONT_R, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 

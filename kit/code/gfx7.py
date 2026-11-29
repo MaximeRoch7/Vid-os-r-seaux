@@ -3,12 +3,13 @@ et cartes du jour 7 (Esperance → Cape Le Grand, puis Esperance → Norseman). 
 import math
 from PIL import Image, ImageDraw
 from engine import W, H, font, FONT_B, FONT_M, ACCENT, DARK, ease_out
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 
 
 class SoundRings:
-    """Ondes sonores : arcs jaunes qui naissent d'un point (x, y) et s'élargissent en boucle, avec une pastille
+    """Ondes sonores : arcs mandarine qui naissent d'un point (x, y) et s'élargissent en boucle, avec une pastille
     (label) posée en (lx, ly). side : 'both', 'left' ou 'right' (côté où partent les arcs)."""
     def __init__(self, t0, t1, x, y, label, lx=None, ly=None, side='both', r0=60, r1=330, period=1.1, waves=3):
         self.t0, self.t1, self.x, self.y, self.label = t0, t1, x, y, label

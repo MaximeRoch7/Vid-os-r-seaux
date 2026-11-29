@@ -3,6 +3,7 @@ cercle qui désigne un détail, carte du jour 6 (Albany → Esperance)."""
 import math
 from PIL import Image, ImageDraw
 from engine import W, H, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, _shadowed_text, WHITE
 from gfx4 import RouteMap
 
@@ -40,7 +41,7 @@ class LengthCompare:
 
 
 class NameOrigin:
-    """Origine d'un nom : le nom actuel s'écrit lettre à lettre, une ligne jaune se trace
+    """Origine d'un nom : le nom actuel s'écrit lettre à lettre, une ligne mandarine se trace
     et révèle d'où il vient (ex. ESPERANCE ← le navire L'Espérance, 1792)."""
     def __init__(self, t0, t1, name, origin, detail='', y=360):
         self.t0, self.t1, self.name, self.origin, self.detail, self.y = t0, t1, name, origin, detail, y
@@ -86,7 +87,7 @@ class NameOrigin:
 
 
 class Spotlight:
-    """Cercle jaune qui se trace autour d'un détail de l'image (x, y en px de l'écran),
+    """Cercle mandarine qui se trace autour d'un détail de l'image (x, y en px de l'écran),
     avec une étiquette reliée par un trait. Le reste de l'image s'assombrit légèrement."""
     def __init__(self, t0, t1, x, y, r, label, lx=None, ly=None):
         self.t0, self.t1, self.x, self.y, self.r, self.label = t0, t1, x, y, r, label

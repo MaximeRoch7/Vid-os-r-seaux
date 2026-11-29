@@ -1,19 +1,17 @@
 """Nouveaux éléments du kit (jour 13) :
 - EarthClock : « si l'histoire de la Terre tenait en 24 h » ; cadran qui tourne, repères qui se posent
   à l'heure voulue (ex. roches de Port Neill, 1 850 millions d'années -> 14 h 13).
-- DossierCard : fiche d'archive tapée à la machine (lignes qui s'écrivent une à une) et tampon jaune
+- DossierCard : fiche d'archive tapée à la machine (lignes qui s'écrivent une à une) et tampon mandarine
   qui tombe à la fin. Pour une page d'histoire (batterie antiaérienne de Hummock Hill, 1942).
 - MapJ13 : carte du jour 13 (Port Lincoln -> Tumby Bay -> Port Neill -> Whyalla, Spencer Gulf).
-Même DA que le kit : jaune soleil, nuit, blanc, océan, sable, Poppins."""
+Même DA que le kit (Boussole, définie dans engine.py)."""
 import math
 from PIL import Image, ImageDraw, ImageFilter
 from engine import W, H, FPS, font, FONT_B, FONT_M, FONT_R, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 
-OCEAN = (16, 52, 74)
-SAND = (226, 214, 180)
-PAPER = (250, 248, 242)
 
 
 class EarthClock:
@@ -89,7 +87,7 @@ class EarthClock:
 
 
 class DossierCard:
-    """lines = [(t, 'texte')] tapées à ~28 caractères/s à partir de t ; stamp = (t, 'TEXTE') tampon jaune final."""
+    """lines = [(t, 'texte')] tapées à ~28 caractères/s à partir de t ; stamp = (t, 'TEXTE') tampon mandarine final."""
     def __init__(self, t0, t1, header, lines, stamp=None, y=360, cps=28):
         self.t0, self.t1, self.header, self.lines, self.stamp, self.y, self.cps = t0, t1, header, lines, stamp, y, cps
         self.w = 940
@@ -157,8 +155,8 @@ def MapJ13(t0, t1, p_from=0, p_to=3, show_upto=3, subtitle='Port Lincoln – Why
     m = RouteMap(t0, t1, p_from, p_to, show_upto, J13_BOUNDS, J13_COAST, J13_PLACES, J13_ROUTE,
                  title='JOUR 13', subtitle=subtitle, sea='Spencer\nGulf', sea_at=(136.85, -34.35))
     d = ImageDraw.Draw(m.static)
-    d.text(m.xy(135.62, -33.45), 'Eyre\nPeninsula', font=font(FONT_M, 30), fill=(120, 105, 75))
-    d.text(m.xy(137.62, -34.45), 'Yorke\nPen.', font=font(FONT_M, 28), fill=(120, 105, 75))
+    d.text(m.xy(135.62, -33.45), 'Eyre\nPeninsula', font=font(FONT_M, 30), fill=LAND_EDGE)
+    d.text(m.xy(137.62, -34.45), 'Yorke\nPen.', font=font(FONT_M, 28), fill=LAND_EDGE)
     bx, by, bw = m.bx, m.by, m.bw
     d.rounded_rectangle((bx - 20, by - 110, bx + bw + 20, by - 10), 36, fill=DARK + (245,))
     d.rectangle((bx - 20, by - 50, bx + bw + 20, by - 10), fill=DARK + (245,))

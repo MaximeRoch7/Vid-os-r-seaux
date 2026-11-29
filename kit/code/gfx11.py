@@ -1,17 +1,17 @@
 """Nouveaux éléments du kit (jour 11) :
 - PairTags : deux étiquettes reliées à deux zones d'une même image (ex. deux recettes d'huîtres sur un plateau).
-  Chaque étiquette se révèle au moment où la voix dit son nom : point qui pulse sur la zone, trait jaune qui se trace,
-  pastille nuit avec le nom en jaune et une ligne de détail en blanc.
+  Chaque étiquette se révèle au moment où la voix dit son nom : point qui pulse sur la zone, trait mandarine qui se trace,
+  pastille encre avec le nom en mandarine et une ligne de détail en blanc.
 - MapJ11 : carte du jour 11 (Coffin Bay -> Point Avoid -> Golden Island -> Yangie Bay -> Port Lincoln),
   pointe sud de l'Eyre Peninsula, avec les eaux de Coffin Bay et de Boston Bay.
-Même DA que le kit : jaune soleil, nuit, blanc, océan, sable, Poppins."""
+Même DA que le kit (Boussole, définie dans engine.py)."""
 import math
 from PIL import Image, ImageDraw
 from engine import W, H, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 
-OCEAN = (16, 52, 74)
 
 
 class PairTags:
@@ -84,8 +84,8 @@ def MapJ11(t0, t1, p_from=0, p_to=1, show_upto=1, subtitle='Coffin Bay – Port 
     bay = ImageChops.multiply(bay, box)
     st.paste(Image.new('RGBA', (W, H), OCEAN + (255,)), (0, 0), bay)
     d.line([m.xy(*p) for p in J11_BAY[1:-1]], fill=(255, 255, 255, 200), width=4)
-    d.text(m.xy(135.30, -34.535), 'Coffin Bay', font=font(FONT_M, 28), fill=(170, 210, 230))
-    d.text(m.xy(135.90, -34.765), 'Boston\nBay', font=font(FONT_M, 26), fill=(170, 210, 230))
+    d.text(m.xy(135.30, -34.535), 'Coffin Bay', font=font(FONT_M, 28), fill=SEA_LIGHT)
+    d.text(m.xy(135.90, -34.765), 'Boston\nBay', font=font(FONT_M, 26), fill=SEA_LIGHT)
     # bandeau de titre redessiné (comme MapJ10)
     d.rounded_rectangle((bx - 20, by - 110, bx + bw + 20, by - 10), 36, fill=DARK + (245,))
     d.rectangle((bx - 20, by - 50, bx + bw + 20, by - 10), fill=DARK + (245,))

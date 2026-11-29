@@ -2,8 +2,8 @@
 import math
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from engine import W, H, FPS, font, FONT_B, FONT_M, FONT_R, ACCENT, DARK, ease_out, ease_io, load
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 
-WHITE = (255, 255, 255)
 
 
 def _alpha_in_out(t, t0, t1, fin=0.35, fout=0.3):
@@ -36,7 +36,7 @@ def _shadowed_text(size, text, fnt, fill=WHITE, stroke=0):
 
 
 class Banner:
-    """Bandeau de lieu : barre jaune + nom + sous-titre, entre depuis la gauche."""
+    """Bandeau de lieu : barre mandarine + nom + sous-titre, entre depuis la gauche."""
     def __init__(self, t0, t1, title, sub='', y=300):
         self.t0, self.t1, self.y = t0, t1, y
         f1, f2 = font(FONT_B, 76), font(FONT_M, 38)
@@ -201,7 +201,7 @@ class MapAnim:
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         d.rounded_rectangle((self.bx - 20, self.by - 110, self.bx + self.bw + 20, self.by + self.bh + 20), 36,
-                            fill=(16, 52, 74, 240))
+                            fill=OCEAN + (240,))
         land = [self.xy(*p) for p in self.COAST] + [self.xy(116.4, -34.95), self.xy(116.4, -33.4),
                                                       self.xy(115.0, -33.4)]
         mask = Image.new('L', (W, H), 0)
@@ -211,7 +211,7 @@ class MapAnim:
                                                self.by + self.bh + 20), 36, fill=255)
         from PIL import ImageChops
         mask = ImageChops.multiply(mask, box)
-        landc = Image.new('RGBA', (W, H), (226, 214, 180, 255))
+        landc = Image.new('RGBA', (W, H), SAND + (255,))
         im.paste(landc, (0, 0), mask)
         cl = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(cl).line([self.xy(*p) for p in self.COAST], fill=(255, 255, 255, 200), width=4)
@@ -219,7 +219,7 @@ class MapAnim:
         d = ImageDraw.Draw(im)
         d.text((self.bx + 10, self.by - 95), self.title, font=font(FONT_B, 54), fill=ACCENT)
         d.text((self.bx + 300, self.by - 82), 'Margaret River – Pemberton', font=font(FONT_M, 36), fill=WHITE)
-        d.text(self.xy(114.86, -34.62), 'Océan Indien', font=font(FONT_M, 30), fill=(170, 210, 230))
+        d.text(self.xy(114.86, -34.62), 'Océan Indien', font=font(FONT_M, 30), fill=SEA_LIGHT)
         return im
 
     def draw(self, base, t):
@@ -231,7 +231,7 @@ class MapAnim:
         d = ImageDraw.Draw(lay)
         # tracé complet en pointillés pâles
         for i in range(len(self.pts) - 1):
-            d.line([self.pts[i], self.pts[i + 1]], fill=(120, 110, 90, 255), width=5)
+            d.line([self.pts[i], self.pts[i + 1]], fill=LAND_EDGE + (255,), width=5)
         # tracé parcouru
         done = []
         for i in range(len(self.pts) - 1):
@@ -315,7 +315,7 @@ def make_overlay(elements):
 
 
 class Subs:
-    """Sous-titres mot à mot : groupes de 1 à 3 mots, mot actif en jaune."""
+    """Sous-titres mot à mot : groupes de 1 à 3 mots, mot actif en mandarine."""
     def __init__(self, words, yfn, size=66):
         self.f = font(FONT_B, size); self.yfn = yfn
         groups, cur = [], []
@@ -346,7 +346,7 @@ class Subs:
             for w, ww in zip(g, ws):
                 act = w['t0'] <= t
                 dr.text((x, 10), w['w'], font=self.f, fill=ACCENT if (act and t < w['t1'] + 0.05) else WHITE,
-                        stroke_width=7, stroke_fill=(0, 0, 0))
+                        stroke_width=7, stroke_fill=DARK)
                 x += ww + sp
             k = ease_out((t - t0) / 0.12)
             s = 0.9 + 0.1 * k

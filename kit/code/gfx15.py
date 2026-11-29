@@ -2,10 +2,10 @@
 carte du jour 15 (Quorn -> Port Adélaïde) en format haut."""
 from PIL import Image, ImageDraw, ImageFilter
 from engine import W, H, font, FONT_B, FONT_M, FONT_R, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 
-SAND = (226, 214, 180)
 
 
 def _wrap(d, text, f, maxw):
@@ -24,7 +24,7 @@ def _wrap(d, text, f, maxw):
 
 class QuoteCard:
     """Citation d'archive : une carte de papier sable, légèrement inclinée, se pose ;
-    les guillemets jaunes apparaissent, le texte se tape lettre à lettre, puis la signature.
+    les guillemets mandarine apparaissent, le texte se tape lettre à lettre, puis la signature.
     Sert pour un témoignage tiré d'un panneau ou d'un livre (traduit), pas pour une phrase inventée."""
     def __init__(self, t0, t1, text, author, source='', y=360, tilt=-2.0, cps=34, size=50, width=900):
         self.t0, self.t1, self.text, self.author, self.source = t0, t1, text, author, source
@@ -107,8 +107,8 @@ def MapJ15(t0, t1, p_from=0, p_to=1, show_upto=1, subtitle='Quorn – Port Adél
     m = TallRouteMap(t0, t1, p_from, p_to, show_upto, J15_BOUNDS, J15_COAST, J15_PLACES, J15_ROUTE,
                      title='JOUR 15', subtitle=subtitle, sea='Spencer\nGulf', sea_at=(137.62, -33.30))
     d = ImageDraw.Draw(m.static)
-    d.text(m.xy(138.55, -32.40), 'Flinders\nRanges', font=font(FONT_M, 30), fill=(120, 105, 75))
-    d.text(m.xy(137.98, -34.70), 'Gulf St\nVincent', font=font(FONT_M, 28), fill=(170, 210, 230))
+    d.text(m.xy(138.55, -32.40), 'Flinders\nRanges', font=font(FONT_M, 30), fill=LAND_EDGE)
+    d.text(m.xy(137.98, -34.70), 'Gulf St\nVincent', font=font(FONT_M, 28), fill=SEA_LIGHT)
     return m
 
 

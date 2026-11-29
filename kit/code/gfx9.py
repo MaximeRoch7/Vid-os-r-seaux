@@ -1,15 +1,16 @@
 """Nouveaux éléments du kit (jour 9) : ligne du temps qui se trace (Timeline) et carte du jour 9
 (Mundrabilla → Eucla → Border Village → Nullarbor → Head of Bight → Nundroo → Penong → lac MacDonnell).
-Même DA que le reste du kit (jaune soleil, nuit, blanc, Poppins)."""
+Même DA que le kit (Boussole, définie dans engine.py)."""
 from PIL import Image, ImageDraw
 from engine import W, H, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 
 
 class Timeline:
-    """Ligne du temps verticale : un trait jaune descend, chaque date s'allume à son tour (pastille + année
-    en jaune + légende en blanc sur pastille nuit). events : [(t_apparition, 'ANNÉE', 'légende')].
+    """Ligne du temps verticale : un trait mandarine descend, chaque date s'allume à son tour (pastille + année
+    en mandarine + légende en blanc sur pastille encre). events : [(t_apparition, 'ANNÉE', 'légende')].
     x : abscisse du trait ; y0/y1 : haut et bas du trait."""
     def __init__(self, t0, t1, events, title='', x=150, y0=470, y1=1330):
         self.t0, self.t1, self.ev, self.title, self.x, self.y0, self.y1 = t0, t1, events, title, x, y0, y1
@@ -25,7 +26,7 @@ class Timeline:
             ft = font(FONT_B, 40); tw = _text_w(d, self.title, ft)
             d.rounded_rectangle((x - 40, self.y0 - 150, x - 40 + tw + 56, self.y0 - 80), 35, fill=ACCENT + (255,))
             d.text((x - 12, self.y0 - 142), self.title, font=ft, fill=DARK)
-        # trait de fond puis trait jaune jusqu'au dernier événement atteint (+ progression vers le suivant)
+        # trait de fond puis trait mandarine jusqu'au dernier événement atteint (+ progression vers le suivant)
         d.line((x, self.y0, x, self.y1), fill=(255, 255, 255, 120), width=6)
         reach = self.y0
         for i, (te, _, _) in enumerate(self.ev):

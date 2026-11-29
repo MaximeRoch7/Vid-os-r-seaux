@@ -57,28 +57,28 @@ def page(title, sub, d, cover=None):
     data = json.dumps({k: d[k] for k, *_ in ORDER}, ensure_ascii=False).replace('</', '<\\/')
     return f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;600&display=swap">
 <style>
 /* VOICE: outil de publication rapide, sobre ; IDEA: la pile de cartes postales du road trip, une par réseau, dans l'ordre de publication ;
-   PICTURE: les cartes elles-mêmes, bouton Copier bien visible ; COLOUR & TYPE: DA du Kit montage voyage (nuit, jaune soleil, Poppins) ;
+   PICTURE: les cartes elles-mêmes, bouton Copier bien visible ; COLOUR & TYPE: DA du kit Boussole (encre, mandarine, Barlow) ;
    LAYOUT: une colonne, numéro d'ordre à gauche, texte complet sous chaque titre */
-:root{{color-scheme:light dark;--bg:light-dark(#f4f1ea,#0e1216);--card:light-dark(#fff,#171c21);--ink:light-dark(#0e1216,#eef0f2);--mut:light-dark(#5d6268,#9aa1a8);--line:light-dark(#e2dccd,#2a3138);--acc:#ffc845}}
+:root{{color-scheme:light dark;--bg:light-dark(#f7f1e7,#181614);--card:light-dark(#fff,#221f1c);--ink:light-dark(#181614,#eef0f2);--mut:light-dark(#5d6268,#9aa1a8);--line:light-dark(#e2dccd,#2a3138);--acc:#FF7A3D}}
 :root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
 *{{box-sizing:border-box;min-width:0}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}}
 .wrap{{max-width:760px;margin:0 auto;padding:28px max(16px,4vw) 64px;display:flex;flex-direction:column;gap:18px}}
-.top{{background:#0e1216;color:#fff;border-radius:20px;padding:22px 22px 20px;border-top:8px solid var(--acc)}}
+.top{{background:#181614;color:#fff;border-radius:20px;padding:22px 22px 20px;border-top:8px solid var(--acc)}}
 .top h1{{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.1;text-wrap:balance}}.top p{{margin:6px 0 0;color:#c9cdd2;font-size:15px}}
 .card{{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}}
 .card header{{display:flex;align-items:center;gap:14px;padding:14px 14px 12px 16px;border-bottom:1px solid var(--line)}}
-.n{{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#0e1216;font-weight:700;display:grid;place-items:center}}
+.n{{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#181614;font-weight:700;display:grid;place-items:center}}
 .card header div{{flex:1}}h2{{margin:0;font-size:18px;line-height:1.2}}.card header p{{margin:2px 0 0;color:var(--mut);font-size:13px}}
-button{{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#0e1216;color:#fff;font:700 15px Poppins,sans-serif;cursor:pointer}}
-:root[data-theme=dark] button{{background:var(--acc);color:#0e1216}}
-@media(prefers-color-scheme:dark){{:root:not([data-theme=light]) button{{background:var(--acc);color:#0e1216}}}}
+button{{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#181614;color:#fff;font:700 15px Barlow,sans-serif;cursor:pointer}}
+:root[data-theme=dark] button{{background:var(--acc);color:#181614}}
+@media(prefers-color-scheme:dark){{:root:not([data-theme=light]) button{{background:var(--acc);color:#181614}}}}
 button.ok{{background:#2e9e5b!important;color:#fff!important}}button:focus-visible{{outline:3px solid var(--acc);outline-offset:2px}}
 .thumb{{margin:0;padding:14px 16px 0;display:flex;gap:14px;align-items:flex-end}}.thumb img{{width:120px;aspect-ratio:9/16;object-fit:cover;border-radius:10px}}.thumb figcaption{{color:var(--mut);font-size:13px}}
-pre{{margin:0;padding:14px 16px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 Poppins,system-ui,sans-serif;max-height:340px;overflow-y:auto}}
+pre{{margin:0;padding:14px 16px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 Barlow,system-ui,sans-serif;max-height:340px;overflow-y:auto}}
 @media(max-width:600px){{.card header{{flex-wrap:wrap}}button{{width:100%}}}}
 </style></head><body><div class="wrap">
 <section class="top"><h1>{html.escape(title)}</h1><p>{html.escape(sub)}</p></section>

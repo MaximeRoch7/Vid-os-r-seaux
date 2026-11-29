@@ -4,20 +4,19 @@
 - MapJ12 : carte du jour 12 en mer (Port Lincoln -> île des otaries -> Neptune Islands -> Port Lincoln).
 - seg_vframe : rush horizontal gardé entier dans un cadre blanc, sur fond flouté du même rush (vidéo 16:9 ou 720p
   qu'un recadrage 9:16 rendrait flou ou couperait).
-Même DA que le kit : jaune soleil, nuit, blanc, océan, sable, Poppins."""
+Même DA que le kit (Boussole, définie dans engine.py)."""
 import math
 from PIL import Image, ImageDraw, ImageFilter
 from engine import W, H, FPS, font, FONT_B, FONT_M, FONT_R, ACCENT, DARK, ease_out, ease_io, run
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 from gfx4 import RouteMap
 
-OCEAN = (16, 52, 74)
-SAND = (226, 214, 180)
 
 
 class AnimalCard:
     """Carte d'identité : rows = [(t, 'LIBELLÉ', 'valeur')] révélées à leur temps t (calées sur la voix).
-    status = (t, 'ESPÈCE EN DANGER') pastille jaune qui tombe en dernier (facultatif)."""
+    status = (t, 'ESPÈCE EN DANGER') pastille mandarine qui tombe en dernier (facultatif)."""
     def __init__(self, t0, t1, name, latin, rows, status=None, y=330, kicker='CARTE D\'IDENTITÉ'):
         self.t0, self.t1, self.y, self.rows, self.status = t0, t1, y, rows, status
         self.w = 940
@@ -90,8 +89,8 @@ def MapJ12(t0, t1, p_from=0, p_to=1, show_upto=1, subtitle='Port Lincoln – Nep
     for lon, lat, r in J12_ISLANDS:
         x, y = m.xy(lon, lat)
         d.ellipse((x - r * 2, y - r, x + r * 2, y + r), fill=SAND + (255,), outline=(255, 255, 255, 200), width=2)
-    d.text(m.xy(136.22, -34.80), 'Spencer\nGulf', font=font(FONT_M, 30), fill=(170, 210, 230))
-    d.text(m.xy(135.55, -34.58), 'Eyre Peninsula', font=font(FONT_M, 30), fill=(120, 105, 75))
+    d.text(m.xy(136.22, -34.80), 'Spencer\nGulf', font=font(FONT_M, 30), fill=SEA_LIGHT)
+    d.text(m.xy(135.55, -34.58), 'Eyre Peninsula', font=font(FONT_M, 30), fill=LAND_EDGE)
     # bandeau de titre redessiné sur fond nuit (la terre monte jusqu'en haut du cadre)
     bx, by, bw = m.bx, m.by, m.bw
     d.rounded_rectangle((bx - 20, by - 110, bx + bw + 20, by - 10), 36, fill=DARK + (245,))

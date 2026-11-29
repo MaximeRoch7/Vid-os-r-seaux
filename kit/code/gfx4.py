@@ -3,6 +3,7 @@ compteur kilométrique du road trip, et rendu d'aperçu sans voix off."""
 import math, os, subprocess
 from PIL import Image, ImageDraw, ImageChops
 from engine import W, H, FPS, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io, run
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, _shadowed_text, WHITE
 
 
@@ -26,14 +27,14 @@ class RouteMap:
     def _static(self):
         im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         box_r = (self.bx - 20, self.by - 110, self.bx + self.bw + 20, self.by + self.bh + 20)
-        ImageDraw.Draw(im).rounded_rectangle(box_r, 36, fill=(16, 52, 74, 240))
+        ImageDraw.Draw(im).rounded_rectangle(box_r, 36, fill=OCEAN + (240,))
         c = self.coast
         land = [self.xy(*p) for p in c] + [self.xy(c[-1][0] + 1, c[-1][1]), self.xy(c[-1][0] + 1, self.LAT0 + 1),
                                            self.xy(c[0][0] - 1, self.LAT0 + 1), self.xy(c[0][0] - 1, c[0][1])]
         mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).polygon(land, fill=255)
         box = Image.new('L', (W, H), 0); ImageDraw.Draw(box).rounded_rectangle(box_r, 36, fill=255)
         mask = ImageChops.multiply(mask, box)
-        im.paste(Image.new('RGBA', (W, H), (226, 214, 180, 255)), (0, 0), mask)
+        im.paste(Image.new('RGBA', (W, H), SAND + (255,)), (0, 0), mask)
         cl = Image.new('RGBA', (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(cl).line([self.xy(*p) for p in c], fill=(255, 255, 255, 200), width=4)
         im.paste(cl, (0, 0), ImageChops.multiply(cl.getchannel('A'), box))
@@ -42,7 +43,7 @@ class RouteMap:
         tw = _text_w(d, self.title, font(FONT_B, 54))
         d.text((self.bx + 40 + tw, self.by - 82), self.subtitle, font=font(FONT_M, 36), fill=WHITE)
         if self.sea_at:
-            d.text(self.xy(*self.sea_at), self.sea, font=font(FONT_M, 30), fill=(170, 210, 230))
+            d.text(self.xy(*self.sea_at), self.sea, font=font(FONT_M, 30), fill=SEA_LIGHT)
         return im
 
     def draw(self, base, t):
@@ -52,7 +53,7 @@ class RouteMap:
         prog = self.pf + (self.pt - self.pf) * k
         lay = self.static.copy(); d = ImageDraw.Draw(lay)
         for i in range(len(self.pts) - 1):
-            d.line([self.pts[i], self.pts[i + 1]], fill=(120, 110, 90, 255), width=5)
+            d.line([self.pts[i], self.pts[i + 1]], fill=LAND_EDGE + (255,), width=5)
         done = []
         for i in range(len(self.pts) - 1):
             if prog <= i: break
@@ -96,7 +97,7 @@ def MapJ4(t0, t1, p_from, p_to, show_upto):
 
 
 class HeightGauge:
-    """Jauge de hauteur verticale (gauche de l'écran) : un repère jaune monte jusqu'à la valeur,
+    """Jauge de hauteur verticale (gauche de l'écran) : un repère mandarine monte jusqu'à la valeur,
     avec compteur. refs : [(mètres, 'étiquette')] repères fixes en pointillés."""
     def __init__(self, t0, t1, value, label, vmax=80, refs=(), x=70, ytop=470, ybot=1430):
         self.t0, self.t1, self.v, self.label, self.vmax, self.refs = t0, t1, value, label, vmax, refs

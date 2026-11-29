@@ -1,6 +1,6 @@
 """Miniature (couverture) d'une partie : une image 1080x1920 pour la mosaïque du profil.
 
-Même DA que le reste du kit (jaune soleil, nuit, blanc, Poppins). Tout ce qui doit se lire
+Même DA que le kit (Boussole, définie dans engine.py). Tout ce qui doit se lire
 tient dans le 3:4 central (y 240 -> 1680) : c'est ce que gardent les grilles de profil
 Instagram et TikTok quand elles recadrent une couverture 9:16.
 
@@ -20,9 +20,8 @@ séparé pour les autres réseaux.
 """
 from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageEnhance
 from engine import W, H, font, FONT_B, FONT_M, ACCENT, DARK, load, seg_photo
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 
-WHITE = (255, 255, 255)
-PAPER = (246, 241, 230)
 SAFE_T, SAFE_B = 240, 1680      # 3:4 central
 MARGIN = 64
 TXT_T, TXT_B = SAFE_T + 40, SAFE_B - 40   # le texte reste à 40 px des bords du recadrage
@@ -96,7 +95,7 @@ class Cover:
     """Miniature d'une partie.
 
     hero    : photo ou image extraite d'un rush de CETTE partie (chemin), plein cadre.
-    title   : 1 ou 2 lignes ('\\n'), 4 mots au plus, en capitales. La dernière ligne est en jaune.
+    title   : 1 ou 2 lignes ('\\n'), 4 mots au plus, en capitales. La dernière ligne est en mandarine.
     day     : numéro du jour si la série court sur plusieurs jours, sinon None.
     part, parts : 'PARTIE 1/2' si la journée a plusieurs parties (parts > 1).
     series  : nom court de la série ('PERTH -> ADÉLAÏDE'), sinon None.
@@ -129,7 +128,7 @@ class Cover:
             f = font(FONT_B, 46)
             x = MARGIN + 4
             for i, s in enumerate(p.strip() for p in series.replace('->', '→').split('→')):
-                if i:      # Poppins n'a pas de glyphe flèche : elle est dessinée
+                if i:      # la police n'a pas de glyphe flèche : elle est dessinée
                     x = _arrow(im, x, y + 36)
                 _shadow_text(im, (x, y), s, f, WHITE)
                 x += _tw(s, f)

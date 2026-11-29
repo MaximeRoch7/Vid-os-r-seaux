@@ -3,11 +3,19 @@ import subprocess, os, math, json, random
 from PIL import Image, ImageOps, ImageDraw, ImageFont, ImageFilter
 
 W, H, FPS = 1080, 1920, 30
-FONT_B = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
-FONT_M = '/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf'
-FONT_R = '/usr/share/fonts/truetype/google-fonts/Poppins-Regular.ttf'
-ACCENT = (255, 200, 69)
-DARK = (14, 18, 22)
+# DA « Boussole » : toutes les couleurs et polices du kit viennent d'ici
+_FD = '/usr/share/fonts/truetype/google-fonts/'
+FONT_B = _FD + 'BarlowCondensed-ExtraBold.ttf'   # titres, chiffres, sous-titres
+FONT_M = _FD + 'Barlow-SemiBold.ttf'             # libellés, pastilles
+FONT_R = _FD + 'Barlow-Regular.ttf'
+ACCENT = (255, 122, 61)    # mandarine #FF7A3D : mot actif, chiffres, accents
+DARK = (24, 22, 20)        # encre #181614 : pastilles (80 %), contours
+WHITE = (255, 250, 242)    # coquille #FFFAF2 : titres, sous-titres
+OCEAN = (19, 78, 94)       # lagon #134E5E : mer des cartes
+SAND = (205, 214, 184)     # eucalyptus pâle #CDD6B8 : terres
+PAPER = (247, 241, 231)    # papier #F7F1E7 : cartes, tirages
+SEA_LIGHT = (150, 200, 205)   # étiquettes de mer, reflets
+LAND_EDGE = (118, 130, 98)    # contour des terres
 _fc = {}
 
 

@@ -3,14 +3,13 @@ dérive des continents Australie / Antarctique (ContinentSplit). Même DA que le
 import math
 from PIL import Image, ImageDraw, ImageChops
 from engine import W, H, FPS, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io
+from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, WHITE
 
-OCEAN = (16, 52, 74)
-SAND = (226, 214, 180)
 
 
 class Checklist:
-    """Liste « à faire » : titre + cases qui se cochent une à une (coche jaune qui se dessine).
+    """Liste « à faire » : titre + cases qui se cochent une à une (coche mandarine qui se dessine).
     items : [(texte, t_coche ou None)]."""
     def __init__(self, t0, t1, title, items, x=70, y=470, size=50):
         self.t0, self.t1, self.title, self.items, self.x, self.y, self.size = t0, t1, title, items, x, y, size

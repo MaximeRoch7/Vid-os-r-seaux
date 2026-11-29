@@ -1,13 +1,13 @@
 ---
 name: montage-cloud
-description: "Version 2 du montage voyage, pour les sessions cloud de Claude Code ouvertes sur le repo Vid-os-r-seaux : kit dans le repo, installation en une commande, rushes par lien Google Drive, Whisper large-v3-turbo, earshot 1.0 (génération et écoute de sons), Openverse téléchargé directement, animations motion en vertical. À utiliser seulement quand l'utilisateur le demande par son nom (« montage cloud », « montage v2 », /montage-cloud) ; sinon, montage-voyage-reels reste le skill de référence."
+description: "Montage des vidéos de voyage verticales (TikTok, Reels, Shorts, Bulle) avec le kit Boussole du repo Vid-os-r-seaux : rushes par lien Google Drive, plan de montage, script de voix off, premier rendu, voix posée, sous-titres mot à mot, bruitages earshot et Openverse, miniature, page de publication. À utiliser pour tout montage, rush, voix off, miniature ou texte de publication demandé dans ce repo."
 ---
 
 # Montage voyage, version cloud
 
 Monte les rushes de l'utilisateur en parties de 1 min à 1 min 30, 9:16, prêtes à publier. TikTok est la plateforme principale. Une même vidéo est publiée sur tous les réseaux.
 
-Ce skill reprend toutes les règles de `montage-voyage-reels` et change seulement les outils et le circuit, pour une session cloud qui a le repo `Vid-os-r-seaux`. Il ne touche jamais à l'artefact du Kit montage (claude.ai) : l'ancien skill le lit, il reste tel quel.
+Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, ses sons, ses aperçus, les plans de chaque partie. Une session cloud neuve le réinstalle en une commande.
 
 ## Ce qui prime, dans l'ordre
 
@@ -18,19 +18,19 @@ Ce skill reprend toutes les règles de `montage-voyage-reels` et change seulemen
 
 ## Démarrage de session
 
-1. À la racine du repo : `bash installer.sh` (ajouter `--facecam` pour la méthode face cam). Sans le demander, au début de chaque session : le conteneur est neuf à chaque fois. Il installe earshot 1.0.0 avec l'écoute, real-sfx, les polices Poppins, Whisper (turbo et small), gdown, le skill motion, graphify, et crée le lien `/home/claude/kit` attendu par le code.
+1. À la racine du repo : `bash installer.sh` (ajouter `--facecam` pour la méthode face cam). Sans le demander, au début de chaque session : le conteneur est neuf à chaque fois. Il installe earshot 1.0.0 avec l'écoute, real-sfx, les polices Barlow, Whisper (turbo et small), gdown, le skill motion, graphify, et crée le lien `/home/claude/kit` attendu par le code.
 2. Si une étape échoue : le dire en une phrase, avancer sur le reste.
 3. Lire la mémoire du repo (notes de séries en cours, fils rouges, numéros de tampons, km).
 
 ## Outils
 
 - **Kit montage (ffmpeg + Python), dans `kit/code/` du repo : l'unique moteur de montage** (découpe, motion design, sous-titres, mixage, export). Modules : `engine`, `gfx`, `gfx4` à `gfx15`, `build2`, `align`, `cover`, `fixaudio`, `voicecut`, `subplace`, `place_fixed`, `pubpage`, `rendu_lib`, `rendu_lib10`, `rendu_final`, `facecam`, `prompteur`. Exemple de référence : `exemple_j8_p2_plan.py`, `exemple_j8_p2_final.py`, `exemple_j8_script.py` (chemins de l'ancienne session, à adapter). `preview7.py` est un ancien premier rendu ; utiliser `rendu_lib.render`. `rendu_final10.py` importe un `lib10` absent du kit : ne pas s'en servir tel quel.
-- **Aperçus et DA** : `kit/` ne contient pas les aperçus ; ils sont sur l'artefact https://claude.ai/artifact/BhGHUaX8t2kVzBR2nPGvGy, à lire seulement (`read`), jamais republier depuis ce skill.
+- **Page du kit** : https://claude.ai/artifact/EbnEjxEMjm3q9CRwQwGea9 (DA, planche des éléments, sons, outils). Elle est faite depuis `kit/artefact/index.html` avec `kit/previews/` et `kit/sons/` en fichiers joints ; la republier à la même adresse après chaque changement du kit.
 - **Transcription** : `voicecut.transcribe(wav, '/root/models/ggml-large-v3-turbo-q8_0.bin', prompt)`, avec en prompt les noms propres de la partie (lieux, espèces, roadhouses). Le preset DTW suit le modèle (`turbo` dans le nom). Sur un test, small perdait toute une phrase que turbo gardait, avec les mêmes temps de fin ; small reste disponible (`ggml-small-q8_0.bin`) si turbo pose un problème. Whisper ne sert qu'à la voix off.
 - **earshot 1.0.0** (sons) : `make` (générer un bruitage à partir de mots), `sfx` (banque de 252 sons), `sounds` (catalogue de 922 sons), `describe`, `match` et `find` (modèles d'écoute, qui se téléchargent dans la session), `measure`. Ses modèles donnent une estimation, pas une écoute : ne jamais prétendre avoir entendu un son.
 - **real-sfx** (`kit/outils/real-sfx/`, à jour avec l'amont Clipwing/skills) : placement et niveaux des bruitages (`mix.py`, `critique.py`, `levels.py`), mode `--voice-safe` sous la voix off, banque uisfx (sons CC0) dans `vendor/`. Bibliothèque principale : `kit/sons/`.
 - **Openverse** : `python3 kit/outils/openverse.py search|get "mots" [DOSSIER] [--n N] [--min S] [--max S]`, directement depuis la session (plus besoin de Firecrawl ni de faire télécharger l'utilisateur). Filtre CC0 / domaine public revérifié sur chaque résultat, un `.json` de provenance à côté de chaque fichier. Plafond de 20 résultats par recherche.
-- **Skill motion** (`~/.claude/skills/motion`) : pour une animation que le kit ne sait pas faire (logo, schéma animé, morphing de formes, 3D CSS). Toujours en vertical : `size: [1080, 1920]` dans `MotionKit.define` et `#stage` en 1080 × 1920 px, rendu `node scripts/render.mjs video page.html out.mp4 --scale 1` (vérifié : 1080 × 1920, 30 i/s). Couleurs et police de la DA du kit, pas celles du template. La vidéo sortie, muette, entre au montage comme un plan vidéo (`kind: 'v'`), sans étalonnage. Elle remplace HyperFrames, sans compte ni quota.
+- **Skill motion** (`~/.claude/skills/motion`) : pour une animation que le kit ne sait pas faire (logo, schéma animé, morphing de formes, 3D CSS). Toujours en vertical : `size: [1080, 1920]` dans `MotionKit.define` et `#stage` en 1080 × 1920 px, rendu `node scripts/render.mjs video page.html out.mp4 --scale 1` (vérifié : 1080 × 1920, 30 i/s). Couleurs et police de la DA du kit, pas celles du template. La vidéo sortie, muette, entre au montage comme un plan vidéo (`kind: 'v'`), sans étalonnage. Sans compte ni quota.
 - **ffmpeg** : `vidstabdetect` / `vidstabtransform` (stabilisation en deux passes), `scdet` (coupes dans un long rush), `tonemap` / `zscale` disponibles.
 - **Méthode face cam (en test)** : `rembg[cpu]` (`u2net_human_seg`), `uniface`, DeepFilterNet3 dans `/root/dfmodels/DeepFilterNet3`, installés par `installer.sh --facecam`.
 - **En option seulement**, si l'utilisateur le demande pour ce montage : invideo, HyperFrames, Adobe, Canva. Ne jamais les réclamer ni attendre après eux ; signaler tout filigrane, export limité ou refus de rendu.
@@ -45,9 +45,9 @@ Ce skill reprend toutes les règles de `montage-voyage-reels` et change seulemen
 
 ## Kit montage
 
-- **Éléments existants, à réutiliser tels quels** (ne pas les recréer) : Title, Banner, MapAnim, RouteMap et cartes par jour, Fact (et son compteur), Caption, Archive, Backdrop, Subs, EndCard, HeightGauge, Odometer, Checklist, ContinentSplit, LengthCompare, NameOrigin, Spotlight, SoundRings, StampCard, Timeline, Cover, AnimalCard.
-- **Direction artistique**, telle quelle : jaune soleil #FFC845 (accent, chiffres, mot actif), nuit #0E1216 (pastilles à 80 %), blanc (titres, sous-titres), océan #10344A (fond de carte), sable #E2D6B4 (terres) ; Poppins pour toutes les incrustations.
-- **Quand un élément est créé ou amélioré** : l'ajouter au code de `kit/code/` (nouveau module `gfxNN.py` ou module existant, sans casser ses appels), générer son aperçu 9:16 dans `kit/previews/`, commiter et pousser. L'artefact claude.ai n'est pas modifié.
+- **Éléments existants, à réutiliser tels quels** (ne pas les recréer ; aperçu de chacun sur la page du kit) : Title, Banner, Fact (et son compteur), Caption, Subs, EndCard, Vignette, Archive, Backdrop, MapAnim, RouteMap, TallRouteMap et cartes par jour (`MapJ4` à `MapJ15`), Odometer, HeightGauge, Checklist, ContinentSplit, LengthCompare, NameOrigin, Spotlight, SoundRings, StampCard, StampCardBonus, Timeline, BlowholeDiagram, PairTags, AnimalCard, EarthClock, DossierCard, ShipTour, QuoteCard, Cover.
+- **Direction artistique Boussole**, telle quelle, définie dans `engine.py` et nulle part ailleurs : mandarine #FF7A3D (accent, chiffres, mot actif), encre #181614 (pastilles à 80 %, contours), coquille #FFFAF2 (titres, sous-titres), lagon #134E5E (mer des cartes), eucalyptus pâle #CDD6B8 (terres), papier #F7F1E7 (tirages, dossiers) ; Barlow Condensed ExtraBold pour titres, chiffres et sous-titres, Barlow SemiBold et Regular pour libellés et légendes. Aucune couleur codée en dur dans un module : importer les constantes d'`engine`.
+- **Quand un élément est créé ou amélioré** : l'ajouter au code de `kit/code/` (nouveau module `gfxNN.py` ou module existant, sans casser ses appels), ajouter son exemple à `SPECS` dans `kit/outils/apercus.py` et générer son aperçu (`python3 kit/outils/apercus.py NOM`), le regarder, l'ajouter à la liste `E` de `kit/artefact/index.html`, republier la page du kit avec ses fichiers joints, commiter et pousser.
 - **Plans de montage** : chaque partie a son dossier `montages/JX_PY/` avec le plan, le script, l'overlay et le rendu final en `.py`, commités et poussés à chaque étape (sans médias). Une session suivante reprend ainsi le travail là où il était.
 
 ## Règles de travail
@@ -111,7 +111,7 @@ S'ajoute à la méthode voix off seule, qui reste valable : ne rien retirer de l
 - **But** : l'utilisateur est visible pendant toute la vidéo ou presque. Il est en plein écran sur le hook (`FaceHook`), puis détouré en bas à gauche pendant la voix off (`FaceCam` : x 6, y 1100, 540 × 600, buste en fondu, tête dans la zone sûre).
 - **Ton du script** : familier, à la première personne, un voyageur dans lequel on se reconnaît, pas un cours d'histoire. Toujours une histoire courte, une anecdote et un élément qui fait réagir par lieu, mais racontés par lui.
 - **Hook** : il teste un moment fort situé loin dans la vidéo (rétention). On ne montre qu'un aperçu de ce moment dans le hook, et une phrase rappelle la promesse vers le milieu.
-- **Script livré en prompteur karaoké** (`make_prompter`), en plus du script texte habituel, avec le premier rendu : vidéo paysage 1600 × 720 sur fond nuit, décompte, phrase en cours en grand près du haut de l'image, mot à dire en jaune au rythme voulu (environ 5,2 syllabes par seconde, pauses après la ponctuation), phrase suivante en petit, barre jaune de respiration entre deux phrases. Seulement le texte. Il la lit sur son Samsung Fold en écran scindé : appli caméra en bas, prompteur juste sous l'objectif.
+- **Script livré en prompteur karaoké** (`make_prompter`), en plus du script texte habituel, avec le premier rendu : vidéo paysage 1600 × 720 sur fond encre, décompte, phrase en cours en grand près du haut de l'image, mot à dire en mandarine au rythme voulu (environ 5,2 syllabes par seconde, pauses après la ponctuation), phrase suivante en petit, barre mandarine de respiration entre deux phrases. Seulement le texte. Il la lit sur son Samsung Fold en écran scindé : appli caméra en bas, prompteur juste sous l'objectif.
 - **Tournage** (à lui rappeler) : vertical, 1080p 30 i/s, moins de 400 Mo par fichier, téléphone fixe à hauteur des yeux, fond uni et contrasté (serviette bleue derrière lui dans la voiture : pas de noir sur noir), lumière sur le visage. Finir chaque phrase en regardant l'objectif, garder 1 s, puis seulement passer à la suivante.
 - **Montage** : assembler les fichiers (`vo_source`), transcrire, choisir la meilleure prise de chaque phrase (les reprises « non, on recommence » sont écartées), bornes sur les plages de parole mesurées. Même découpe pour la voix et pour l'image (synchronisation des lèvres) : `CLIPS = [(début_source, fin_source, timecode_montage, texte)]`. Fenêtres d'affichage : `windows(CLIPS, HIDE)`. Il est caché pendant le son d'origine d'un rush où il parle, pendant une incrustation qui occupe le bas, et sur un moment fort à laisser respirer.
 - **Détourage** : `segment` (rembg `u2net_human_seg`, une image sur deux, masque interpolé). Vérifier une image sur fond vert avant tout : aucun morceau de siège ou de sac collé à lui.
@@ -122,7 +122,7 @@ S'ajoute à la méthode voix off seule, qui reste valable : ne rien retirer de l
 ## Sous-titres
 
 - Uniquement au rendu final, avec la voix. Jamais au premier rendu.
-- Mot à mot, mot actif en jaune, synchronisation parfaite : `align_words` cale chaque mot sur les vraies plages de parole de la piste posée (guidé par Whisper, collé aux attaques mesurées). Jamais les temps de jetons bruts seuls.
+- Mot à mot, mot actif en mandarine, synchronisation parfaite : `align_words` cale chaque mot sur les vraies plages de parole de la piste posée (guidé par Whisper, collé aux attaques mesurées). Jamais les temps de jetons bruts seuls.
 - **Emplacement soigné plan par plan** : jamais sur un élément important (écriture, panneau, plaque, sujet, animal, monument, élément remarquable du décor) ni sur une incrustation ; dans une zone sans importance (ciel uni, route, végétation ou eau uniforme) de la zone sûre ; le centre (y ≈ 960) quand il est libre ; position fixe pendant un plan, changée seulement aux coupes. Méthode : `subplace.plan_positions` propose une position par plan, puis la planche `subplace.contact_sheet` est **regardée plan par plan** et corrigée à la main (`overrides`, une valeur pour chaque plan).
 
 ## Contenu informatif
@@ -167,7 +167,7 @@ La miniature est le **premier plan du MP4**. Sur tous les réseaux sauf Bulle, l
 - **Cadrage** : tout le texte dans le 3:4 central (y 240 à 1680).
 - **Photo principale** : la meilleure image de la partie, regardée avant usage, nette, lisible en tout petit.
 - **Titre** : 4 mots au plus, sur 2 lignes au plus : le lieu ou la promesse de la partie.
-- **Série** : `day`, `part`/`parts`, `series` (ex. `PERTH -> ADÉLAÏDE`), `place` (sans flèche Unicode : utiliser un tiret), `km` seulement avec le chiffre donné par l'utilisateur.
+- **Série** : `day`, `part`/`parts`, `series` (ex. `PERTH -> ADÉLAÏDE`), `place` (sans flèche Unicode : Barlow n'en a pas, utiliser un tiret ; seule `series` dessine sa flèche), `km` seulement avec le chiffre donné par l'utilisateur.
 - **Tirages** : 0 à 2 autres photos de la partie.
 - **Cohérence** : mêmes positions, tailles et couleurs d'une partie à l'autre.
 - **Contrôle** : planche `check()` regardée : titre lisible à taille de grille, rien de coupé en 3:4, orthographe, jour, partie, lieu et km exacts.
@@ -223,7 +223,8 @@ Facebook Reels : 90 s maximum si la vidéo est enregistrée dans l'application F
 
 ## Points non vérifiés à signaler
 
-- Aucun montage complet n'a encore été fait avec ce skill : le premier sert de test, le dire à l'utilisateur et comparer avec l'ancien circuit si un doute apparaît.
+- Aucun montage complet n'a encore été fait avec ce skill : le premier sert de test, le dire à l'utilisateur.
 - La transcription turbo n'a été comparée à small que sur une voix de synthèse.
 - Un gros téléchargement Google Drive (plusieurs Go) à travers le proxy de la session n'a pas été testé.
+- La DA Boussole n'a été vue que sur des photos CC0 : vérifier la lisibilité du mandarine sur les premiers vrais rushes (ciel clair, sable) et le dire à l'utilisateur.
 - Je n'entends pas : les contrôles de voix, de son et de synchronisation sont des mesures et des estimations de modèles ; l'utilisateur fait l'écoute finale.
