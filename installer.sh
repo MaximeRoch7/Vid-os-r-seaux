@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Réinstalle l'environnement du Kit montage voyage dans une nouvelle session cloud.
+# Usage : bash installer.sh   (depuis la racine du repo)
+set -e
+cd "$(dirname "$0")"
+K="$PWD/kit"
+
+pip install --break-system-packages -q --no-deps git+https://github.com/Leonxlnx/earshot@v0.4.1
+pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface
+
+F=/usr/share/fonts/truetype/google-fonts; mkdir -p $F
+for s in Bold Medium Regular; do
+  [ -f $F/Poppins-$s.ttf ] || curl -fsSL -o $F/Poppins-$s.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-$s.ttf
+done
+
+# le code du kit pointe en dur vers /home/claude/kit
+mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
+ln -sfn ../sons "$K/code/sons"
+python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
+
+# méthode face cam (lourd : torch CPU)
+if [ "$1" = "--facecam" ]; then
+  pip install --break-system-packages -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+  pip install --break-system-packages -q deepfilternet
+  IO=$(python3 -c "import df,os;print(os.path.join(os.path.dirname(df.__file__),'io.py'))")
+  sed -i 's/^from torchaudio.backend.common import AudioMetaData$/AudioMetaData = object/' "$IO"
+  if [ ! -d /root/dfmodels ]; then
+    git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Rikorose/DeepFilterNet /root/dfsrc
+    git -C /root/dfsrc sparse-checkout set models
+    mkdir -p /root/dfmodels && unzip -oq /root/dfsrc/models/DeepFilterNet3.zip -d /root/dfmodels
+  fi
+fi
+echo "Kit prêt. Manque : le modèle Whisper ggml-small-q8_0.bin (à joindre)."
