@@ -18,6 +18,8 @@ done
 mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
 ln -sfn ../sons "$K/code/sons"
 python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
+# modèle qui décrit un son en mots (MiDashengLM-0.6B, ~3 Go, hors du repo)
+[ -d "$K/outils/real-sfx/vendor/models/midashenglm-0.6b" ] || python3 "$K/outils/real-sfx/scripts/hear.py" install --yes
 
 # Whisper pour voicecut.transcribe : turbo (par défaut) et small (secours)
 mkdir -p /root/models

@@ -380,6 +380,23 @@ def _protect_edges(src, ph, margin_db=8.0, max_ext=0.5):
     return floor
 
 
+def check_intelligible(voice_track, final_media, model, prompt='', min_ratio=0.95):
+    """La voix reste-t-elle compréhensible sous les bruitages ? Whisper transcrit la voix seule puis le mix
+    final : les mots perdus dans le mix sont masqués. Retourne (ok, ratio, [(t, mot perdu)]).
+    Test : pluie forte sous une voix -> 4 mots sur 20 retrouvés, quand un modèle d'écoute la disait « compréhensible ».
+    shortcut: seuil 0,95 non calibré sur une vraie voix, à ajuster au premier montage."""
+    norm = lambda ws: [w['w'].strip('.,;:!?…«»"').lower() for w in ws]
+    ref_w = transcribe(voice_track, model, prompt)
+    mix_w = transcribe(final_media, model, prompt)
+    ref, mix = norm(ref_w), norm(mix_w)
+    sm = difflib.SequenceMatcher(None, ref, mix, autojunk=False)
+    found = sum(b.size for b in sm.get_matching_blocks())
+    lost = [(round(ref_w[i]['t0'], 2), ref_w[i]['w']) for tag, i1, i2, _, _ in sm.get_opcodes()
+            if tag in ('delete', 'replace') for i in range(i1, i2)]
+    ratio = found / max(1, len(ref))
+    return ratio >= min_ratio, round(ratio, 3), lost
+
+
 def check_voice_intact(voice_track, final_media, total, floor_margin=6.0):
     """Contrôle obligatoire : aucune coupure de voix dans le rendu final.
     1) la piste voix posée doit finir AVANT la fin de la vidéo (marge >= 0,5 s) ;
