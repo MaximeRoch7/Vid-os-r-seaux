@@ -11,7 +11,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 
 ## Ce qui prime, dans l'ordre
 
-1. **Vrai** : seulement les rushes de l'utilisateur, seulement des faits vérifiés, jamais un son ou un plan décrit sans l'avoir regardé ou mesuré.
+1. **Vrai** : les rushes de l'utilisateur pour tout ce qui est montré comme filmé, seulement des faits vérifiés, jamais un son ou un plan décrit sans l'avoir regardé ou mesuré. Seule place pour du contenu inventé : les encarts illustrés (voir « Encarts illustrés »).
 2. **Réglages imposés et contrôles avant envoi** : un rendu qui échoue à un contrôle n'est pas envoyé.
 3. **Cohérence de la série** : même direction artistique d'une partie à l'autre.
 4. Créativité, puis rapidité.
@@ -32,6 +32,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 - **real-sfx** (`kit/outils/real-sfx/`, à jour avec l'amont Clipwing/skills) : placement et niveaux des bruitages (`mix.py`, `critique.py`, `levels.py`), mode `--voice-safe` sous la voix off, banque uisfx (sons CC0) dans `vendor/`. Bibliothèque principale : `kit/sons/`.
 - **Openverse** : `python3 kit/outils/openverse.py search|get "mots" [DOSSIER] [--n N] [--min S] [--max S]`, directement depuis la session (plus besoin de Firecrawl ni de faire télécharger l'utilisateur). Filtre CC0 / domaine public revérifié sur chaque résultat, un `.json` de provenance à côté de chaque fichier. Plafond de 20 résultats par recherche.
 - **Skill motion** (`~/.claude/skills/motion`) : pour une animation que le kit ne sait pas faire (logo, schéma animé, morphing de formes, 3D CSS). Toujours en vertical : `size: [1080, 1920]` dans `MotionKit.define` et `#stage` en 1080 × 1920 px, rendu `node scripts/render.mjs video page.html out.mp4 --scale 1` (vérifié : 1080 × 1920, 30 i/s). Couleurs et police de la DA du kit, pas celles du template. La vidéo sortie, muette, entre au montage comme un plan vidéo (`kind: 'v'`), sans étalonnage. Sans compte ni quota.
+- **Lemo-Opuscar** (skill `lemo-opuscar`, bibliothèque dans `~/lemo-opuscar`, installés par `installer.sh`) : courts films illustrés faits en code, dans un des styles de la bibliothèque (papier découpé, aquarelle, encre, ombres chinoises, gravure…). Uniquement pour les encarts illustrés. Toujours lancer ses commandes avec `PATH=/opt/ffmpeg7:$PATH` (il lui faut ffmpeg 7 ; le reste du kit garde l'ffmpeg 6.1 du système). Les styles 3D et shaders sont très lents ici (pas de carte graphique) : préférer les styles 2D.
 - **ffmpeg** : `vidstabdetect` / `vidstabtransform` (stabilisation en deux passes), `scdet` (coupes dans un long rush), `tonemap` / `zscale` disponibles.
 - **Cartes réelles** (`kit/code/osm.py`, utilisé par `RouteMap` et `RealMap` de `gfx4`) : côte réelle (polygones de terres OpenStreetMap), tracé qui suit les vraies routes (calcul d'itinéraire OSRM), lieux trouvés par leur nom (Nominatim), fleuves et lacs Natural Earth dès que le cadre couvre au moins 120 km (en dessous ils seraient décalés : ils n'apparaissent pas). Une étape à plus de 2 km d'une route (île, bateau, sentier) est tracée en ligne droite. Proportions vraies (1 km = autant de px en largeur qu'en hauteur). Réponses en cache dans `kit/cartes/cache/`, à commiter.
 - **Méthode face cam (en test)** : `rembg[cpu]` (`u2net_human_seg`), `uniface`, DeepFilterNet3 dans `/root/dfmodels/DeepFilterNet3`, installés par `installer.sh --facecam`.
@@ -55,7 +56,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 
 ## Règles de travail
 
-- Les rushes de l'utilisateur (vidéos et photos) sont la source. Ne jamais inventer de séquences.
+- Les rushes de l'utilisateur (vidéos et photos) sont la source. Ne jamais inventer de séquence qui passe pour filmée. Le contenu inventé n'est permis que dans un encart illustré, pour raconter ce qui ne se filme pas (voir « Encarts illustrés »).
 - Ne jamais travailler sur les fichiers originaux : toujours une copie de travail.
 - **Avant d'utiliser un rush, vérifier ce qu'il montre réellement** (images extraites), sans se fier au nom du fichier ni à la mémoire. Pour un rush long, `scdet` repère les coupes et guide l'extraction.
 - **Rush tremblé** (marche, voiture, à main levée) : le stabiliser (`vidstabdetect=shakiness=6`, puis `vidstabtransform=smoothing=30:zoom=5,unsharp=5:5:0.8`) et comparer les deux sur une planche avant de garder la version stabilisée. Jamais sur un plan de drone ni un plan déjà stable.
@@ -151,6 +152,18 @@ S'ajoute à la méthode voix off seule, qui reste valable : ne rien retirer de l
 5. **Contrôles avant envoi**, puis envoi du MP4 et de la page de publication. Commit et push des `.py` de la partie.
 6. **Retouches** : appliquées sur le rendu final, la voix restant posée.
 
+## Encarts illustrés
+
+Pour raconter en images ce que l'utilisateur n'a pas pu filmer : une légende (le Bunyip), une histoire ancienne (le gardien de l'Adelaide Arcade), un phénomène invisible. Ici, et seulement ici, le contenu peut être inventé.
+
+- **Toujours lisible comme une illustration** : un style dessiné, découpé, peint ou gravé, jamais une imitation de vraie prise de vue. Aucun spectateur ne doit pouvoir le prendre pour un rush.
+- **Le fond reste vrai** : ce que l'encart raconte (la légende, les dates, les noms) est vérifié comme le reste ; seule la mise en images est inventée. Une légende est dite comme une légende.
+- **Outil** : Lemo-Opuscar (style de la bibliothèque) ou le skill motion. Suivre son guide (`AGENTS.md` de la bibliothèque) pour le traitement et la réalisation, mais en 1080 × 1920 et 30 i/s (`--fps 30`), sans voix de synthèse ni musique : l'encart sort muet, comme un plan du montage (`kind: 'v'`), et reçoit la voix de l'utilisateur et les bruitages du circuit son du kit.
+- **Couleurs** : celles de Boussole quand le style le permet (palette « safe to change » de son `STYLE.md`) ; sinon, garder le style tel quel et le dire à l'utilisateur au premier rendu.
+- **Durée** : courte, au service de la partie ; le reste de la partie reste fait de rushes.
+- **Un même style d'encart pour toute une série**, comme la DA.
+
+
 ## Création de nouveaux éléments
 
 - À chaque nouveau sujet ou nouvelle journée, proposer au moins un élément nouveau qui sert la scène, dans la DA du kit : compteur, jauge, comparaison d'échelle, split-screen, loupe sur un détail, carte d'identité d'un animal, ligne du temps, tirage photo qui se développe, transition par masque… Un morphing ou une animation de forme hors de portée de PIL se fait avec le skill motion (voir « Outils »).
@@ -191,6 +204,7 @@ Vérifiés par commande, jamais de mémoire :
 - teasings de la partie précédente payés, teasing de fin présent, quatre appels à l'engagement présents ;
 - aucune musique, aucun son à créditer ;
 - carte : chaque point au bon endroit, aucune étiquette qui se chevauche ou sort du cadre, noms de mer sur la mer ; mention `osm.ATTRIBUTION` présente dans chaque description de la page de publication ;
+- encart illustré : reconnaissable comme illustration du premier au dernier plan, faits racontés vérifiés, muet en sortie de Lemo-Opuscar ou de motion (voix et sons ajoutés par le kit) ;
 - miniature : planche `check()` regardée, image en premier plan (0,2 s), fichier `JX_PY_miniature_bulle.jpg` identique joint au rendu final ;
 - page de publication : `pubpage.check` réussi (chaque champ dans sa limite et à au moins 90 %, compté en UTF-16 : un emoji compte 2 ; hashtags comptés par champ), ordre respecté.
 
