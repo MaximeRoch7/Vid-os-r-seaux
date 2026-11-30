@@ -47,6 +47,16 @@ if [ ! -d ~/.claude/skills/motion ]; then
   (cd ~/.claude/skills/motion && npm install --no-fund --no-audit && python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt)
 fi
 
+# Lemo-Opuscar (encarts illustrés) : bibliothèque, skill, paquets du cœur, et ffmpeg 7 à part (le kit garde l'ffmpeg du système)
+if [ ! -x /opt/ffmpeg7/ffmpeg ]; then
+  mkdir -p /opt/ffmpeg7 && curl -fsSL -o /tmp/ff7.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz
+  tar -xJf /tmp/ff7.tar.xz -C /tmp && cp /tmp/ffmpeg-*-amd64-static/ffmpeg /tmp/ffmpeg-*-amd64-static/ffprobe /opt/ffmpeg7/
+  rm -rf /tmp/ff7.tar.xz /tmp/ffmpeg-*-amd64-static
+fi
+[ -d ~/lemo-opuscar ] || git clone -q --depth 1 https://github.com/lemomo-ai/lemo-opuscar.git ~/lemo-opuscar
+mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/lemo-opuscar && cp -r ~/lemo-opuscar/plugin/skills/lemo-opuscar ~/.claude/skills/
+(cd ~/lemo-opuscar && PATH=/opt/ffmpeg7:$PATH sh plugin/skills/lemo-opuscar/scripts/setup.sh deps)
+
 # méthode face cam (lourd : torch CPU)
 if [ "$1" = "--facecam" ]; then
   pip install --break-system-packages -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
