@@ -147,7 +147,7 @@ def build():
                 if x['keep']: seg['keep_audio'] = True; seg['audio_gain'] = MUSIC_GAIN.get(n, 1.0)
             else:
                 seg = dict(kind='p', src=f'{R}IMG_{n}.HEIC', move=('in', 'up', 'out')[j % 3], amount=0.12)
-            add(seg, round(x['dur'], 3), tr)
+            add(seg, round(x['dur'] - (0.4 if x['kind'] == 'v' else 0), 3), tr)  # le plan couvre aussi la transition suivante
         first = False
         dur = t - s0
         ov.append(gfx16.LotTag(s0 + 0.35, s0 + min(5.0, dur - 0.4), st['lot'], st['name'], st['info']))
