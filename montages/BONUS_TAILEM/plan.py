@@ -105,7 +105,7 @@ def build():
                 place='Vidéo bonus · Tailem Bend', insets=[],
                 focus=(0.5, 0.45))
     cov.save(f'{OUT}/BONUS_TAILEM_miniature_bulle.jpg'); cov.check(f'{OUT}/BONUS_TAILEM_miniature_check.jpg')
-    add(dict(kind='cover', src=f'{OUT}/BONUS_TAILEM_miniature_bulle.jpg'), 0.2, None)
+    add(dict(kind='cover', src=f'{OUT}/BONUS_TAILEM_miniature_bulle.jpg', v=os.path.getmtime(f'{OUT}/BONUS_TAILEM_miniature_bulle.jpg')), 0.2, None)  # v : refaire si la miniature change
 
     # --- hook : trois aperçus (montrés en entier plus loin) ---
     h0 = t
@@ -166,8 +166,8 @@ def build():
     # --- fin ---
     e0 = t
     n_out = words(A.OUTRO) / WPS + 1.5
-    add(dict(kind='p', src=R + 'IMG_1824.HEIC', move='in', amount=0.08), n_out * 0.55, ('fadeblack', 0.4))
-    add(dict(kind='p', src=R + 'IMG_1823.HEIC', move='right', amount=0.10), n_out * 0.45 + 1.0, TR_IN)
+    add(dict(kind='card', src=R + 'IMG_1824.HEIC', tilt=-2.0), n_out * 0.55, ('fadeblack', 0.4))  # photos horizontales : en tirage
+    add(dict(kind='card', src=R + 'IMG_1823.HEIC', tilt=2.0), n_out * 0.45 + 1.0, TR_IN)
     ov.append(gfx.EndCard(t - 4.5, t, 'ROAD TRIP', 'la suite vers Melbourne', y=620))
     sfx += [(t - 4.8, 'riser/air', 0.6)]
     script.append(('FIN', e0 + 0.3, A.OUTRO, ''))

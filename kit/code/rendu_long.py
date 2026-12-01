@@ -65,7 +65,7 @@ def make_segments(segs, workdir, extra_kinds=None):
         elif k == 'pano':
             seg_pano(o, s['src'], s['dur'], s.get('dir', 1), s.get('crop'))
         elif k == 'card':
-            seg_card(o, s['src'], s['dur'], s.get('crop'), s.get('tilt', -2.5), s.get('bg'))
+            seg_card(o, _small(s['src'], workdir), s['dur'], s.get('crop'), s.get('tilt', -2.5), s.get('bg'))
         elif extra_kinds and k in extra_kinds:
             extra_kinds[k](o, s)
         else:
