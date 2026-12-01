@@ -13,6 +13,7 @@ import gfx, gfx16
 from cover import Cover
 from rendu_long import render_long
 import arrets as A
+from cuts import CUTS, FICHES
 
 R = '/home/user/Vid-os-r-seaux/rushes/tailem/'
 INV = '/home/user/Vid-os-r-seaux/rushes/inv/'
@@ -58,33 +59,26 @@ def clip_spec(c):
 
 
 def allocate(stop):
-    """durées affichées des plans d'un arrêt, total >= temps de voix."""
-    specs = [clip_spec(c) for c in stop['clips']]
+    """plans d'un arrêt : pour chaque rush, ses plages de cuts.CUTS (extérieur puis tout l'intérieur), à vitesse
+    réelle ; photos 3 s ; fiches retirées. Si la voix dépasse, les photos s'allongent (5 s max), puis le dernier
+    plan est ralenti à 0,8 (rushes en 60 i/s)."""
     need = words(stop['vo']) / WPS + 2.2 + (4.0 if stop.get('music') else 0)  # 2,2 s : respiration + regard
-    d = []
-    for k, n, cap, keep in specs:
-        if k == 'f': d.append(2.2)
-        elif k == 'p': d.append(3.0)
-        else: d.append(min(2.5, (cap or vlen(n) - 0.6)))
-    caps = [((cap or 99) if k == 'v' else 0) for k, n, cap, keep in specs]
-    caps = [min(c, vlen(n) - 0.6) if k == 'v' else c for c, (k, n, _, _) in zip(caps, specs)]
-    speed = 1.0
-    for _ in range(200):                       # on rallonge les vidéos d'abord, puis photos, puis fiches
-        if sum(d) >= need: break
-        grow = [i for i, (k, *_) in enumerate(specs) if k == 'v' and d[i] < caps[i] - 0.05]
-        if not grow:
-            grow = [i for i, (k, *_) in enumerate(specs) if k == 'p' and d[i] < 5.0]
-        if not grow:
-            grow = [i for i, (k, *_) in enumerate(specs) if k == 'f' and d[i] < 4.5]
-        if not grow and speed == 1.0 and any(k == 'v' for k, *_ in specs):   # ralenti léger (60 i/s d'origine)
-            speed = 0.8; caps = [c / speed if specs[i][0] == 'v' else c for i, c in enumerate(caps)]; continue
-        if not grow:
-            print('  ! voix plus longue que les plans :', stop['lot'], round(need - sum(d), 1), 's'); break
-        step = (need - sum(d)) / len(grow)
-        for i in grow:
-            lim = caps[i] if specs[i][0] == 'v' else (5.0 if specs[i][0] == 'p' else 4.5)
-            d[i] = min(lim, d[i] + max(0.05, step))
-    return specs, d, need, speed
+    out = []
+    for c in stop['clips']:
+        k, n, _, keep = clip_spec(c)
+        if n in FICHES: continue
+        if k == 'v':
+            out += [dict(kind='v', n=n, ss=a, dur=b - a, keep=keep) for a, b in CUTS[n]]
+        else:
+            out.append(dict(kind='p', n=n, dur=3.0))
+    assert out, stop['lot']
+    short = need - sum(x['dur'] for x in out)
+    for x in out:
+        if short > 0 and x['kind'] == 'p':
+            g = min(2.0, short); x['dur'] += g; short -= g
+    if short > 0 and out[-1]['kind'] == 'v':   # rare : intérieur très court
+        x = out[-1]; x['speed'] = 0.8; x['dur'] = min(x['dur'] / 0.8, x['dur'] + short)
+    return out, need
 
 
 def build():
@@ -121,9 +115,8 @@ def build():
     # --- intro ---
     i0 = t
     n_in = words(A.INTRO) / WPS + 1.0
-    add(dict(kind='p', src=R + 'IMG_1633.HEIC', move='in', amount=0.10), n_in * 0.4, ('fadeblack', 0.35))
-    add(dict(kind='p', src=R + 'IMG_1634.HEIC', move='right', amount=0.12), n_in * 0.3, TR_IN)
-    add(dict(kind='p', src=R + 'IMG_1635.HEIC', move='in', amount=0.10, pfocus=(0.5, 0.4)), n_in * 0.3, TR_IN)
+    add(dict(kind='p', src=R + 'IMG_1633.HEIC', move='in', amount=0.10), n_in * 0.55, ('fadeblack', 0.35))
+    add(dict(kind='p', src=R + 'IMG_1634.HEIC', move='right', amount=0.12), n_in * 0.45, TR_IN)
     ov.append(gfx.Title(i0 + 0.4, i0 + 4.6, 'VIDÉO BONUS · JOUR 2', 'OLD TAILEM\nTOWN', y=330))
     sfx += [(i0 + 0.4, 'swish/soft', 0.6)]
     script.append(('INTRO', i0 + 0.2, A.INTRO, ''))
@@ -143,19 +136,18 @@ def build():
             seen += lots; n_ch += 1
             first = True
             continue
-        specs, d, need, speed = allocate(st)
+        plans, need = allocate(st)
         s0 = t
-        for j, ((k, n, cap, keep), dj) in enumerate(zip(specs, d)):
+        for j, x in enumerate(plans):
             tr = ('fadeblack', 0.4) if (j == 0 and first) else (TR_OUT if j == 0 else TR_IN)
-            if k == 'v':
-                eq = DARKFIX if n in ('1643', '1645') else IPH
-                seg = dict(kind='v', src=f'{R}IMG_{n}.MOV', ss=round(best_ss(n, (dj + 0.5) * speed), 2), eq=eq)
-                if speed != 1.0: seg['speed'] = speed
-                if keep: seg['keep_audio'] = True; seg['audio_gain'] = MUSIC_GAIN.get(n, 1.0)
+            n = x['n']
+            if x['kind'] == 'v':
+                seg = dict(kind='v', src=f'{R}IMG_{n}.MOV', ss=x['ss'], eq=DARKFIX if n in ('1643', '1645') else IPH)
+                if x.get('speed'): seg['speed'] = x['speed']
+                if x['keep']: seg['keep_audio'] = True; seg['audio_gain'] = MUSIC_GAIN.get(n, 1.0)
             else:
-                seg = dict(kind='p', src=f'{R}IMG_{n}.HEIC', move='in' if k == 'f' else ('in', 'up', 'out')[j % 3],
-                           amount=0.06 if k == 'f' else 0.12)
-            add(seg, dj, tr)
+                seg = dict(kind='p', src=f'{R}IMG_{n}.HEIC', move=('in', 'up', 'out')[j % 3], amount=0.12)
+            add(seg, round(x['dur'], 3), tr)
         first = False
         dur = t - s0
         ov.append(gfx16.LotTag(s0 + 0.35, s0 + min(5.0, dur - 0.4), st['lot'], st['name'], st['info']))
@@ -166,8 +158,8 @@ def build():
     # --- fin ---
     e0 = t
     n_out = words(A.OUTRO) / WPS + 1.5
-    add(dict(kind='card', src=R + 'IMG_1824.HEIC', tilt=-2.0), n_out * 0.55, ('fadeblack', 0.4))  # photos horizontales : en tirage
-    add(dict(kind='card', src=R + 'IMG_1823.HEIC', tilt=2.0), n_out * 0.45 + 1.0, TR_IN)
+    add(dict(kind='dark', color='181614'), n_out + 1.0, ('fadeblack', 0.4))   # fin sur le plan entier, tout allumé
+    ov.append(gfx16.TailemMap(e0, t - 4.0, [], seen=list(seen), sub='Tout le village'))
     ov.append(gfx.EndCard(t - 4.5, t, 'ROAD TRIP', 'la suite vers Melbourne', y=620))
     sfx += [(t - 4.8, 'riser/air', 0.6)]
     script.append(('FIN', e0 + 0.3, A.OUTRO, ''))
