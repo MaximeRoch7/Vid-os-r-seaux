@@ -5,7 +5,7 @@ import os, sys
 from PIL import Image, ImageEnhance
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.join(K, 'code'))
-import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15
+import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15, gfx16
 from engine import W, H
 from cover import Cover
 
@@ -60,6 +60,9 @@ SPECS = [
     ('shiptour', GORGE, 3.5, lambda: gfx14.ShipTour(0, 5, [(0.5, 'PASSERELLE'), (1.5, 'SALLE DES MACHINES'), (2.5, 'CALE')])),
     ('quotecard', PLAGE, 5.5, lambda: gfx15.QuoteCard(0, 6, 'La mer, ici, ne dort jamais.', 'Un gardien de phare',
                                                       source='panneau du site')),
+    ('lottag', ROUTE, 1.5, lambda: gfx16.LotTag(0, 5, '37', 'Écuries', '1890 · venues de Tepko')),
+    ('villagemap', ROUTE, 3.2, lambda: gfx16.TailemMap(0, 6, [(0.4, ['1', '2', '3']), (2.0, ['37', '36'])],
+                                                        seen=['4', '5', '6', '7'], sub='Visite dans l\'ordre')),
 ]
 
 
