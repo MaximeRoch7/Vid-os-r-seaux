@@ -29,6 +29,16 @@ def _key(s):
                                   default=str).encode()).hexdigest()[:12]
 
 
+def _small(src, workdir, side=2400):
+    """photo réduite (2400 px de grand côté, assez pour un zoom de 1,5x en 1080x1920), orientation appliquée :
+    seg_photo redimensionne la source à chaque image, une photo de 36 Mpx coûte une minute par segment."""
+    from engine import load
+    out = os.path.join(workdir, 'ph_' + os.path.basename(src).rsplit('.', 1)[0] + f'_{side}.jpg')
+    if not os.path.exists(out):
+        im = load(src); im.thumbnail((side, side)); im.save(out, quality=95)
+    return out
+
+
 def make_segments(segs, workdir, extra_kinds=None):
     for i, s in enumerate(segs):
         s['name'] = f's{i:03d}_{_key(s)}'; o = os.path.join(workdir, s['name']); k = s['kind']
@@ -42,7 +52,7 @@ def make_segments(segs, workdir, extra_kinds=None):
                                    not s.get('keep_audio'), s.get('eq'), s.get('focus', 0.5), s.get('zoom', 1.0),
                                    s.get('focusy', 0.5))
         elif k == 'p':
-            seg_photo(o, s['src'], s['dur'], s.get('move', 'in'), s.get('crop'), s.get('amount', 0.12),
+            seg_photo(o, _small(s['src'], workdir), s['dur'], s.get('move', 'in'), s.get('crop'), s.get('amount', 0.12),
                       s.get('pfocus', (0.5, 0.5)))
         elif k == 'pano':
             seg_pano(o, s['src'], s['dur'], s.get('dir', 1), s.get('crop'))

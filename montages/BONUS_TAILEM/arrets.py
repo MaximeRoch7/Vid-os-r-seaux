@@ -209,8 +209,8 @@ TOUR = [
       "L'imprimerie et ses presses."),
     S('64', 'Hôtel Bent Elbow', '1918 · Lameroo', 'p1792 v1791:20',
       "Et l'hôtel. À partir de 1916, les bars ferment à dix-huit heures. Et derrière le comptoir, une femme ne "
-      "pouvait servir que si elle était de la famille du patron. Tu préfères ? Enregistre la vidéo, ça peut servir "
-      "pour ta visite."),
+      "pouvait servir que si elle était de la famille du patron. Si tu passes un jour par Tailem Bend, enregistre "
+      "la vidéo : elle te servira de guide."),
     CH('Jaensch Street', ['76', '77', '78', '79', '80', '67', '68', '69', '94A', '93', '92', '92A'],
        "Dernier quartier : le hall, le cinéma, la radio... et le tram."),
     S('73', 'Wagons de voyageurs', 'Railways 1925', 'v1793:7 p1794',

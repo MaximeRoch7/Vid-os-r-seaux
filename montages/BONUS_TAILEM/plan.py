@@ -20,6 +20,7 @@ WORK = '/home/user/Vid-os-r-seaux/rushes/work_bonus'
 OUT = '/home/user/Vid-os-r-seaux/rushes/out'
 IPH = 'eq=contrast=1.06:saturation=1.12'
 DARKFIX = 'eq=contrast=1.06:saturation=1.12:brightness=0.05:gamma=1.3'  # IMG_1643, IMG_1645 trop sombres
+MUSIC_GAIN = {'1795': 6.0, '1796': 2.5, '1805': 1.5}  # mesurés : -40, -34, -28 LUFS à l'origine
 WPS = 2.45          # débit de lecture visé (mots par seconde)
 TR_IN, TR_OUT = ('fade', 0.3), ('slideleft', 0.35)
 SHARP = json.load(open(os.path.join(HERE, 'sharp.json'))) if os.path.exists(os.path.join(HERE, 'sharp.json')) else {}
@@ -101,21 +102,20 @@ def build():
     if not os.path.exists(inset):
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', '6', '-i', R + 'IMG_1680.MOV', '-frames:v', '1', '-vf', IPH, inset], check=True)
     cov = Cover(hero=R + 'IMG_1633.HEIC', title='OLD TAILEM\nTOWN', day=2, series='ADÉLAÏDE -> MELBOURNE',
-                place='Vidéo bonus · Tailem Bend', insets=[inset],
+                place='Vidéo bonus · Tailem Bend', insets=[],
                 focus=(0.5, 0.45))
     cov.save(f'{OUT}/BONUS_TAILEM_miniature_bulle.jpg'); cov.check(f'{OUT}/BONUS_TAILEM_miniature_check.jpg')
     add(dict(kind='cover', src=f'{OUT}/BONUS_TAILEM_miniature_bulle.jpg'), 0.2, None)
 
     # --- hook : trois aperçus (montrés en entier plus loin) ---
     h0 = t
-    add(dict(kind='v', src=R + 'IMG_1680.MOV', ss=best_ss('1680', 2.6), eq=IPH), 2.4, ('fade', 0.12))
-    ov.append(gfx.Caption(h0 + 0.3, h0 + 2.3, 'UNE MAISON EN BOUSE DE VACHE', y=1300))
-    add(dict(kind='v', src=R + 'IMG_1714.MOV', ss=best_ss('1714', 2.6), eq=IPH), 2.4, ('fade', 0.2))
-    ov.append(gfx.Caption(t - 2.2, t - 0.2, 'UN RAMEUR DES JO DE 1924', y=1300))
-    add(dict(kind='v', src=R + 'IMG_1658.MOV', ss=best_ss('1658', 3.2), eq=IPH), 3.0, ('fade', 0.2))
-    ov.append(gfx.Caption(t - 2.8, t - 0.2, '70 TOMBES, PERSONNE DESSOUS', y=1300))
-    sfx += [(h0 + 0.25, 'swish/soft', 0.6), (h0 + 2.3, 'whoosh_fast/crisp', 0.6), (h0 + 4.7, 'whoosh_fast/crisp', 0.6),
-            (t - 0.1, 'whoosh_big/gust', 0.7)]
+    HK = [('1680', 3.6, 'UNE MAISON EN BOUSE DE VACHE'), ('1714', 4.0, 'UN RAMEUR DES JO DE 1924'),
+          ('1658', 5.2, '70 TOMBES, PERSONNE DESSOUS')]   # calé sur les trois morceaux de la phrase du hook
+    for j, (n, dj, cap) in enumerate(HK):
+        add(dict(kind='v', src=f'{R}IMG_{n}.MOV', ss=best_ss(n, dj + 0.5), eq=IPH), dj, ('fade', 0.12 if j == 0 else 0.2))
+        ov.append(gfx.Caption(t - dj + 0.25, t - 0.25, cap, y=1300))
+        sfx.append((t - dj + 0.05, ('swish/soft', 'whoosh_fast/crisp', 'whoosh_fast/crisp')[j], 0.6))
+    sfx.append((t - 0.1, 'whoosh_big/gust', 0.7))
     script.append(('HOOK', h0 + 0.1, A.HOOK, 'Face caméra non : voix off sur les trois aperçus.'))
 
     # --- intro ---
@@ -151,7 +151,7 @@ def build():
                 eq = DARKFIX if n in ('1643', '1645') else IPH
                 seg = dict(kind='v', src=f'{R}IMG_{n}.MOV', ss=round(best_ss(n, (dj + 0.5) * speed), 2), eq=eq)
                 if speed != 1.0: seg['speed'] = speed
-                if keep: seg['keep_audio'] = True
+                if keep: seg['keep_audio'] = True; seg['audio_gain'] = MUSIC_GAIN.get(n, 1.0)
             else:
                 seg = dict(kind='p', src=f'{R}IMG_{n}.HEIC', move='in' if k == 'f' else ('in', 'up', 'out')[j % 3],
                            amount=0.06 if k == 'f' else 0.12)
@@ -209,6 +209,11 @@ if __name__ == '__main__':
     write_script(script, total)
     print('segments', len(segs), 'durée', tc(total), 'mots', sum(words(s[2]) for s in script))
     if '--script' in sys.argv: sys.exit()
+    out = f'{OUT}/BONUS_TAILEM_rendu1.mp4'
+    if '--test' in sys.argv:   # premiers N segments seulement, pour tester la chaîne
+        N = int(sys.argv[sys.argv.index('--test') + 1]); total = targets[N]
+        segs, targets, trans = segs[:N], targets[:N], trans[:N - 1]
+        sfx = [e for e in sfx if e[0] < total - 0.5]; out = f'{OUT}/test.mp4'
     os.makedirs(WORK, exist_ok=True)
-    render_long(segs, trans, targets, total, gfx.make_overlay(ov), WORK, f'{OUT}/BONUS_TAILEM_rendu1.mp4', sfx,
+    render_long(segs, trans, targets, total, gfx.make_overlay(ov), WORK, out, sfx,
                 '/home/claude/sfx', extra_kinds={'dark': make_dark}, overlay_only='--overlay' in sys.argv)
