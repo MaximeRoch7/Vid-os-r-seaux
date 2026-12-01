@@ -39,11 +39,19 @@ def _small(src, workdir, side=2400):
     return out
 
 
+def _ok(f, dur):
+    """segment en cache utilisable : présent et de la bonne durée (un rendu interrompu laisse un fichier tronqué)."""
+    if not os.path.exists(f): return False
+    d = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f],
+                       capture_output=True, text=True).stdout.strip()
+    return bool(d) and abs(float(d) - dur) < 0.1
+
+
 def make_segments(segs, workdir, extra_kinds=None):
     for i, s in enumerate(segs):
         s['name'] = f's{i:03d}_{_key(s)}'; o = os.path.join(workdir, s['name']); k = s['kind']
         s['audio'] = False
-        if os.path.exists(o + '.mp4') and (not s.get('keep_audio') or os.path.exists(o + '.wav')):
+        if _ok(o + '.mp4', s['dur']) and (not s.get('keep_audio') or os.path.exists(o + '.wav')):
             s['audio'] = bool(s.get('keep_audio')); continue
         if k == 'cover':
             seg_cover(o, s['src'], s['dur'])
@@ -134,6 +142,9 @@ def render_long(segs, trans, targets, total, overlay_fn, workdir, out, sfx_event
     assert abs(tot - total) < 0.05, (tot, total)
     if not overlay_only:
         assemble_long(segs, tr, workdir, chunk)
+    bd = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
+                               os.path.join(workdir, 'base.mp4')], capture_output=True, text=True).stdout)
+    assert abs(bd - total) < 0.15, f'base.mp4 dure {bd:.2f} s au lieu de {total:.2f} s : un segment est faux'
     mix = os.path.join(workdir, 'mix.wav')
     mix_audio(segs, st, total, sfx_events, sfx_lib, mix)
     nfr = int(round(total * FPS))
