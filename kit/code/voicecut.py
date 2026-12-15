@@ -8,7 +8,7 @@ passages. Ce module :
      texte adapté toléré) ;
   4. pose chaque phrase à son timecode prévu, avec les silences voulus, sans jamais la chevaucher
      avec la précédente (décalage automatique, signalé) ;
-  5. renvoie la piste voix recomposée, les débuts réels (-> targets de build2) et les mots
+  5. renvoie la piste voix recomposée, les débuts réels (-> targets de engine.plan) et les mots
      recalés (-> sous-titres du rendu final).
 
     from voicecut import transcribe, phrases, match, place

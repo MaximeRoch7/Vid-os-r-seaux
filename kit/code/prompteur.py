@@ -1,11 +1,11 @@
-"""Prompteur karaoké pour la voix off face caméra (méthode face cam, en test depuis le jour 1 Adélaïde -> Melbourne).
+"""Prompteur karaoké pour la voix off face caméra (méthode face cam, utilisée depuis le jour 1 Adélaïde -> Melbourne).
 Vidéo paysage à afficher en écran scindé juste sous l'objectif (Samsung Fold : appli caméra en bas, prompteur en haut).
 La phrase en cours s'affiche en grand, les mots s'allument au rythme à tenir (mot actif en mandarine), la phrase suivante
 est annoncée en petit dessous, une barre mandarine compte le temps de respiration entre deux phrases.
 Usage : make_prompter([texte, ...], 'J2_prompteur.mp4')  ou  lines=[(texte, durée_voulue_ou_None), ...]"""
 import re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
-sys.path.insert(0, '/home/claude/kit')
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from engine import FONT_B, FONT_M, ACCENT, DARK
 
 WHITE, GREY, DIM = (255, 255, 255), (110, 120, 130), (70, 78, 86)

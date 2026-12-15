@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Réinstalle l'environnement du kit Boussole (skill montage-cloud) dans une nouvelle session cloud.
-# Usage : bash installer.sh   (depuis la racine du repo)
+# Usage : bash installer.sh   (depuis la racine du repo ; face cam comprise)
 set -e
 cd "$(dirname "$0")"
 K="$PWD/kit"
 
-pip install --break-system-packages -q torch --index-url https://download.pytorch.org/whl/cpu
+pip install --break-system-packages -q torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
 pip install --break-system-packages -q "earshot[listen,measure,images] @ git+https://github.com/Leonxlnx/earshot@v1.0.0"
 pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown pyshp pillow-heif
 
@@ -14,9 +14,6 @@ for f in barlowcondensed/BarlowCondensed-ExtraBold barlow/Barlow-SemiBold barlow
   [ -f $F/$(basename $f).ttf ] || curl -fsSL -o $F/$(basename $f).ttf https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf
 done
 
-# le code du kit pointe en dur vers /home/claude/kit
-mkdir -p /home/claude && ln -sfn "$K/code" /home/claude/kit
-ln -sfn ../sons "$K/code/sons"
 python3 "$K/outils/real-sfx/scripts/setup.py" add-library kit "$K/sons" --tier main --index
 # modèle qui décrit un son en mots (MiDashengLM-0.6B, ~3 Go, hors du repo)
 [ -d "$K/outils/real-sfx/vendor/models/midashenglm-0.6b" ] || python3 "$K/outils/real-sfx/scripts/hear.py" install --yes
@@ -57,16 +54,18 @@ fi
 mkdir -p ~/.claude/skills && rm -rf ~/.claude/skills/lemo-opuscar && cp -r ~/lemo-opuscar/plugin/skills/lemo-opuscar ~/.claude/skills/
 (cd ~/lemo-opuscar && PATH=/opt/ffmpeg7:$PATH sh plugin/skills/lemo-opuscar/scripts/setup.sh deps)
 
-# méthode face cam (lourd : torch CPU)
-if [ "$1" = "--facecam" ]; then
-  pip install --break-system-packages -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-  pip install --break-system-packages -q deepfilternet
-  IO=$(python3 -c "import df,os;print(os.path.join(os.path.dirname(df.__file__),'io.py'))")
-  sed -i -E 's/^(\s*)from torchaudio\.backend\.common import AudioMetaData\s*$/\1AudioMetaData = object/' "$IO"
-  if [ ! -d /root/dfmodels ]; then
-    git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Rikorose/DeepFilterNet /root/dfsrc
-    git -C /root/dfsrc sparse-checkout set models
-    mkdir -p /root/dfmodels && unzip -oq /root/dfsrc/models/DeepFilterNet3.zip -d /root/dfmodels
-  fi
+# méthode face cam : détourage vidéo MatAnyone 2 (licence S-Lab, usage non commercial) + BiRefNet (masque de départ,
+# via rembg) + pymatting (bords), orientation de la tête (uniface), voix (DeepFilterNet3)
+pip install --break-system-packages -q opencv-python-headless hydra-core omegaconf "imageio[ffmpeg]" huggingface_hub \
+  safetensors einops easydict kornia typer pymatting soundfile
+[ -d /root/MatAnyone2 ] || git clone -q --depth 1 https://github.com/pq-yang/MatAnyone2.git /root/MatAnyone2
+pip install --break-system-packages -q --no-deps -e /root/MatAnyone2   # ses autres dépendances : démo et entraînement seulement
+pip install --break-system-packages -q deepfilternet
+IO=$(python3 -c "import df,os;print(os.path.join(os.path.dirname(df.__file__),'io.py'))")
+sed -i -E 's/^(\s*)from torchaudio\.backend\.common import AudioMetaData\s*$/\1AudioMetaData = object/' "$IO"
+if [ ! -d /root/dfmodels ]; then
+  git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Rikorose/DeepFilterNet /root/dfsrc
+  git -C /root/dfsrc sparse-checkout set models
+  mkdir -p /root/dfmodels && unzip -oq /root/dfsrc/models/DeepFilterNet3.zip -d /root/dfmodels
 fi
 echo "Kit prêt."

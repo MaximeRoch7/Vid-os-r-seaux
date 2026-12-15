@@ -1,8 +1,8 @@
-"""Méthode face cam (EN TEST depuis le jour 1 Adélaïde -> Melbourne, 27 nov. 2026) : l'utilisateur se filme en lisant le
-prompteur karaoké ; il apparaît détouré en bas à gauche pendant sa voix off, et en plein écran sur le hook.
-Ne remplace rien : la méthode voix off seule (place_fixed2, rendu_final) reste disponible.
+"""Méthode face cam (méthode de la série, avec la voix off seule qui reste disponible) : l'utilisateur se filme en
+lisant le prompteur karaoké (prompteur.py) ; il apparaît détouré en bas à gauche pendant sa voix off, et en plein
+écran sur le hook. Exemple complet : exemple_j1_facecam.py.
 
-Chaîne (exemple complet : code/exemple_j1_facecam.txt) :
+Chaîne :
  1. vo_source(prises) : les fichiers de la prise (souvent 2, limite 400 Mo) -> un seul vo.mkv 30 i/s + vo.wav.
  2. Transcrire vo.wav (voicecut.transcribe), choisir à la main la bonne prise de chaque phrase (les reprises
     « non on recommence » sont écartées), bornes = plages de parole mesurées (voicecut._speech).
@@ -10,14 +10,15 @@ Chaîne (exemple complet : code/exemple_j1_facecam.txt) :
  3. windows(CLIPS, HIDE) : fenêtres d'affichage de la face cam (0,5 s avant / 0,35 s après la parole, jamais de coupe
     dans la parole). HIDE = moments où il est caché (hook en plein écran, son d'origine d'un rush, carte qui occupe
     le bas, moment fort à laisser respirer).
- 4. segment(...) : détourage rembg u2net_human_seg (gratuit, local ; BiRefNet trop gourmand en mémoire ici),
-    une image sur deux, masque interpolé. Fond conseillé : uni et contrasté (serviette bleue derrière lui en voiture).
- 5. pose(...) : orientation tête + regard image par image (uniface : RetinaFace + HeadPose + MobileGaze, modèles
-    gratuits téléchargés depuis GitHub). vis_alpha : la face cam disparaît ~0,17 s AVANT qu'il tourne la tête
-    pour lire, et revient quand il est de nouveau face caméra (|lacet| > 12° tête ou regard = « regarde ailleurs »).
- 6. voix_propre(...) : DeepFilterNet3 (débruitage IA gratuit ; modèles récupérés par git sparse-checkout du dépôt
-    Rikorose/DeepFilterNet, dossier models/) puis EQ anti « son de boîte » de la voiture : -4 dB à 250 Hz,
-    +3 dB à 3,5 kHz, +3 dB au-dessus de 8 kHz, de-esser, compression douce, pas de porte de bruit.
+ 4. segment(...) : détourage vidéo sans fond vert. Masque de départ BiRefNet portrait (first_mask), puis MatAnyone 2
+    (matte) qui suit la personne d'image en image avec une mémoire : alpha fin (cheveux) et stable, sans scintillement.
+    Les couleurs des bords sont ensuite nettoyées du fond (decontaminate, pymatting). green_check : planche sur fond
+    vert à regarder avant tout usage. Sur CPU, compter quelques minutes par minute de face cam.
+ 5. pose(...) : orientation tête + regard image par image (uniface : RetinaFace + HeadPose + MobileGaze). vis_alpha :
+    la face cam disparaît ~0,17 s AVANT qu'il tourne la tête pour lire, et revient quand il est de nouveau face
+    caméra (|lacet| > 12° tête ou regard = « regarde ailleurs »).
+ 6. voix_propre(...) : DeepFilterNet3 puis EQ anti « son de boîte » de la voiture : -4 dB à 250 Hz, +3 dB à 3,5 kHz,
+    +3 dB au-dessus de 8 kHz, de-esser, compression douce, pas de porte de bruit.
  7. Éléments FaceCam / FaceHook dans l'overlay, sous-titres au-dessus de la face cam (jamais x < 550 et y > 1100),
     align_words + check_sync + check_voice_intact comme d'habitude.
 """
@@ -60,30 +61,99 @@ def windows(clips, hide, pre=0.5, post=0.35, bridge=0.9):
     return res
 
 
-def segment(src_mkv, facedir, wins, hook=None):
-    """Images RGBA détourées : facedir/wKK/NNNN.png (540x600) et facedir/hook/NNNN.png (1080x1920)."""
+def _frames(src_mkv, ss, n, vf, w, h):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{ss:.3f}', '-i', src_mkv, '-frames:v', str(n), '-vf', vf,
+                          '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+    return [np.frombuffer(raw[i * w * h * 3:(i + 1) * w * h * 3], np.uint8).reshape(h, w, 3) for i in range(len(raw) // (w * h * 3))]
+
+
+def first_mask(rgb):
+    """Masque de départ (image 0) : BiRefNet portrait via rembg, binaire 0/255."""
     from rembg import new_session, remove
-    sess = new_session('u2net_human_seg')
-    def frames(ss, n, vf, w, h):
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{ss:.3f}', '-i', src_mkv, '-frames:v', str(n), '-vf', vf,
-                              '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
-        return [np.frombuffer(raw[i * w * h * 3:(i + 1) * w * h * 3], np.uint8).reshape(h, w, 3) for i in range(len(raw) // (w * h * 3))]
-    def mask(rgb, size):
-        im = Image.fromarray(rgb).resize(size)
-        return np.array(remove(im, session=sess, only_mask=True).resize((rgb.shape[1], rgb.shape[0]), Image.BILINEAR), np.float32)
+    m = remove(Image.fromarray(rgb), session=new_session('birefnet-portrait'), only_mask=True)
+    return np.where(np.array(m) > 127, 255, 0).astype(np.uint8)
+
+
+def matte(frames, max_size=720, warmup=10):
+    """Alpha (0..1, float32) de chaque image avec MatAnyone 2 : mémoire temporelle (bords stables d'une image
+    à l'autre, pas de scintillement), cheveux et contours fins gardés. Masque de départ : first_mask(frames[0])."""
+    import torch, torch.nn.functional as F
+    from matanyone2 import MatAnyone2, InferenceCore
+    from matanyone2.utils.inference_utils import gen_dilate, gen_erosion
+    torch.set_num_threads(os.cpu_count() or 4)
+    proc = InferenceCore(MatAnyone2.from_pretrained('PeiqingYang/MatAnyone2'), device='cpu')
+    h, w = frames[0].shape[:2]; sc = min(1.0, max_size / min(h, w)); nh, nw = int(h * sc), int(w * sc)
+    def tens(rgb):
+        t = torch.from_numpy(np.ascontiguousarray(rgb)).permute(2, 0, 1).float()[None]
+        return (F.interpolate(t, size=(nh, nw), mode='area')[0] if sc < 1 else t[0]) / 255.0
+    m = gen_erosion(gen_dilate(first_mask(frames[0]), 10, 10), 10, 10)
+    m = torch.from_numpy(m).float()
+    m = F.interpolate(m[None, None], size=(nh, nw), mode='nearest')[0, 0]
+    out = []
+    with torch.inference_mode():
+        x0 = tens(frames[0])
+        proc.step(x0, m, objects=[1]); proc.step(x0, first_frame_pred=True)
+        for _ in range(warmup):                      # l'image 0 répétée stabilise la mémoire (comme process_video)
+            proc.step(x0, first_frame_pred=True)
+        for i, f in enumerate(frames):
+            p = proc.step(x0 if i == 0 else tens(f), first_frame_pred=(i == 0))
+            a = proc.output_prob_to_mask(p)
+            a = F.interpolate(a[None, None].float(), size=(h, w), mode='bilinear', align_corners=False)[0, 0]
+            out.append(a.clamp(0, 1).numpy().astype(np.float32))
+    return out
+
+
+def decontaminate(rgb, alpha):
+    """Couleur du premier plan sans le fond qui bave sur les bords (cheveux, épaules) : pymatting, multi-niveaux."""
+    from pymatting import estimate_foreground_ml
+    fg = estimate_foreground_ml(rgb.astype(np.float64) / 255.0, alpha.astype(np.float64))
+    return (np.clip(fg, 0, 1) * 255).astype(np.uint8)
+
+
+def segment(src_mkv, facedir, wins, hook=None, method='matanyone2'):
+    """Images RGBA détourées : facedir/wKK/NNNN.png (540x600) et facedir/hook/NNNN.png (1080x1920).
+    method='matanyone2' (par défaut : alpha vidéo + couleurs des bords nettoyées) ; 'rembg' : ancien détourage
+    u2net image par image, de secours seulement (bords moins propres, scintillement possible)."""
+    if method == 'rembg':
+        from rembg import new_session, remove
+        sess = new_session('u2net_human_seg')
+        def mask(rgb, size):
+            im = Image.fromarray(rgb).resize(size)
+            return np.array(remove(im, session=sess, only_mask=True).resize((rgb.shape[1], rgb.shape[0]), Image.BILINEAR), np.float32)
     def job(name, ss, n, vf, w, h, msize):
         d = f'{facedir}/{name}'; os.makedirs(d, exist_ok=True)
         if os.path.exists(d + '/done'): return
-        fr = frames(ss, n, vf, w, h); ms = {i: mask(fr[i], msize) for i in range(0, len(fr), 2)}
-        ms.setdefault(len(fr) - 1, mask(fr[-1], msize))
-        for i, f in enumerate(fr):
-            m = ms[i] if i in ms else (ms[i - 1] + ms[min(k for k in ms if k > i)]) / 2
-            Image.fromarray(np.dstack([f, m.astype(np.uint8)])).save(f'{d}/{i:04d}.png', compress_level=1)
+        fr = _frames(src_mkv, ss, n, vf, w, h)
+        if method == 'rembg':
+            ms = {i: mask(fr[i], msize) for i in range(0, len(fr), 2)}
+            ms.setdefault(len(fr) - 1, mask(fr[-1], msize))
+            for i, f in enumerate(fr):
+                m = ms[i] if i in ms else (ms[i - 1] + ms[min(k for k in ms if k > i)]) / 2
+                Image.fromarray(np.dstack([f, m.astype(np.uint8)])).save(f'{d}/{i:04d}.png', compress_level=1)
+        else:
+            for i, (f, a) in enumerate(zip(fr, matte(fr, max_size=max(msize)))):
+                a8 = (a * 255).round().astype(np.uint8)
+                Image.fromarray(np.dstack([decontaminate(f, a), a8])).save(f'{d}/{i:04d}.png', compress_level=1)
         open(d + '/done', 'w').write(str(len(fr)))
     if hook:   # (t0, t1, src_du_debut)
         job('hook', hook[2], round((hook[1] - hook[0]) * 30) + 2, f'fps=30,{EQ_IPH}', 1080, 1920, (540, 960))
     for k, (a, b, off) in enumerate(wins):
         job(f'w{k:02d}', a + off, round((b - a) * 30) + 2, f'fps=30,{EQ_IPH},{CROP}', 540, 600, (540, 600))
+
+
+def green_check(facedir, out_jpg, every=15):
+    """Planche de contrôle : images détourées sur fond vert vif (un résidu de fond, de siège ou de sac s'y voit)."""
+    import glob
+    ims = []
+    for d in sorted(glob.glob(facedir + '/*/')):
+        for p in sorted(glob.glob(d + '*.png'))[::every]:
+            im = Image.open(p).convert('RGBA'); im.thumbnail((270, 480))
+            g = Image.new('RGB', im.size, (0, 255, 0)); g.paste(im, (0, 0), im); ims.append(g)
+    cols = 8; rows = max(1, (len(ims) + cols - 1) // cols)
+    sheet = Image.new('RGB', (270 * cols, 480 * rows), 'white')
+    for i, im in enumerate(ims): sheet.paste(im, ((i % cols) * 270, (i // cols) * 480))
+    sheet.save(out_jpg, quality=85)
+    return out_jpg
 
 
 def pose(facedir, out_json):

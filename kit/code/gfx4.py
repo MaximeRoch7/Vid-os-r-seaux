@@ -2,7 +2,7 @@
 compteur kilométrique du road trip, et rendu d'aperçu sans voix off."""
 import math, os, subprocess
 from PIL import Image, ImageDraw, ImageChops
-from engine import W, H, FPS, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io, run
+from engine import W, H, FPS, font, FONT_B, FONT_M, ACCENT, DARK, ease_out, ease_io, run, sfx_path, SFX
 from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 from gfx import _alpha_in_out, _text_w, _paste, _shadowed_text, WHITE
 import osm
@@ -298,11 +298,11 @@ class Odometer:
             _paste(base, lay, 0, 0, a)
 
 
-def build_sfx(events, total, out, lib):
-    """events: [(t, id, gain)] ; lib: dossier des wav rendus par earshot (id avec / remplacé par _)."""
+def build_sfx(events, total, out, lib=SFX):
+    """events: [(t, id, gain)] ; id : son de la banque earshot, rendu dans lib s'il manque (engine.sfx_path)."""
     ins, fc = [], []
     for k, (t, sid, g) in enumerate(events):
-        ins += ['-i', os.path.join(lib, sid.replace('/', '_') + '.wav')]
+        ins += ['-i', sfx_path(sid, lib)]
         ms = int(t * 1000)
         fc.append(f'[{k}:a]volume={g},adelay={ms}|{ms}[s{k}]')
     fc.append(''.join(f'[s{k}]' for k in range(len(events))) +

@@ -1,24 +1,38 @@
-"""Jour 8 : rendu des parties (premier rendu sans voix ni sous-titres) avec le kit."""
+"""Premier rendu d'une partie (sans voix ni sous-titres) : segments -> assemblage -> nappes et sons réels du kit
+(son des rushes coupé) -> bruitages earshot -> export conforme -> -14 LUFS (fixaudio). Exemple : exemple_j8_p2_plan.py."""
 import os, sys, subprocess
-sys.path.insert(0, '/root/kit/code')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from engine import *
-from build2 import plan
 import gfx
 from gfx4 import build_sfx, finalize_preview
 from cover import seg_cover
 import fixaudio
 
-R = '/root/rushes/j8/'
-IPH = 'eq=contrast=1.06:saturation=1.12'
-DJI = 'eq=contrast=1.08:saturation=1.15:gamma=1.12:brightness=0.02'
-SFX = '/home/claude/sfx'
+# étalonnage imposé (ne pas changer en cours de série)
+IPH = 'eq=contrast=1.06:saturation=1.12'                                # iPhone HLG 10 bits
+DJI = 'eq=contrast=1.08:saturation=1.15'                                # drone DJI
+DJI_COUVERT = 'eq=contrast=1.08:saturation=1.15:gamma=1.12:brightness=0.02'   # drone, ciel couvert
 
 
-def P(n):
-    return R + f'photo_{n}.jpg'
+def build_beds(beds, total, out):
+    """beds : [(t0, t1, 'vagues_plage', gain)] -> nappe stéréo 48 kHz de la durée totale."""
+    if not beds:
+        run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f'{total:.3f}', out])
+        return
+    ins, fc = [], []
+    for k, (t0, t1, name, g) in enumerate(beds):
+        d = t1 - t0
+        ins += ['-stream_loop', '-1', '-i', os.path.join(SONS, name + '_cc0.mp3')]
+        ms = int(t0 * 1000)
+        fc.append(f'[{k}:a]atrim=0:{d:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,'
+                  f'volume={g},afade=t=in:d=0.6,afade=t=out:st={max(0, d - 0.8):.3f}:d=0.8,adelay={ms}|{ms}[b{k}]')
+    fc.append(''.join(f'[b{k}]' for k in range(len(beds))) +
+              f'amix=inputs={len(beds)}:normalize=0,apad=whole_dur={total:.3f}[o]')
+    run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-t', f'{total:.3f}',
+                                                 '-ar', '48000', '-ac', '2', out])
 
 
-def render(segs, trans, targets, total, overlay_factory, workdir, out, sfx_events, only_overlay=False):
+def render(segs, trans, targets, total, overlay_factory, workdir, out, sfx_events, beds=(), only_overlay=False, clips=()):
     os.makedirs(workdir, exist_ok=True)
     tr = plan(segs, trans, targets, total)
     for i, s in enumerate(segs):
@@ -30,6 +44,8 @@ def render(segs, trans, targets, total, overlay_factory, workdir, out, sfx_event
     if not only_overlay:
         for i, s in enumerate(segs):
             s['name'] = f's{i:02d}'; o = os.path.join(workdir, s['name']); k = s['kind']
+            if os.path.exists(o + '.mp4') and s.get('cache', True) and abs(_dur(o + '.mp4') - s['dur']) < 0.05:
+                s['audio'] = False; continue
             if k == 'cover':
                 seg_cover(o, s['src'], s['dur'])
             elif k == 'v':
@@ -45,18 +61,60 @@ def render(segs, trans, targets, total, overlay_factory, workdir, out, sfx_event
             elif k == 'card':
                 seg_card(o, s['src'], s['dur'], s.get('crop'), s.get('tilt', -2.5), s.get('bg'))
             s['audio'] = False
+            print('seg', i, k, s['dur'], flush=True)
+        for s in segs: s['audio'] = False
         st, tot = assemble(segs, tr, workdir, out)
         print('starts', [round(x, 2) for x in st], round(tot, 2), flush=True)
-    # son des rushes coupé : ambiance silencieuse (les sons réels d'Openverse arrivent au rendu final)
-    run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f'{total:.3f}',
-         os.path.join(workdir, 'amb.wav')])
+    amb = os.path.join(workdir, 'amb.wav')
+    build_beds(beds, total, amb)
+    if clips:
+        build_clips(clips, total, amb)
     sfx = os.path.join(workdir, 'sfx.wav')
-    build_sfx(sfx_events, total, sfx, SFX)
+    build_sfx(sfx_events, total, sfx)
     finalize_preview(workdir, gfx.make_overlay(overlay_factory()), total, out, sfx, amb_gain=1.0, sfx_gain=0.8)
     mix = os.path.join(workdir, 'mix.wav')
-    run(['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(workdir, 'amb.wav'), '-i', sfx, '-filter_complex',
+    run(['ffmpeg', '-y', '-v', 'error', '-i', amb, '-i', sfx, '-filter_complex',
          '[1:a]volume=0.8[s];[0:a][s]amix=inputs=2:normalize=0', '-ar', '48000', '-ac', '2', mix])
     print(fixaudio.fix(out, mix, total))
+
+
+def _dur(p):
+    return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p],
+                                capture_output=True, text=True).stdout or 0)
+
+
+def sheet(mp4, out, every=2.5, cols=6):
+    """Planche d'images du rendu (contrôle)."""
+    from PIL import Image, ImageDraw
+    T = _dur(mp4); ims = []; t = 0.1
+    while t < T:
+        f = f'/tmp/_sh_{t:06.2f}.jpg'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t:.2f}', '-i', mp4, '-frames:v', '1', '-vf',
+                        'scale=216:384', f])
+        im = Image.open(f); ImageDraw.Draw(im).text((4, 4), f'{t:.1f}', fill=(255, 220, 0)); ims.append(im)
+        t += every
+    rows = (len(ims) + cols - 1) // cols
+    s = Image.new('RGB', (216 * cols, 384 * rows), 'white')
+    for i, im in enumerate(ims): s.paste(im, ((i % cols) * 216, (i // cols) * 384))
+    s.save(out)
+
+
+def build_clips(clips, total, amb):
+    """Sons réels posés sur la nappe : [(t, fichier, ss, durée, gain, filtres)].
+    Ex. le son d'origine d'un rush (cris d'otaries) nettoyé du grondement du vent par un passe-haut."""
+    ins = ['-i', amb]; fc = []
+    for k, (t, src, ss, d, g, filt) in enumerate(clips, start=1):
+        ins += ['-ss', f'{ss:.3f}', '-t', f'{d:.3f}', '-i', src]
+        ms = int(t * 1000)
+        f = (filt + ',') if filt else ''
+        fc.append(f'[{k}:a]{f}aformat=sample_rates=48000:channel_layouts=stereo,volume={g},afade=t=in:d=0.15,'
+                  f'afade=t=out:st={max(0, d - 0.35):.3f}:d=0.35,adelay={ms}|{ms}[c{k}]')
+    fc.append('[0:a]' + ''.join(f'[c{k}]' for k in range(1, len(clips) + 1)) +
+              f'amix=inputs={len(clips) + 1}:normalize=0,apad=whole_dur={total:.3f}[o]')
+    tmp = amb + '.tmp.wav'
+    run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-t', f'{total:.3f}',
+                                                 '-ar', '48000', '-ac', '2', tmp])
+    os.replace(tmp, amb)
 
 
 def stamp_sfx(t):

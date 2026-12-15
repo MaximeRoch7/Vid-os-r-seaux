@@ -2,7 +2,7 @@
 découpe de la prise phrase par phrase (alignement script ↔ mots Whisper), coupes dans les vrais silences,
 chaque phrase posée à son timecode prévu (jamais avant la fin de la précédente + 0,2 s), débit d'origine."""
 import os, sys, json, re, difflib, subprocess
-sys.path.insert(0, '/root/kit/code')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import voicecut as vc
 
 

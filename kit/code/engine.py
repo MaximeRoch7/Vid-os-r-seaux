@@ -7,6 +7,15 @@ except ImportError:
     pass
 
 W, H, FPS = 1080, 1920, 30
+# Chemins : tout part de l'emplacement du repo, sauf ce qu'installe installer.sh (/root/...)
+KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # kit/
+REPO = os.path.dirname(KIT)
+SONS = os.path.join(KIT, 'sons')                    # sons réels CC0 du kit
+TRAVAIL = os.path.join(REPO, 'travail')             # copies de travail, hors git
+RUSHES = os.path.join(REPO, 'rushes')               # rushes téléchargés, hors git
+SFX = os.path.join(TRAVAIL, 'sfx')                  # bruitages earshot rendus à la demande (sfx_path)
+WHISPER = '/root/models/ggml-large-v3-turbo-q8_0.bin'
+WHISPER_SMALL = '/root/models/ggml-small-q8_0.bin'
 # DA « Boussole » : toutes les couleurs et polices du kit viennent d'ici
 _FD = '/usr/share/fonts/truetype/google-fonts/'
 FONT_B = _FD + 'BarlowCondensed-ExtraBold.ttf'   # titres, chiffres, sous-titres
@@ -34,6 +43,24 @@ def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(' '.join(cmd)[:400] + '\n' + r.stderr[-2000:])
+
+
+def sfx_path(sid, lib=SFX):
+    """Wav d'un son de la banque earshot ('cut_hit/punch') ; rendu par `earshot sfx render` s'il manque."""
+    p = os.path.join(lib, sid.replace('/', '_') + '.wav')
+    if not os.path.exists(p):
+        os.makedirs(lib, exist_ok=True)
+        run(['earshot', 'sfx', 'render', sid, '-o', p])
+    return p
+
+
+def plan(segs, trans, targets, total):
+    """targets : début voulu de chaque segment ; fixe s['dur'] et rend les transitions [(type, durée)]."""
+    tr = [(t, 1 / FPS if t == 'cut' else d) for t, d in trans]
+    for i, s in enumerate(segs):
+        end = targets[i + 1] + tr[i][1] if i + 1 < len(segs) else total
+        s['dur'] = round(end - targets[i], 3)
+    return tr
 
 
 def ease_out(x):
