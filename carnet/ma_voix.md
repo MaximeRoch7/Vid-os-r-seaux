@@ -46,6 +46,9 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 - Le moment fort : « Mais le plus impressionnant, c'est quand ils bougent, quoi, quand ils se déplacent, quand ils sont réveillés. Les voir sauter de branche en branche, c'est trop bien. C'est incroyable. »
 - Les marques aux oreilles (bleue, rouge) : « je ne sais pas du tout ce que c'est » (à vérifier sur des sources officielles avant d'en parler).
 
+### Melbourne-Sydney Jour 1 · Cowes, la jetée
+- Ce que j'en pense : « Cowell, qui est la seule grande ville, je crois, de Phillip Island. Donc voilà, petite jetée normale comme j'en ai déjà vu, mais voilà. » (réponse du 15 déc. 2026 ; le panneau dit « Cowes Jetty »)
+
 ## Ce que j'aime raconter / ce qui me fait réagir
 
 ## Ce que je ne dirais jamais
