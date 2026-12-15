@@ -72,7 +72,7 @@ class Fact:
         big = self.big
         if self.count is not None:
             k = ease_out((t - self.t0) / 1.1)
-            big = self.fmt.format(int(round(self.count * k)) if '{:d}' in self.fmt else self.count * k) + self.big
+            big = self.fmt.format(int(round(self.count * k)) if 'd}' in self.fmt else self.count * k).replace(',', ' ') + self.big  # séparateur de milliers français
         d = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         bw = _text_w(d, big, self.fb); sw = _text_w(d, self.small, self.fs) if self.small else 0
         lw = max(bw, sw) + 60

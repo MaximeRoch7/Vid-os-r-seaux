@@ -5,7 +5,7 @@ import os, sys
 from PIL import Image, ImageEnhance
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.join(K, 'code'))
-import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15, gfx16
+import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15, gfx16, gfx17
 from engine import W, H
 from cover import Cover
 
@@ -63,6 +63,9 @@ SPECS = [
     ('lottag', ROUTE, 1.5, lambda: gfx16.LotTag(0, 5, '37', 'Écuries', '1890 · venues de Tepko')),
     ('villagemap', ROUTE, 3.2, lambda: gfx16.TailemMap(0, 6, [(0.4, ['1', '2', '3']), (2.0, ['37', '36'])],
                                                         seen=['4', '5', '6', '7'], sub='Visite dans l\'ordre')),
+    ('versus', PLAGE, 4.0, lambda: gfx17.VersusCard(0, 6, 'MANCHOT', 'PINGOUIN', [(0.6, 'HÉMISPHÈRE', 'SUD', 'NORD'),
+                                                                                 (1.6, 'IL VOLE ?', 'NON', 'OUI')],
+                                                    win=(2.8, 0))),
 ]
 
 

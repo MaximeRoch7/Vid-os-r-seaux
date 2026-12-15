@@ -13,8 +13,8 @@ def meas(p):
 def fix(F, mix, T):
     tmpw, tmpv = mix + '.fix.wav', F + '.tmp.mp4'
     I0, _ = meas(mix)
-    g, lim = -14 - I0, 0.70
-    for _ in range(10):
+    g, lim, best = -14 - I0, 0.70, None
+    for _ in range(14):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mix, '-af',
                         f'volume={g}dB,alimiter=limit={lim}:level=false:attack=2:release=60,aresample=192000,'
                         f'alimiter=limit={lim}:level=false,aresample=48000', '-ac', '2', tmpw], check=True)
@@ -22,11 +22,16 @@ def fix(F, mix, T):
                         '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '48000', '-movflags', '+faststart',
                         '-t', str(T), '-f', 'mp4', tmpv], check=True)
         I, P = meas(tmpv); print(f'gain {g:+.1f} dB, limite {lim:.2f} -> {I} LUFS, crête {P} dB')
+        if P <= -1.5 and (best is None or abs(I + 14) < abs(best[0] + 14)):
+            best = (I, P); os.replace(tmpv, F + '.best.mp4')
         if abs(I + 14) <= 0.3 and P <= -1.6: break
         if P > -1.6: lim *= 10 ** ((-1.8 - P) / 20)
-        g += (-14 - I)
-    os.replace(tmpv, F); os.remove(tmpw)
-    return I, P
+        elif P < -2.5: lim = min(0.84, lim * 10 ** ((-2.0 - P) / 20))  # un mix clairsemé (bruitages seuls) a besoin de remonter
+        g += 0.8 * (-14 - I)  # pas amorti : un gain plein fait osciller la crête après l'AAC
+    if best is None: raise RuntimeError(f'fixaudio : aucune version avec crête <= -1,5 dB ({I} LUFS, {P} dB)')
+    os.replace(F + '.best.mp4', F); os.remove(tmpw)
+    if os.path.exists(tmpv): os.remove(tmpv)
+    return best
 
 
 if __name__ == '__main__':

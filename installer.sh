@@ -61,7 +61,8 @@ pip install --break-system-packages -q opencv-python-headless hydra-core omegaco
 [ -d /root/MatAnyone2 ] || git clone -q --depth 1 https://github.com/pq-yang/MatAnyone2.git /root/MatAnyone2
 pip install --break-system-packages -q --no-deps -e /root/MatAnyone2   # ses autres dépendances : démo et entraînement seulement
 pip install --break-system-packages -q deepfilternet
-IO=$(python3 -c "import df,os;print(os.path.join(os.path.dirname(df.__file__),'io.py'))")
+pip install --break-system-packages -q "numpy>=2.3,<2.8"   # deepfilternet force numpy<2, qui casse scipy, librosa et earshot
+IO=$(python3 -c "import importlib.util as u,os;print(os.path.join(os.path.dirname(u.find_spec('df').origin),'io.py'))")  # sans importer df : son import casse avant le correctif
 sed -i -E 's/^(\s*)from torchaudio\.backend\.common import AudioMetaData\s*$/\1AudioMetaData = object/' "$IO"
 if [ ! -d /root/dfmodels ]; then
   git clone -q --depth 1 --filter=blob:none --sparse https://github.com/Rikorose/DeepFilterNet /root/dfsrc
