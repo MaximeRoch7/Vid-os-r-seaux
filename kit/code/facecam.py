@@ -13,7 +13,8 @@ Chaîne :
  4. segment(...) : détourage vidéo sans fond vert. Masque de départ BiRefNet portrait (first_mask), puis MatAnyone 2
     (matte) qui suit la personne d'image en image avec une mémoire : alpha fin (cheveux) et stable, sans scintillement.
     Les couleurs des bords sont ensuite nettoyées du fond (decontaminate, pymatting). green_check : planche sur fond
-    vert à regarder avant tout usage. Sur CPU, compter quelques minutes par minute de face cam.
+    vert à regarder avant tout usage. Sur CPU (4 cœurs), mesuré : 3,8 s par image 1280x720 pour l'alpha + 1,3 s
+    pour les bords ; une fenêtre 540x600 est environ 3 fois plus rapide : compter près d'une heure par minute de face cam.
  5. pose(...) : orientation tête + regard image par image (uniface : RetinaFace + HeadPose + MobileGaze). vis_alpha :
     la face cam disparaît ~0,17 s AVANT qu'il tourne la tête pour lire, et revient quand il est de nouveau face
     caméra (|lacet| > 12° tête ou regard = « regarde ailleurs »).
@@ -74,9 +75,10 @@ def first_mask(rgb):
     return np.where(np.array(m) > 127, 255, 0).astype(np.uint8)
 
 
-def matte(frames, max_size=720, warmup=10):
+def matte(frames, max_size=720, warmup=10, mask=None):
     """Alpha (0..1, float32) de chaque image avec MatAnyone 2 : mémoire temporelle (bords stables d'une image
-    à l'autre, pas de scintillement), cheveux et contours fins gardés. Masque de départ : first_mask(frames[0])."""
+    à l'autre, pas de scintillement), cheveux et contours fins gardés. Masque de départ (0/255, taille de l'image) :
+    mask, sinon first_mask(frames[0]) ; un masque corrigé à la main se passe ici."""
     import torch, torch.nn.functional as F
     from matanyone2 import MatAnyone2, InferenceCore
     from matanyone2.utils.inference_utils import gen_dilate, gen_erosion
@@ -86,7 +88,7 @@ def matte(frames, max_size=720, warmup=10):
     def tens(rgb):
         t = torch.from_numpy(np.ascontiguousarray(rgb)).permute(2, 0, 1).float()[None]
         return (F.interpolate(t, size=(nh, nw), mode='area')[0] if sc < 1 else t[0]) / 255.0
-    m = gen_erosion(gen_dilate(first_mask(frames[0]), 10, 10), 10, 10)
+    m = gen_erosion(gen_dilate(first_mask(frames[0]) if mask is None else mask, 10, 10), 10, 10)
     m = torch.from_numpy(m).float()
     m = F.interpolate(m[None, None], size=(nh, nw), mode='nearest')[0, 0]
     out = []
@@ -149,9 +151,10 @@ def green_check(facedir, out_jpg, every=15):
         for p in sorted(glob.glob(d + '*.png'))[::every]:
             im = Image.open(p).convert('RGBA'); im.thumbnail((270, 480))
             g = Image.new('RGB', im.size, (0, 255, 0)); g.paste(im, (0, 0), im); ims.append(g)
-    cols = 8; rows = max(1, (len(ims) + cols - 1) // cols)
-    sheet = Image.new('RGB', (270 * cols, 480 * rows), 'white')
-    for i, im in enumerate(ims): sheet.paste(im, ((i % cols) * 270, (i // cols) * 480))
+    cw, ch = max(i.width for i in ims), max(i.height for i in ims)
+    cols = min(8, len(ims)); rows = (len(ims) + cols - 1) // cols
+    sheet = Image.new('RGB', (cw * cols, ch * rows), 'white')
+    for i, im in enumerate(ims): sheet.paste(im, ((i % cols) * cw, (i // cols) * ch))
     sheet.save(out_jpg, quality=85)
     return out_jpg
 
