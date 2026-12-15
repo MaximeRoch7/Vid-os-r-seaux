@@ -155,6 +155,7 @@ Les vidéos racontent **sa vie** à ses abonnés, comme à des potes : ce qu'il 
 - **Ses réponses vont dans le carnet**, mot pour mot, avec la date, sous « Mes ressentis et avis, par jour et par lieu », et ses nouvelles expressions dans le tableau ; commit et push avec le plan de la partie.
 - **Après l'enregistrement**, les lignes `ECART` du rendu final (`place_fixed.ecarts` : ce qu'il a dit autrement que le script) vont dans « Tournures à l'enregistrement » : sa version gagne, et elle sert de modèle pour les scripts suivants.
 - **Varier** : une même expression au plus une fois par partie.
+- **Exception : la vidéo bonus Old Tailem Town** (`montages/BONUS_TAILEM/`) reste documentaire, telle que prévue (visite de toute la ville, expliquée) : ni questions d'avant-script ni réécriture vlog pour elle (choix de l'utilisateur, 15 déc. 2026). Le ton vlog vaut pour les vidéos suivantes.
 - Le script garde de la place pour qu'il improvise : dire dans le script quelles phrases il peut dire à sa façon.
 
 ## Contenu informatif
