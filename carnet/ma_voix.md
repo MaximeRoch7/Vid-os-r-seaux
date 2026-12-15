@@ -53,6 +53,10 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 - Ce que j'en dis : « Après, direction Nobis. […] c'est la pointe la plus à l'ouest de Phillip Island. Il y avait des animaux gris bizarres, je sais pas ce que c'est. Enfin, les oiseaux là. Voilà, sinon il y avait des bonnes vagues et des petites îles et des cailloux qui sont quand même beaux à voir vu que c'est de la côte. » (réponse du 15 déc. 2026)
 - Les vagues : « Voir les vagues s'écraser contre les rochers et sauter très haut, ça fait... C'est incroyable, c'est trop beau. Et de dire que les vagues, ça se fait avec la lune, quoi, et l'attraction terrestre, c'est une dinguerie quand même. » (à corriger au script : la lune fait les marées ; les vagues viennent surtout du vent)
 
+### Melbourne-Sydney Jour 1 · La parade des manchots
+- Ce que j'en dis : « Et qu'est-ce que ne serait pas Phillip Island avec la parade des manchots? C'est pas des pingouins, c'est des manchots. Ça c'est important à savoir. […] Incroyable de voir les petits manchots passer juste devant nous, c'est trop bien. Et voilà, c'est les voir courir. Quand ils marchent dans les cailloux, on les voit, ils se vautrent par terre parce que ils n'ont pas de main pour se retenir, donc c'est rigolo. » (réponse du 15 déc. 2026)
+- Les photos : « comme on est censé ne pas avoir le droit de prendre de photos et vidéos sur place, ils nous fournissent un QR code pour qu'on puisse télécharger des photos et vidéos qu'ils ont fait eux. […] Parce qu'au final, on peut prendre des photos et des vidéos. Ils nous ont rien dit quoi. »
+
 ## Ce que j'aime raconter / ce qui me fait réagir
 
 ## Ce que je ne dirais jamais
