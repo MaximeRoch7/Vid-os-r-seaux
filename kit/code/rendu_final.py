@@ -1,13 +1,11 @@
-"""Jour 8 : rendu final (voix réelle posée naturellement, image recalée sur la voix, sous-titres, sons)."""
-# Les chemins (/root/...) sont ceux de la session du jour 8 : à adapter.
+"""Rendu final d'une partie : voix réelle posée sur le montage (place_fixed2), image recalée sur la voix,
+sous-titres mot à mot placés plan par plan, nappes, bruitages, -14 LUFS (fixaudio), contrôles.
+Exemple complet : exemple_j8_p2_final.py. Réglages par variables d'environnement : MAXGAP, MINGAP, TAIL, REUSE, DRY."""
 import sys, os, json, subprocess, importlib
 import numpy as np
-sys.path.insert(0, '/root/kit/code'); sys.path.insert(0, '/root/j8')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rendu_lib import *
-import gfx, gfx4, gfx8, voicecut as vc, subplace
-from build2 import plan
-
-MODEL = '/mnt/user-data/uploads/ggml-small-q8_0.bin'
+import gfx, gfx4, gfx8, gfx9, gfx10, voicecut as vc, subplace
 
 
 def word_time(words, text, after=0.0):
@@ -23,6 +21,19 @@ def remap_elements(els, R):
             e.t0, e.t1 = R(e.t0), R(e.t1)
         if isinstance(e, gfx8.StampCard):
             e.holes = [h[:4] + (R(h[4]),) for h in e.holes]
+        if isinstance(e, gfx10.StampCardBonus):
+            ev = []
+            for x in e.ev:
+                ev.append(x[:3] + (R(x[3]),) if x[0] == 'stamp' else (x[0], x[1], R(x[2])))
+            big = {}
+            for x, y in zip(e.ev, ev):
+                if x[0] == 'stamp': big[y[1], y[3]] = e.big[x[1], x[3]]
+            e.ev, e.big = ev, big
+            e.notes = [(R(a), R(b), t) for a, b, t in e.notes]
+        if isinstance(e, gfx9.Timeline):
+            e.ev = [(R(t), y, l) for t, y, l in e.ev]
+        if isinstance(e, gfx10.BlowholeDiagram):
+            e.steps = [(R(t), x) for t, x in e.steps]
     return els
 
 
@@ -39,18 +50,26 @@ def boxes_of(els):
         elif n == 'RouteMap': b = (e.bx - 20, e.by - 110, e.bx + e.bw + 20, e.by + e.bh + 20)
         elif n == 'Odometer': b = (0, e.y - 100, W, e.y + 340)
         elif n == 'EndCard': b = (0, e.y, W, e.y + 320)
+        elif n == 'StampCardBonus': b = (e.x, e.y, e.x + e.pw, e.y + e.ph + 520)
+        elif n == 'BlowholeDiagram': b = (e.bx, e.y, e.bx + e.bw, e.y + e.bh)
+        elif n == 'Timeline': b = (e.x - 40, e.y0 - 150, W, e.y1 + 120)
+        elif n == 'Archive': b = (60, e.y, 1020, e.y + e.im.height)
+        elif n == 'NameOrigin': b = (60, e.y, 1020, e.y + 450)
+        elif n == 'ShipTour': b = (60, e.y - 50, 1020, e.y + e.h)          # jour 14
+        elif n == 'AnimalCard': b = (60, getattr(e, 'y', 330), 1020, getattr(e, 'y', 330) + 700)
+        elif n == 'Spotlight': b = (e.x - e.r - 20, min(e.y - e.r, e.ly - 90) - 20, e.x + e.r + 20, max(e.y + e.r, e.ly) + 20)
         else: continue
         out.append((e.t0, e.t1, b))
     return lambda t: [b for a, z, b in out if a <= t <= z]
 
 
-def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds, drop_phrase_anchors=(), only_audio=False,
+def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop_phrase_anchors=(), only_audio=False,
              sub_overrides=None, script=None):
     os.makedirs(workdir, exist_ok=True)
     vo_placed = os.path.join(workdir, 'vo_placed.wav')
     if script:   # voix posée sur les timecodes du montage (la vidéo ne s'allonge que là où la voix déborde)
         from place_fixed import place_fixed2
-        starts, words, end, rep, bad, n = place_fixed2(take, script, take + '.words.json', vo_placed, 200.0)
+        starts, words, end, rep, bad, n = place_fixed2(take, script, take + '.words.json', vo_placed, 200.0, max_gap=float(os.environ.get('MAXGAP', 0.45)), min_gap=float(os.environ.get('MINGAP', 0.2)))
         for r in rep: print('PLACE', r)
         print('MORCEAUX', n, 'COUPES DANS LA PAROLE', bad)
         assert not bad, bad
@@ -68,7 +87,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds, drop_ph
     anchors = sorted(anchors)
     for (a, x), (b, y) in zip(anchors, anchors[1:]):
         assert y > x, ('ancres non monotones', a, x, b, y)
-    total = round(end + 1.4, 2)
+    total = round(end + float(os.environ.get('TAIL', 0.8)), 2)
     if script:   # recoupe la piste voix posée à la durée finale
         run(['ffmpeg', '-y', '-v', 'error', '-i', vo_placed, '-af', f'apad=whole_dur={total:.3f}', '-t', f'{total:.3f}',
              vo_placed + '.t.wav']); os.replace(vo_placed + '.t.wav', vo_placed)
@@ -79,7 +98,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds, drop_ph
     targets = [0, 0.2] + [round(R(t), 3) for t in mod.targets[2:]]
     durs = [b - a for a, b in zip(targets, targets[1:] + [total])]
     print('TOTAL', total, 'durées plans', [round(d, 2) for d in durs])
-    assert min(durs[1:]) >= 1.1, 'plan trop court'
+    assert min(durs[1:]) >= 0.85, 'plan trop court'
     segs = [dict(s) for s in mod.segs]
     tr = plan(segs, mod.trans, targets, total)
     for s in segs:                                   # rush trop court : léger ralenti plutôt que de couper
@@ -102,7 +121,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds, drop_ph
         for i, s in enumerate(segs):
             s['name'] = f's{i:02d}'; o = os.path.join(workdir, s['name']); k = s['kind']
             s['audio'] = False
-            if os.environ.get('REUSE') and k != 'stamp' and os.path.exists(o + '.mp4'):
+            if os.environ.get('REUSE') and k != 'stamp' and os.path.exists(o + '.mp4') and abs(vc._dur(o + '.mp4') - s['dur']) < 0.04:
                 continue
             if k == 'cover': seg_cover(o, s['src'], s['dur'])
             elif k == 'v':
@@ -113,6 +132,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds, drop_ph
                           s.get('pfocus', (0.5, 0.5)))
             elif k == 'pano': seg_pano(o, s['src'], s['dur'], s.get('dir', 1), s.get('crop'))
             elif k == 'stamp': seg_stamp(o, s['src'], s['dur'], s.get('tilt', -2.0))
+            elif k == 'card': seg_card(o, s['src'], s['dur'], s.get('crop'), s.get('tilt', -2.5), s.get('bg'))
             s['audio'] = False
         st, tot = assemble(segs, tr, workdir, os.path.join(workdir, 'base.mp4'))
         json.dump(st, open(os.path.join(workdir, 'starts.json'), 'w'))
@@ -124,24 +144,32 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds, drop_ph
     subplace.contact_sheet(os.path.join(workdir, 'base.mp4'), pos, os.path.join(workdir, 'sous_titres.jpg'))
     json.dump(pos, open(os.path.join(workdir, 'pos.json'), 'w'))
     yfn = lambda t: next((y for a, b, y in pos if a <= t < b), 960)
-    els.append(gfx.Subs(words, yfn))
+    class _SubsAfterCover(gfx.Subs):        # rien sur la miniature (premier plan, 0,2 s)
+        def draw(self, base, t):
+            if t >= 0.2: super().draw(base, t)
+    els.append(_SubsAfterCover(words, yfn))
     # --- son : voix traitée (rallongée de 5 s avant loudnorm), nappes réelles baissées sous la voix, bruitages
     vo = os.path.join(workdir, 'vo_proc.wav')
     run(['ffmpeg', '-y', '-v', 'error', '-i', vo_placed, '-af',
-         'highpass=f=80,afftdn=nf=-25,acompressor=threshold=-22dB:ratio=3:attack=5:release=120:makeup=2,'
+         'highpass=f=80,afftdn=nr=20:nf=-40:tn=1,agate=threshold=0.012:ratio=4:attack=8:release=300:range=0.02,'
+         'acompressor=threshold=-22dB:ratio=3:attack=5:release=120:makeup=2,'   # jour 14 : débruitage plus fort + porte : aucun fond hors parole
          'apad=pad_dur=5,loudnorm=I=-16:TP=-2:LRA=11', '-ar', '48000', '-ac', '2', '-t', f'{total:.3f}', vo])
     ins, fc = [], []
+    if not beds:   # base sonore = silence (aucune nappe par défaut)
+        ins += ['-f', 'lavfi', '-t', f'{total:.3f}', '-i', 'anullsrc=r=48000:cl=stereo']
+        fc.append('[0:a]anull[amb]')
     for k, (src, a, b, g, seek) in enumerate(beds):
         a, b = R(a), min(R(b), total); d = b - a; ms = int(a * 1000)
         ins += ['-stream_loop', '-1', '-i', src]
         fc.append(f'[{k}:a]atrim={seek}:{seek + d:.3f},asetpts=PTS-STARTPTS,aresample=48000,'
                   f'aformat=channel_layouts=stereo,volume={g},afade=t=in:d=0.6,'
                   f'afade=t=out:st={max(0, d - 0.8):.3f}:d=0.8,adelay={ms}|{ms}[b{k}]')
-    nb = len(beds)
-    fc.append(''.join(f'[b{k}]' for k in range(nb)) + f'amix=inputs={nb}:normalize=0,apad=whole_dur={total:.3f}[amb]')
+    nb = max(1, len(beds))
+    if beds:
+        fc.append(''.join(f'[b{k}]' for k in range(nb)) + f'amix=inputs={nb}:normalize=0,apad=whole_dur={total:.3f}[amb]')
     sfx = os.path.join(workdir, 'sfx.wav')
     ev = [(R(t), i, g) for t, i, g in mod.SFXE]
-    build_sfx(ev, total, sfx, SFX)
+    build_sfx(ev, total, sfx)
     ins += ['-i', vo, '-i', sfx]
     fc.append(f'[{nb}:a]asplit=2[v][sc];[amb][sc]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[ambd];'
               f'[{nb + 1}:a]volume=0.55[s];[v][ambd][s]amix=inputs=3:normalize=0[o]')

@@ -88,7 +88,7 @@ scoreboard. Sounds you dislike: `taste.py ban ID`; the next video starts from yo
 
 ## What it will not do
 
-It does not synthesize sound, and Claude cannot hear: sounds are chosen by measured character, plain words, spectrogram
+It does not synthesize sound itself (in this repo, sounds generated with earshot are allowed and placed like library sounds), and Claude cannot hear: sounds are chosen by measured character, plain words, spectrogram
 pictures and (optionally) YAMNet tags. Listen to the five places its critique lists (`critique.py --listen-out FILE.wav`
 cuts them into one file). Details: `references/listening.md`.
 

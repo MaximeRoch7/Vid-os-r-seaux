@@ -8,8 +8,7 @@ Les débuts de segments sont identiques à ceux d'engine.assemble (même calcul 
 import os, json, subprocess, hashlib
 import numpy as np
 import soundfile as sf
-from engine import W, H, FPS, run, seg_video, seg_photo, seg_pano, seg_card
-from build2 import plan
+from engine import W, H, FPS, run, seg_video, seg_photo, seg_pano, seg_card, plan, sfx_path, SFX
 from cover import seg_cover
 import fixaudio
 
@@ -120,14 +119,14 @@ def mix_audio(segs, starts, total, sfx_events, sfx_lib, out, keep_gain=1.0, sfx_
         i0 = int(st * SR); a = a[:max(0, n - i0)]; mix[i0:i0 + len(a)] += a
     cache = {}
     for t, sid, g in sfx_events:
-        if sid not in cache: cache[sid] = _load(os.path.join(sfx_lib, sid.replace('/', '_') + '.wav'))
+        if sid not in cache: cache[sid] = _load(sfx_path(sid, sfx_lib))
         a = cache[sid] * g * sfx_gain; i0 = int(t * SR)
         if i0 >= n: continue
         a = a[:n - i0]; mix[i0:i0 + len(a)] += a
     sf.write(out, mix, SR, subtype='PCM_24')
 
 
-def render_long(segs, trans, targets, total, overlay_fn, workdir, out, sfx_events, sfx_lib, chunk=18,
+def render_long(segs, trans, targets, total, overlay_fn, workdir, out, sfx_events, sfx_lib=SFX, chunk=18,
                 preset='medium', extra_kinds=None, overlay_only=False):
     os.makedirs(workdir, exist_ok=True)
     tr = plan(segs, trans, targets, total)

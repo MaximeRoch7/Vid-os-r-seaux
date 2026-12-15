@@ -1,5 +1,8 @@
-# Exemple réel : jour 1 Adélaïde -> Melbourne, méthode face cam (en test). Chemins de la session du 27 nov. 2026, à adapter.
-# ===== vo_plan.py (prises gardées -> timecodes du montage) =====
+# Exemple réel : jour 1 Adélaïde -> Melbourne, méthode face cam (27 nov. 2026).
+# Fichiers de la partie attendus dans travail/j1/ : plan_j1.py (segs, TOTAL, SFXE, CLIPS des sons de rushes), gfx_j1.py
+# (carte MapA1 du jour), vo.mkv + vo.wav (prises), voix posée vo_placed2.wav et mots alignés. Ces deux modules de la
+# partie n'ont pas été gardés à l'époque : l'exemple montre l'enchaînement, il ne se relance pas tel quel.
+# ===== prises gardées -> timecodes du montage =====
 # Prises gardées (secondes dans vo.mkv = IMG_1844 puis IMG_1845) -> début voulu sur le montage
 CLIPS = [  # (src0, src1, cible, texte)
     (0.91, 2.77, 0.35, "Aujourd'hui j'ai réveillé un monstre. Un vrai."),
@@ -35,121 +38,30 @@ HOOK = (0.2, 2.95)
 PRE, POST, BRIDGE = 0.5, 0.35, 0.9
 
 
-def windows(total=89.8):
-    """Fenêtres d'affichage de la face cam (cible t0, t1, décalage src) : chaque prise + 0,5 s avant, 0,35 s après ;
-    deux fenêtres à moins de 0,9 s l'une de l'autre restent séparées (la vidéo suit sa propre prise)."""
-    out = []
-    for s0, s1, tg, _ in CLIPS:
-        a, b = tg - PRE, tg + (s1 - s0) + POST
-        out.append([a, b, s0 - tg])
-    res = []
-    sp = [(tg, tg + (s1 - s0)) for s0, s1, tg, _ in CLIPS]
-    for i in range(len(out) - 1):            # jamais couper la parole : frontière au milieu du blanc
-        if out[i][1] > out[i + 1][0]:
-            m = (sp[i][1] + sp[i + 1][0]) / 2
-            out[i][1] = m; out[i + 1][0] = m
-    for a, b, off in out:
-        for h0, h1 in HIDE:
-            if a < h1 and b > h0:
-                if a >= h0 and b <= h1: a = b = None; break
-                if a < h0: b = min(b, h0)
-                else: a = max(a, h1)
-        if a is not None and b - a > 0.3: res.append([a, b, off])
-    # combler les petits trous : prolonger la fin de la fenêtre précédente (sa vidéo continue)
-    for i in range(len(res) - 1):
-        if res[i + 1][0] - res[i][1] < BRIDGE: res[i][1] = res[i + 1][0]
-    return res
-
-# ===== final.py (rendu final face cam ; FaceCam/FaceHook sont maintenant dans facecam.py) =====
-"""Jour 1 : rendu final avec face cam détourée (test), voix posée, sous-titres mot à mot."""
+# ===== rendu final face cam =====
 import sys, os, json, subprocess
 import numpy as np
-from PIL import Image, ImageDraw
-sys.path.insert(0, '/home/claude/j1f'); sys.path.insert(0, '/home/claude/j1'); sys.path.insert(0, '/home/claude/kit')
+K = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, K)
+from engine import W, H, FPS, TRAVAIL
+J1 = os.path.join(TRAVAIL, 'j1'); sys.path.insert(0, J1)
 import plan_j1 as PJ
-from engine import W, H, FPS, DARK, ease_out
 import gfx, gfx4, gfx6, gfx12
-from gfx import _paste, _alpha_in_out
 from gfx_j1 import MapA1
-from vo_plan import windows, HOOK
-from rendu_lib10 import build_beds, build_clips, SFX
+from rendu_lib import build_beds, build_clips
 from gfx4 import build_sfx
+import facecam as fc
 
-T = PJ.TOTAL; WD = '/home/claude/j1/work'; OUT = '/home/claude/j1/out/J1_P1_final.mp4'
-FACE = '/home/claude/j1f/face'
-WIN = windows()
-PX, PY, PW, PH = 6, 1100, 540, 600          # face cam : bas gauche, tête dans la zone sûre
-FADE = np.clip(np.linspace(1, 0, 150), 0, 1)   # fondu du bas du buste
+T = PJ.TOTAL; WD = J1 + '/work'; OUT = J1 + '/out/J1_P1_final.mp4'
+FACE = J1 + '/face'
+WIN = fc.windows(CLIPS, HIDE, PRE, POST, BRIDGE)
 
-
-POSE = json.load(open('/home/claude/j1f/pose.json'))
-
-
-def away_flags(rows):
-    a = [r is None or abs(r[0]) > 12 or abs(r[2]) > 12 for r in rows]
-    out = a[:]                                   # un écart isolé de 1 ou 2 images = bruit de mesure
-    i = 0
-    while i < len(a):
-        if a[i]:
-            j = i
-            while j < len(a) and a[j]: j += 1
-            if j - i < 3: out[i:j] = [False] * (j - i)
-            i = j
-        else: i += 1
-    return out
-
-
-def vis_alpha(rows, before=5, after=2, fade=4):
-    aw = away_flags(rows); n = len(aw)
-    vis = [not any(aw[max(0, i - after):min(n, i + before + 1)]) for i in range(n)]
-    al = []
-    for i in range(n):
-        if not vis[i]: al.append(0.0); continue
-        d = min([abs(i - j) for j in range(max(0, i - fade), min(n, i + fade + 1)) if not vis[j]] or [fade])
-        al.append(min(1.0, d / fade))
-    return al
-
-
-class FaceCam:
-    def __init__(self):
-        self.cache = {}
-        self.al = {f'w{k:02d}': vis_alpha(POSE[f'w{k:02d}']) for k in range(len(WIN))}
-        self.cont = set()
-        for k in range(1, len(WIN)):
-            if abs(WIN[k][0] - WIN[k - 1][1]) < 1e-6: self.cont.add(k)
-        m = np.ones((PH, PW), np.float32); m[PH - 150:, :] *= FADE[:, None]; self.fade = m
-
-    def draw(self, base, t):
-        for k, (a, b, _) in enumerate(WIN):
-            if a <= t < b: break
-        else: return
-        i = int(round((t - a) * FPS)); p = f'{FACE}/w{k:02d}/{i:04d}.png'
-        if not os.path.exists(p):
-            n = len([f for f in os.listdir(f'{FACE}/w{k:02d}') if f.endswith('.png')]); p = f'{FACE}/w{k:02d}/{n - 1:04d}.png'
-        im = Image.open(p).convert('RGBA'); arr = np.array(im, np.float32)
-        arr[..., 3] *= self.fade; im = Image.fromarray(arr.astype(np.uint8))
-        fin = 1.0 if k in self.cont else min(1, (t - a) / 0.2)
-        nxt = (k + 1) in self.cont
-        fout = 1.0 if nxt else min(1, (b - t) / 0.2)
-        al = max(0, min(fin, fout))
-        va = self.al[f'w{k:02d}']; al *= va[min(i, len(va) - 1)]
-        if al <= 0: return
-        dy = int(30 * (1 - ease_out(min(1, (t - a) / 0.25)))) if k not in self.cont else 0
-        _paste(base, im, PX, PY + dy, al)
-
-
-class FaceHook:
-    """Hook : toi en plein écran, détouré, sur le rush assombri (léger zoom avant)."""
-    def __init__(self, t0, t1): self.t0, self.t1 = t0, t1
-    def draw(self, base, t):
-        if not (self.t0 <= t < self.t1): return
-        a = min(1, (self.t1 - t) / 0.15)
-        i = min(int(round((t - self.t0) * FPS)), 56)      # au-delà, tu tournes la tête vers le texte : image figée
-        im = Image.open(f'{FACE}/hook/{i:04d}.png').convert('RGBA')
-        s = 1.0 + 0.05 * (t - self.t0) / (self.t1 - self.t0)
-        im = im.resize((int(W * s), int(H * s)), Image.BILINEAR)
-        _paste(base, Image.new('RGBA', (W, H), DARK + (175,)), 0, 0, a)
-        _paste(base, im, (W - im.width) / 2, H - im.height + 40, a)
+if 'prep' in sys.argv:   # détourage (MatAnyone 2) + planche fond vert + orientation de la tête, une seule fois
+    fc.segment(J1 + '/vo.mkv', FACE, WIN, hook=(HOOK[0], HOOK[1], CLIPS[0][0] - (CLIPS[0][2] - HOOK[0])))
+    print(fc.green_check(FACE, J1 + '/fond_vert.jpg'))
+    fc.pose(FACE, J1 + '/pose.json')
+    sys.exit()
+POSE = json.load(open(J1 + '/pose.json'))
 
 
 def subs_y(t):
@@ -161,8 +73,8 @@ def subs_y(t):
 
 
 def words():
-    vo = json.load(open('/home/claude/j1f/words_vo_al.json'))
-    r = json.load(open('/home/claude/j1f/r1601.words.json'))
+    vo = json.load(open(J1 + '/words_vo_al.json'))
+    r = json.load(open(J1 + '/r1601.words.json'))
     fixes = {"t'il": 'vois-t-y', 'ces': 'ce', 'trucs': 'truc'}
     rw = []
     for w in r:
@@ -179,7 +91,7 @@ def words():
 def overlay():
     return [
         gfx.Vignette(),
-        FaceHook(0.2, 2.35),
+        fc.FaceHook(FACE, 0.2, 2.35, freeze=56),   # au-delà de l'image 56 il tourne la tête : image figée
         gfx.Title(4.6, 7.1, 'JOUR 1 · ADÉLAÏDE – MELBOURNE', 'DERNIERS JOURS\nÀ ADÉLAÏDE', y=330),
         gfx12.AnimalCard(12.8, 20.0, 'PHALANGER RENARD', 'Trichosurus vulpecula',
                          [(14.4, 'TAILLE', 'celle d\'un chat'), (15.6, 'VIE', 'nocturne'),
@@ -198,7 +110,7 @@ def overlay():
         gfx.Banner(77.6, 80.6, 'JEDZ PIZZERIA', 'peri peri chicken'),
         gfx4.Odometer(83.2, 86.3, 77, start=0, sub='Jour 1 · 77,3 km', y=380, dur=1.8),
         gfx.EndCard(87.0, T, 'JOUR 2', 'pionniers, pélicans et homard géant', y=620),
-        FaceCam(),
+        fc.FaceCam(FACE, WIN, POSE),
         gfx.Subs(words(), subs_y),
     ]
 
@@ -213,8 +125,8 @@ CLIPS = [(t, s, ss, d, (5.0 if 'IMG_1601' in s else g), f) for t, s, ss, d, g, f
 
 if __name__ == '__main__':
     amb = WD + '/amb_f.wav'; build_beds([], T, amb); build_clips(CLIPS, T, amb)
-    sfx = WD + '/sfx_f.wav'; build_sfx(SFXE, T, sfx, SFX)
-    vo = '/home/claude/j1f/vo_placed2.wav'
+    sfx = WD + '/sfx_f.wav'; build_sfx(SFXE, T, sfx)
+    vo = J1 + '/vo_placed2.wav'
     mix = WD + '/mix_f.wav'
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', amb, '-i', sfx, '-i', vo, '-filter_complex',
                     '[1:a]volume=0.8[s];[0:a][s]amix=inputs=2:normalize=0[bg];[2:a]asplit=2[v1][v2];'

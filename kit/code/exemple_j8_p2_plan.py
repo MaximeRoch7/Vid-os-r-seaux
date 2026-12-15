@@ -1,14 +1,22 @@
 # Exemple réel : jour 8, partie 2. Plan de montage (segments, timecodes prévus, incrustations, bruitages). Utilisé par rendu_final.py (run_part).
-# Les chemins (/root/...) sont ceux de la session du jour 8 : à adapter.
-import sys
-sys.path.insert(0, '/root/j8')
+# Rushes attendus dans rushes/j8/ du repo (téléchargés depuis le Drive), sorties dans travail/j8/.
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rendu_lib import *
 import gfx, gfx4, gfx8
+
+R = os.path.join(RUSHES, 'j8') + '/'
+J8 = os.path.join(TRAVAIL, 'j8')
+
+
+def P(n):
+    return R + f'photo_{n}.jpg'
+
 
 DJ = R + 'DJI_madura.mp4'
 TOTAL = 85.0
 segs = [
-    dict(kind='cover', src='/root/j8/out/J8_P2_miniature.jpg'),                        # 0 miniature
+    dict(kind='cover', src=J8 + '/out/J8_P2_miniature.jpg'),                        # 0 miniature
     dict(kind='v', src=R + 'IMG_1095.mov', ss=0.0, eq=IPH),                            # 1 hook blowhole
     dict(kind='p', src=P(12), move='in', amount=0.12, pfocus=(0.5, 0.48)),             # 2 panneau Caiguna
     dict(kind='p', src=P(13), move='down', amount=0.12),                               # 3 panneau explicatif
@@ -17,17 +25,17 @@ segs = [
     dict(kind='v', src=R + 'IMG_1097.mov', ss=0.0, speed=0.95, eq=IPH),                # 6 fin de la ligne droite
     dict(kind='stamp', src=P(17), tilt=-2.0),                                          # 7 tampon 90 Mile
     dict(kind='stamp', src=P(18), tilt=2.0),                                           # 8 tampon Eagles Nest
-    dict(kind='v', src=DJ, ss=0.0, eq=DJI, focus=0.5),                                 # 9 drone route
-    dict(kind='v', src=DJ, ss=6.3, eq=DJI, focus=0.45),                                # 10 drone + carte
+    dict(kind='v', src=DJ, ss=0.0, eq=DJI_COUVERT, focus=0.5),                                 # 9 drone route
+    dict(kind='v', src=DJ, ss=6.3, eq=DJI_COUVERT, focus=0.45),                                # 10 drone + carte
     dict(kind='pano', src=P(19), dir=1),                                               # 11 Madura Pass photo
-    dict(kind='v', src=DJ, ss=11.6, eq=DJI, focus=0.5),                                # 12 drone plaine
+    dict(kind='v', src=DJ, ss=11.6, eq=DJI_COUVERT, focus=0.5),                                # 12 drone plaine
     dict(kind='pano', src=P(21), dir=-1),                                              # 13 camions
     dict(kind='stamp', src=P(24), tilt=-2.0),                                          # 14 tampon Brumby's Run
     dict(kind='pano', src=P(20), dir=1),                                               # 15 plaine
     dict(kind='stamp', src=P(25), tilt=2.0),                                           # 16 tampon Watering Hole
     dict(kind='pano', src=P(22), dir=-1),                                              # 17 plaine (météorite)
     dict(kind='pano', src=P(23), dir=1),                                               # 18 route (compteur)
-    dict(kind='v', src=DJ, ss=19.0, eq=DJI, focus=0.5),                                # 19 fin + teasing
+    dict(kind='v', src=DJ, ss=19.0, eq=DJI_COUVERT, focus=0.5),                                # 19 fin + teasing
 ]
 targets = [0, 0.2, 7.0, 10.2, 15.0, 19.0, 21.6, 27.2, 30.6, 34.0, 40.2, 45.2, 49.8, 55.4, 58.8, 62.4, 66.0, 69.6,
            74.0, 79.0]
@@ -75,5 +83,5 @@ for h in HOLES_A + HOLES_B + HOLES_C:
     SFXE += stamp_sfx(h[4])
 
 if __name__ == '__main__':
-    render(segs, trans, targets, TOTAL, overlay, '/root/j8/work_p2', '/root/j8/out/J8_P2_rendu1.mp4', SFXE,
+    render(segs, trans, targets, TOTAL, overlay, J8 + '/work_p2', J8 + '/out/J8_P2_rendu1.mp4', SFXE,
            only_overlay=len(sys.argv) > 1)

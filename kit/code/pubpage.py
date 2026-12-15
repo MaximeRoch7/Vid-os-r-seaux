@@ -95,9 +95,3 @@ document.querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click
 }}));
 }}</script></body></html>'''
 
-
-if __name__ == '__main__':
-    from pub2 import T
-    open('/home/claude/kitpub/J8_P1_publication.html', 'w').write(page('Jour 8 · Partie 1/2', 'Skylab est tombé ici · ordre de publication : TikTok, Meta, Snapchat, YouTube', T['P1']))
-    open('/home/claude/kitpub/J8_P2_publication.html', 'w').write(page('Jour 8 · Partie 2/2', 'Le sol qui respire · ordre de publication : TikTok, Meta, Snapchat, YouTube', T['P2']))
-    print('ok')

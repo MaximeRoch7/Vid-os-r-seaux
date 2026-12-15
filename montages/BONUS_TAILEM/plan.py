@@ -6,18 +6,18 @@ moins bougée. Usage : python3 plan.py            -> premier rendu (sans voix ni
                        python3 plan.py --overlay -> refait seulement l'incrustation"""
 import os, sys, json, re, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, '/home/claude/kit')
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'kit', 'code'))
 sys.path.insert(0, HERE)
-from engine import FPS
+from engine import FPS, RUSHES
 import gfx, gfx16
 from cover import Cover
 from rendu_long import render_long
 import arrets as A
 
-R = '/home/user/Vid-os-r-seaux/rushes/tailem/'
-INV = '/home/user/Vid-os-r-seaux/rushes/inv/'
-WORK = '/home/user/Vid-os-r-seaux/rushes/work_bonus'
-OUT = '/home/user/Vid-os-r-seaux/rushes/out'
+R = os.path.join(RUSHES, 'tailem') + '/'
+INV = os.path.join(RUSHES, 'inv') + '/'      # ffprobe de chaque rush (IMG_NNNN.json)
+WORK = os.path.join(RUSHES, 'work_bonus')
+OUT = os.path.join(RUSHES, 'out')
 IPH = 'eq=contrast=1.06:saturation=1.12'
 DARKFIX = 'eq=contrast=1.06:saturation=1.12:brightness=0.05:gamma=1.3'  # IMG_1643, IMG_1645 trop sombres
 MUSIC_GAIN = {'1795': 6.0, '1796': 2.5, '1805': 1.5}  # mesurés : -40, -34, -28 LUFS à l'origine
@@ -216,4 +216,4 @@ if __name__ == '__main__':
         sfx = [e for e in sfx if e[0] < total - 0.5]; out = f'{OUT}/test.mp4'
     os.makedirs(WORK, exist_ok=True)
     render_long(segs, trans, targets, total, gfx.make_overlay(ov), WORK, out, sfx,
-                '/home/claude/sfx', extra_kinds={'dark': make_dark}, overlay_only='--overlay' in sys.argv)
+                extra_kinds={'dark': make_dark}, overlay_only='--overlay' in sys.argv)
