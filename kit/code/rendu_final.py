@@ -9,10 +9,58 @@ import gfx, gfx4, gfx8, gfx9, gfx10, voicecut as vc, subplace
 
 
 def word_time(words, text, after=0.0):
+    """Début du premier mot `text` dit après `after` (« arche » trouve aussi « l'arche »)."""
+    t = text.lower()
     for w in words:
-        if w['t0'] >= after and w['w'].strip('.,;:!?').lower() == text.lower():
+        x = w['w'].strip('.,;:!?…«»"').lower().replace('’', "'")
+        if w['t0'] >= after and (x == t or x.split("'")[-1] == t):
             return w['t0']
     raise KeyError(text)
+
+
+LEAD = 0.12   # le plan est plein écran 0,12 s avant le mot qui le désigne
+
+
+def mot_anchors(mod, words, R0=lambda t: t):
+    """Coupe sur le mot : chaque plan qui a `mot` ('arche' ou ('arche', après_s)) commence, transition finie,
+    LEAD s avant que la voix dise ce mot. Rend [(temps_prévu, temps_réel)] à ajouter aux ancres."""
+    out = []
+    for i, s in enumerate(mod.segs):
+        if 'mot' not in s: continue
+        text, after = (s['mot'], None) if isinstance(s['mot'], str) else s['mot']
+        if after is None: after = max(0.0, R0(mod.targets[i]) - 4.0)   # l'occurrence la plus proche du plan prévu
+        tt = mod.trans[i - 1] if i else ('cut', 0)
+        d = 1 / FPS if tt[0] == 'cut' else tt[1]
+        out.append((mod.targets[i], word_time(words, text, after) - LEAD - d))
+    return out
+
+
+def check_mots(mod, segs, starts, words, mp4, out_jpg):
+    """Contrôle « l'image montre ce que dit la voix » : pour chaque plan, ce qu'il montre (`montre`) et les mots
+    dits pendant qu'il est à l'écran ; pour chaque `mot`, l'image du MP4 à l'instant où il est dit, sur une planche
+    à regarder. Échec si un mot ancré tombe hors de son plan."""
+    from PIL import Image, ImageDraw
+    ends = starts[1:] + [10 ** 6]; bad, ims = [], []
+    for i, (s, a, b) in enumerate(zip(segs, starts, ends)):
+        said = ' '.join(w['w'] for w in words if a <= w['t0'] < b)
+        print(f"PLAN {i:02d} {a:6.2f}-{min(b, 9999):7.2f} | {s.get('montre', '?')} | « {said} »")
+        if 'mot' not in s: continue
+        text, after = (s['mot'], max(0.0, a - 4.0)) if isinstance(s['mot'], str) else s['mot']
+        t = word_time(words, text, after)
+        tt = mod.trans[i - 1] if i else ('cut', 0)
+        full = a + (1 / FPS if tt[0] == 'cut' else tt[1])   # plan entièrement à l'écran (transition finie)
+        if not (full <= t - LEAD + 0.02 and t < b): bad.append((i, text, round(t, 2), round(full, 2)))
+        f = os.path.join(os.path.dirname(out_jpg), f'_mot_{i:02d}.jpg')
+        run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{t:.3f}', '-i', mp4, '-frames:v', '1', '-vf', 'scale=270:480', f])
+        im = Image.open(f); d = ImageDraw.Draw(im)
+        d.rectangle((0, 0, 270, 58), fill=(0, 0, 0)); d.text((6, 4), f'« {text} » {t:.2f} s', fill=(255, 122, 61))
+        d.text((6, 24), str(s.get('montre', '?'))[:40], fill=(255, 255, 255)); ims.append(im)
+    if ims:
+        cols = min(6, len(ims)); rows = (len(ims) + cols - 1) // cols
+        sheet = Image.new('RGB', (270 * cols, 480 * rows), 'white')
+        for k, im in enumerate(ims): sheet.paste(im, ((k % cols) * 270, (k // cols) * 480))
+        sheet.save(out_jpg)
+    return not bad, bad
 
 
 def remap_elements(els, R):
@@ -83,8 +131,9 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
         if k in drop_phrase_anchors: continue
         anchors.append((p, s))
     for planned, text, after in word_anchors:
-        anchors.append((planned, word_time(words, text, after) - 0.12))
-    anchors = sorted(anchors)
+        anchors.append((planned, word_time(words, text, after) - LEAD))
+    ph = sorted(anchors); P0, A0 = [a for a, b in ph], [b for a, b in ph]
+    anchors = sorted(anchors + mot_anchors(mod, words, lambda t: float(np.interp(t, P0, A0))))
     for (a, x), (b, y) in zip(anchors, anchors[1:]):
         assert y > x, ('ancres non monotones', a, x, b, y)
     total = round(end + float(os.environ.get('TAIL', 0.8)), 2)
@@ -182,4 +231,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
     finalize_preview(workdir, gfx.make_overlay(els), total, out, sil)
     print(fixaudio.fix(out, mix, total))
     print('VOIX', vc.check_voice_intact(vo, out, total))
+    st = json.load(open(os.path.join(workdir, 'starts.json')))
+    ok, bad = check_mots(mod, segs, st, words, out, os.path.join(workdir, 'mots_images.jpg'))
+    print('CHECK_MOTS', ok, bad, '-> planche', os.path.join(workdir, 'mots_images.jpg'))
     return total, R, words, pos
