@@ -22,6 +22,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 1. À la racine du repo : `bash installer.sh`. Sans le demander, au début de chaque session : le conteneur est neuf à chaque fois. Il installe earshot 1.0.0 avec l'écoute, real-sfx, les polices Barlow, Whisper (turbo et small), gdown, le skill motion, graphify, Lemo-Opuscar et tout le nécessaire de la face cam (MatAnyone 2, rembg avec BiRefNet, pymatting, uniface, DeepFilterNet3).
 2. Si une étape échoue : le dire en une phrase, avancer sur le reste.
 3. Lire la mémoire du repo (notes de séries en cours, fils rouges, numéros de tampons, km).
+4. Lire `carnet/ma_voix.md` (ses mots, expressions et avis) avant d'écrire le moindre texte.
 
 ## Outils
 
@@ -128,7 +129,7 @@ Deux erreurs différentes, deux parades :
 Méthode définitive de la série. La méthode voix off seule reste disponible pour une partie où il ne se filme pas : ne rien retirer de l'une pour l'autre. Code : `facecam.py` et `prompteur.py` du kit ; exemple complet : `exemple_j1_facecam.py`.
 
 - **But** : l'utilisateur est visible pendant toute la vidéo ou presque. Il est en plein écran sur le hook (`FaceHook`), puis détouré en bas à gauche pendant la voix off (`FaceCam` : x 6, y 1100, 540 × 600, buste en fondu, tête dans la zone sûre).
-- **Ton du script** : familier, à la première personne, un voyageur dans lequel on se reconnaît, pas un cours d'histoire. Toujours une histoire courte, une anecdote et un élément qui fait réagir par lieu, mais racontés par lui.
+- **Ton du script** : celui de la section « Ton : vlog et confidence » ; la face cam montre en plus ses mimiques, d'où l'intérêt de le laisser improviser les phrases de réaction.
 - **Hook** : il teste un moment fort situé loin dans la vidéo (rétention). On ne montre qu'un aperçu de ce moment dans le hook, et une phrase rappelle la promesse vers le milieu.
 - **Script livré en prompteur karaoké** (`make_prompter`), en plus du script texte habituel, avec le premier rendu : vidéo paysage 1600 × 720 sur fond encre, décompte, phrase en cours en grand près du haut de l'image, mot à dire en mandarine au rythme voulu (environ 5,2 syllabes par seconde, pauses après la ponctuation), phrase suivante en petit, barre mandarine de respiration entre deux phrases. Seulement le texte. Il la lit sur son Samsung Fold en écran scindé : appli caméra en bas, prompteur juste sous l'objectif.
 - **Tournage** (à lui rappeler) : vertical, 1080p 30 i/s, moins de 400 Mo par fichier, téléphone fixe à hauteur des yeux, fond uni et contrasté (serviette bleue derrière lui dans la voiture : pas de noir sur noir), lumière sur le visage. Finir chaque phrase en regardant l'objectif, garder 1 s, puis seulement passer à la suivante.
@@ -144,18 +145,31 @@ Méthode définitive de la série. La méthode voix off seule reste disponible p
 - Mot à mot, mot actif en mandarine, synchronisation parfaite : `align_words` cale chaque mot sur les vraies plages de parole de la piste posée (guidé par Whisper, collé aux attaques mesurées). Jamais les temps de jetons bruts seuls.
 - **Emplacement soigné plan par plan** : jamais sur un élément important (écriture, panneau, plaque, sujet, animal, monument, élément remarquable du décor) ni sur une incrustation ; dans une zone sans importance (ciel uni, route, végétation ou eau uniforme) de la zone sûre ; le centre (y ≈ 960) quand il est libre ; position fixe pendant un plan, changée seulement aux coupes. Méthode : `subplace.plan_positions` propose une position par plan, puis la planche `subplace.contact_sheet` est **regardée plan par plan** et corrigée à la main (`overrides`, une valeur pour chaque plan).
 
+## Ton : vlog et confidence, pas documentaire
+
+Les vidéos racontent **sa vie** à ses abonnés, comme à des potes : ce qu'il a vécu, ressenti, pensé, ce qui l'a fait rire ou galérer. L'histoire des lieux reste, mais en petite dose, racontée par lui (« le truc fou, c'est que... »), jamais un cours. Repère : environ deux tiers de vécu et de ressenti, un tiers d'infos sur les lieux.
+
+- **Ses mots, pas les miens.** Le script s'écrit avec ses expressions, ses tournures et ses avis, pris dans `carnet/ma_voix.md` et dans ses réponses du jour, recopiés mot pour mot (fautes d'oral comprises). Un ressenti ou un avis qui n'y est pas ne s'invente pas : on le lui demande.
+- **Première personne, tutoiement**, phrases courtes, comme à l'oral. Pas de formules de guide touristique (« niché au cœur de », « incontournable », « véritable joyau »).
+- **Questions d'avant-script**, à chaque partie, avant d'écrire une ligne, en un seul message court (6 questions au plus, ouvertes, une par lieu fort) : ce qu'il a ressenti en arrivant, ce qu'il en a pensé (vraiment, même si c'est « bof »), un moment vécu (galère, surprise, fou rire, rencontre), ce qu'il dirait à un pote qui y va, et comment il dirait la phrase clé. Ne pas redemander ce que le carnet sait déjà (ses expressions) ; toujours demander ce qu'il a ressenti dans un lieu nouveau : ça ne se devine pas.
+- **Ses réponses vont dans le carnet**, mot pour mot, avec la date, sous « Mes ressentis et avis, par jour et par lieu », et ses nouvelles expressions dans le tableau ; commit et push avec le plan de la partie.
+- **Après l'enregistrement**, les lignes `ECART` du rendu final (`place_fixed.ecarts` : ce qu'il a dit autrement que le script) vont dans « Tournures à l'enregistrement » : sa version gagne, et elle sert de modèle pour les scripts suivants.
+- **Varier** : une même expression au plus une fois par partie.
+- Le script garde de la place pour qu'il improvise : dire dans le script quelles phrases il peut dire à sa façon.
+
 ## Contenu informatif
 
-- Pour chaque lieu : une histoire courte, une anecdote et un élément qui fait réagir en commentaire.
+- Pour chaque lieu : une info courte qui étonne (histoire ou anecdote du lieu), racontée par lui, et un élément qui fait réagir en commentaire.
 - Seulement des faits dont tu es sûr, vérifiés sur des sources officielles ou spécialisées (offices de tourisme, parcs nationaux, musées, organismes publics, presse, panneaux photographiés par l'utilisateur). Pas de Wikipédia.
 - Pas de récapitulatif des recherches : les informations vont directement dans le script et les textes.
 - Signaler à l'utilisateur toute erreur factuelle dans ce qu'il dit, et toute incohérence entre sa voix et l'image, avant de livrer.
 
 ## Déroulement, pour chaque partie
 
+0. **Questions d'avant-script** (section « Ton ») envoyées dès l'inventaire des rushes ; réponses sauvées dans `carnet/ma_voix.md`.
 1. **Inventaire des rushes** : images extraites de chaque fichier, ce qu'il montre (repris dans le `montre` de chaque segment), durée, format (pas d'analyse du son, sauf rush désigné par l'utilisateur). Plan de montage : ordre des plans, durées, incrustations, teasings à payer. Plan commité dans `montages/JX_PY/`.
 2. **Script de voix off + premier rendu**, envoyés ensemble. Le premier rendu n'a ni voix ni sous-titres ; il a déjà les bruitages et les incrustations. Le script comprend :
-   - le texte à lire, naturel, phrasé à l'oral, avec des mots de liaison entre les plans, et calibré pour tenir dans la durée de chaque plan au débit de l'utilisateur ;
+   - le texte à lire, dans ses mots (carnet et réponses du jour), en vlog, phrasé à l'oral, avec des mots de liaison entre les plans, et calibré pour tenir dans la durée de chaque plan au débit de l'utilisateur ;
    - le timecode de chaque phrase, selon le montage ;
    - les silences voulus, justifiés ;
    - pour chaque moment : face caméra ou voix off, justifié en une phrase ;

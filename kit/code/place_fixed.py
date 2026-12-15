@@ -36,6 +36,18 @@ def split_lines(words, script):
     return idx
 
 
+def ecarts(script, words, seuil=0.9):
+    """Phrases que l'utilisateur a dites autrement que le script : [(timecode, prévu, dit)]. Ses propres tournures,
+    à recopier telles quelles dans carnet/ma_voix.md (section « Tournures à l'enregistrement »)."""
+    idx = split_lines(words, script); idx[0] = 0; out = []   # un « bah » avant la 1re phrase compte aussi
+    for k, i0 in enumerate(idx):
+        i1 = idx[k + 1] if k + 1 < len(idx) else len(words)
+        dit = ' '.join(w['w'] for w in words[i0:i1])
+        if difflib.SequenceMatcher(None, toks(script[k][1]), toks(dit), autojunk=False).ratio() < seuil:
+            out.append((script[k][0], script[k][1], dit))
+    return out
+
+
 def chunks(src, words, idx):
     sil = vc._silences(src, '-38dB', 0.06)
     out = []
