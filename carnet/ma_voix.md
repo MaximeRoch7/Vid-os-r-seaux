@@ -49,6 +49,9 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 ### Melbourne-Sydney Jour 1 · Cowes, la jetée
 - Ce que j'en pense : « Cowell, qui est la seule grande ville, je crois, de Phillip Island. Donc voilà, petite jetée normale comme j'en ai déjà vu, mais voilà. » (réponse du 15 déc. 2026 ; le panneau dit « Cowes Jetty »)
 
+### Melbourne-Sydney Jour 1 · The Nobbies
+- Ce que j'en dis : « Après, direction Nobis. […] c'est la pointe la plus à l'ouest de Phillip Island. Il y avait des animaux gris bizarres, je sais pas ce que c'est. Enfin, les oiseaux là. Voilà, sinon il y avait des bonnes vagues et des petites îles et des cailloux qui sont quand même beaux à voir vu que c'est de la côte. » (réponse du 15 déc. 2026)
+
 ## Ce que j'aime raconter / ce qui me fait réagir
 
 ## Ce que je ne dirais jamais
