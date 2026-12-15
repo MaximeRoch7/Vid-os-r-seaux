@@ -40,6 +40,12 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 - Anecdote vécue : « ... »
 - Ce que je dirais à un pote qui y va : « ... » -->
 
+### Melbourne-Sydney Jour 1 · Phillip Island, réserve de conservation des koalas
+- Ce que j'ai ressenti en arrivant : « En arrivant dans la réserve, c'était incroyable. Je m'attendais à voir, comme j'avais déjà vu dans des parcs, des koalas dans des enclos, entre guillemets, où ils étaient enfermés. Mais non, en fait, ils sont dans la réserve, donc c'est quand même délimité, mais ils sont en liberté quand même. Et du coup, avec les passerelles qui passent à travers les arbres, du coup, on peut les approcher de près et les voir trop bien. Donc ça, c'était trop bien. » (réponse du 15 déc. 2026)
+- Les koalas qui dorment : « Les koalas qui dorment, c'est pas fameux, mais en vrai, c'est toujours mignon à regarder. »
+- Le moment fort : « Mais le plus impressionnant, c'est quand ils bougent, quoi, quand ils se déplacent, quand ils sont réveillés. Les voir sauter de branche en branche, c'est trop bien. C'est incroyable. »
+- Les marques aux oreilles (bleue, rouge) : « je ne sais pas du tout ce que c'est » (à vérifier sur des sources officielles avant d'en parler).
+
 ## Ce que j'aime raconter / ce qui me fait réagir
 
 ## Ce que je ne dirais jamais
