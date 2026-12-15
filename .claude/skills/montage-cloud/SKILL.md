@@ -12,9 +12,10 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 ## Ce qui prime, dans l'ordre
 
 1. **Vrai** : les rushes de l'utilisateur pour tout ce qui est montré comme filmé, seulement des faits vérifiés, jamais un son ou un plan décrit sans l'avoir regardé ou mesuré. Seule place pour du contenu inventé : les encarts illustrés (voir « Encarts illustrés »).
-2. **Réglages imposés et contrôles avant envoi** : un rendu qui échoue à un contrôle n'est pas envoyé.
-3. **Cohérence de la série** : même direction artistique d'une partie à l'autre.
-4. Créativité, puis rapidité.
+2. **L'image montre ce que dit la voix, au mot près** (section « Image = parole »).
+3. **Réglages imposés et contrôles avant envoi** : un rendu qui échoue à un contrôle n'est pas envoyé.
+4. **Cohérence de la série** : même direction artistique d'une partie à l'autre.
+5. Créativité, puis rapidité.
 
 ## Démarrage de session
 
@@ -96,6 +97,19 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 - **Licences** : CC0 ou domaine public uniquement, pour les sons, images et musiques. Jamais rien qui oblige à créditer quelqu'un. **Seule exception, choisie par l'utilisateur : les cartes**, faites avec des données OpenStreetMap (ODbL), qui imposent la mention `osm.ATTRIBUTION` (« Carte : données © OpenStreetMap, openstreetmap.org/copyright ») dans la description de chaque publication qui montre une carte (voir « Textes de publication »). Rien à l'écran.
 - **Placement et niveaux** : real-sfx (`mix.py`, puis `critique.py` et `levels.py`), `--voice-safe` sous la voix off. Un son d'ambiance réel passe par `earshot measure` avant d'être placé (niveau, bruit de fond).
 
+## Image = parole (règle prioritaire)
+
+Quand la voix nomme ou désigne une chose visible (« regarde cette arche », un lieu, un animal, un panneau, un bâtiment), l'écran montre **cette chose-là**, en plein écran, à l'instant où le mot est dit. Pas sa voisine (la plage à côté du London Bridge), pas le plan d'avant qui traîne.
+
+Deux erreurs différentes, deux parades :
+
+1. **Mauvais plan** (le rush montre autre chose que ce qui est nommé) : chaque segment du plan de montage porte `montre`, ce que l'image montre vraiment, écrit après avoir regardé les images extraites du passage retenu (de `ss` à `ss + dur`), jamais d'après le nom du fichier ou la mémoire. Le script s'écrit à partir des `montre` : si aucun rush ne montre la chose, le texte ne la désigne pas (on dit ce qu'on voit), jamais l'inverse.
+2. **Bon plan, mauvais moment** : le plan est prévu sur une phrase, mais la voix réelle dit le mot un peu plus tôt ou plus tard. Chaque plan qui montre une chose nommée porte `mot` (`mot='arche'`, ou `mot=('arche', 40.0)` pour l'occurrence dite après 40 s) : au rendu final, `run_part` cale la coupe sur le temps mesuré de ce mot dans la voix posée (`mot_anchors`), pour que le plan soit en plein écran, transition finie, 0,12 s avant le mot (`LEAD` : une image qui arrive pile sur le mot paraît en retard à l'œil). Précision : l'image près (1/30 s).
+
+- Le plan reste à l'écran tant que la voix parle de la chose : pas de coupe vers autre chose au milieu de la phrase qui la décrit.
+- Une incrustation qui nomme la chose (bannière, fiche) suit la même règle (`word_anchors`).
+- **Contrôle `check_mots`** (lancé par `run_part`) : la liste de chaque plan avec son `montre` et les mots dits pendant qu'il est à l'écran, et la planche `mots_images.jpg` (l'image du MP4 à l'instant de chaque mot ancré), **regardée plan par plan**. Échec si un mot ancré tombe hors de son plan. Relire la liste : toute chose visible nommée dans les mots d'un plan doit être dans son `montre`, sinon déplacer la coupe ou changer de plan.
+
 ## Voix off
 
 - **L'utilisateur enregistre d'une seule traite**, sans respecter silences ni timecodes, en adaptant le texte s'il le veut. Les phrases adaptées ou ajoutées sont gardées.
@@ -139,7 +153,7 @@ Méthode définitive de la série. La méthode voix off seule reste disponible p
 
 ## Déroulement, pour chaque partie
 
-1. **Inventaire des rushes** : images extraites de chaque fichier, ce qu'il montre, durée, format (pas d'analyse du son, sauf rush désigné par l'utilisateur). Plan de montage : ordre des plans, durées, incrustations, teasings à payer. Plan commité dans `montages/JX_PY/`.
+1. **Inventaire des rushes** : images extraites de chaque fichier, ce qu'il montre (repris dans le `montre` de chaque segment), durée, format (pas d'analyse du son, sauf rush désigné par l'utilisateur). Plan de montage : ordre des plans, durées, incrustations, teasings à payer. Plan commité dans `montages/JX_PY/`.
 2. **Script de voix off + premier rendu**, envoyés ensemble. Le premier rendu n'a ni voix ni sous-titres ; il a déjà les bruitages et les incrustations. Le script comprend :
    - le texte à lire, naturel, phrasé à l'oral, avec des mots de liaison entre les plans, et calibré pour tenir dans la durée de chaque plan au débit de l'utilisateur ;
    - le timecode de chaque phrase, selon le montage ;
@@ -198,6 +212,7 @@ Vérifiés par commande, jamais de mémoire :
 - planche d'images toutes les 2 à 3 s, regardée : rien dans la zone basse, aucun texte coupé, couleurs de la DA, bon rush au bon moment ;
 - premier rendu : aucune voix, aucun sous-titre ;
 - rendu final : `place_fixed2` sans coupe dans la parole ; `check_voice_intact` réussi sur le MP4 ; `check_sync` réussi (au moins 90 % des attaques après une pause avec un sous-titre à 0,10 s près, aucun sous-titre qui démarre dans un silence, écart médian avec Whisper ≤ 0,10 s) ; `check_intelligible` réussi (chaque mot perdu expliqué : masquage corrigé, ou hésitation de Whisper loin de tout son) ; trois passages regardés (début, milieu, fin) ; orthographe relue ;
+- image = parole : `check_mots` réussi, liste des plans relue (`montre` contre les mots dits) et planche `mots_images.jpg` regardée plan par plan ;
 - emplacement des sous-titres : planche `contact_sheet` regardée plan par plan ;
 - méthode face cam : planche `green_check` regardée (détourage propre, aucun résidu de fond, jamais de plan où il lit ou regarde ailleurs, sous-titres jamais sur lui), lèvres synchronisées avec la voix ;
 - chaque son Openverse utilisé : verdict `strong` d'`earshot match` noté, licence CC0 ou pdm dans son `.json` ;
