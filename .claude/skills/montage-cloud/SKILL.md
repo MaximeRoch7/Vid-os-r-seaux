@@ -270,7 +270,7 @@ Facebook Reels : 90 s maximum si la vidéo est enregistrée dans l'application F
 
 ## Sortie pour chaque partie
 
-1. Avec le premier rendu : le script (timecodes, hook) et, seulement si un téléchargement Openverse a échoué, la liste des sons à joindre. En méthode face cam, ajouter la vidéo du prompteur karaoké (`JX_PY_prompteur.mp4`).
+1. Avec le premier rendu : en méthode face cam, seulement la vidéo du prompteur karaoké (`JX_PY_prompteur.mp4`) de chaque partie, plus, si un téléchargement Openverse a échoué, la liste des sons à joindre. Aucun fichier de script envoyé : l'utilisateur ne lit que le prompteur (le script reste dans `montages/`, il le demande s'il en a besoin ; choix du 15 déc. 2026). Après une retouche, ne renvoyer que les prompteurs ; tout le reste (rendus, miniatures, pages) est renvoyé d'un seul envoi, rangé, après l'enregistrement de la face cam, pour qu'il n'ait pas à remonter la conversation.
 2. Avec le rendu final : le MP4 (SendUserFile), la miniature Bulle `JX_PY_miniature_bulle.jpg` (SendUserFile) et la page de publication de la partie.
 
 ## Points non vérifiés à signaler
