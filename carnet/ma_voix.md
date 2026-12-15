@@ -51,6 +51,7 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 
 ### Melbourne-Sydney Jour 1 · The Nobbies
 - Ce que j'en dis : « Après, direction Nobis. […] c'est la pointe la plus à l'ouest de Phillip Island. Il y avait des animaux gris bizarres, je sais pas ce que c'est. Enfin, les oiseaux là. Voilà, sinon il y avait des bonnes vagues et des petites îles et des cailloux qui sont quand même beaux à voir vu que c'est de la côte. » (réponse du 15 déc. 2026)
+- Les vagues : « Voir les vagues s'écraser contre les rochers et sauter très haut, ça fait... C'est incroyable, c'est trop beau. Et de dire que les vagues, ça se fait avec la lune, quoi, et l'attraction terrestre, c'est une dinguerie quand même. » (à corriger au script : la lune fait les marées ; les vagues viennent surtout du vent)
 
 ## Ce que j'aime raconter / ce qui me fait réagir
 
