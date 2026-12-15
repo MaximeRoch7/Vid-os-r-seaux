@@ -9,6 +9,7 @@ import gfx, gfx4, gfx12, gfx17
 from cover import Cover
 
 R = os.path.join(RUSHES, 'J1_MEL_SYD') + '/'
+J2 = os.path.join(RUSHES, 'J2_MEL_SYD') + '/'   # teasing : rushes du lendemain
 WD = os.path.join(TRAVAIL, 'ms_j1')
 COVER = WD + '/out/MS_J1_P2_miniature.jpg'
 
@@ -19,7 +20,7 @@ def P(n): return R + f'IMG_{n}.jpg'
 def PK(n): return R + n + '.mov'
 
 
-TOTAL = 86.0
+TOTAL = 88.5
 segs = [
     dict(kind='cover', src=COVER, montre='miniature'),                                                   # 0
     dict(kind='v', src=V(2449), ss=2.4, eq=IPH, montre='vague qui explose contre les rochers'),         # 1 hook
@@ -46,15 +47,17 @@ segs = [
     dict(kind='v', src=PK('Penguin-Interaction'), ss=2.0, montre='manchots qui se bousculent (parc)'),  # 22
     dict(kind='v', src=PK('PenguinParade_PenguinsPlus'), ss=2.0, montre='manchots qui passent sous la passerelle (parc)'),  # 23
     dict(kind='p', src=P(2461), move='in', amount=0.12, pfocus=(0.5, 0.58), montre='file de manchots sur la plage (parc)'),  # 24
-    dict(kind='v', src=V(2475), ss=0.0, eq=IPH, montre='manchots sur le chemin, de nuit'),              # 25 fin
+    dict(kind='v', src=J2 + 'IMG_2485.mov', ss=10.5, eq=IPH, montre='Eagles Nest : rocher en aiguille au bord de la mer (jour 2)'),  # 25 teasing
+    dict(kind='v', src=J2 + 'IMG_2501.mp4', ss=12.5, montre='phare blanc du cap Liptrap, ciel bleu (jour 2)'),  # 26 teasing
+    dict(kind='v', src=J2 + 'DJI_0004.mp4', ss=15.0, eq=DJI, montre='vue de drone : côte de Wilsons Promontory, mer turquoise (jour 2)'),  # 27 fin
 ]
 targets = [0, 0.2, 3.4, 6.4, 10.8, 14.2, 17.4, 21.0, 24.6, 28.6, 30.6, 34.0, 37.6, 41.2, 44.6, 47.6, 50.6, 54.4,
-           57.6, 61.0, 64.4, 67.4, 70.4, 74.0, 77.4, 81.0]
+           57.6, 61.0, 64.4, 67.4, 70.4, 74.0, 77.4, 81.6, 83.3, 85.0]
 trans = [('fade', 0.12), ('fadeblack', 0.35), ('slideleft', 0.35), ('fade', 0.4), ('fade', 0.35), ('fade', 0.35),
          ('fade', 0.35), ('fade', 0.35), ('slideleft', 0.35), ('fade', 0.35), ('fade', 0.3), ('fade', 0.3),
          ('fade', 0.3), ('fade', 0.3), ('fade', 0.3), ('fadeblack', 0.45), ('fade', 0.35), ('fade', 0.35),
          ('fade', 0.35), ('fade', 0.35), ('fade', 0.35), ('fade', 0.35), ('fade', 0.35), ('fade', 0.35),
-         ('fadeblack', 0.4)]
+         ('fadeblack', 0.4), ('slideleft', 0.3), ('fade', 0.3)]
 
 
 def overlay():
@@ -74,7 +77,7 @@ def overlay():
         gfx17.VersusCard(64.6, 70.2, 'MANCHOT', 'PINGOUIN', [(65.4, 'HÉMISPHÈRE', 'SUD', 'NORD'),
                                                              (66.8, 'IL VOLE ?', 'NON', 'OUI')], win=(68.2, 0)),
         gfx4.Odometer(77.6, 81.4, 186, sub='Jour 1 · Melbourne – Phillip Island', y=820, dur=2.4),
-        gfx.EndCard(82.6, TOTAL, 'JOUR 2', 'on continue vers Sydney', y=620),
+        gfx.EndCard(85.4, TOTAL, 'JOUR 2', 'un rocher géant, un phare et le drone', y=620),
     ]
 
 
@@ -83,7 +86,7 @@ SFXE = [(0.3, 'whoosh_big/gust', 0.7), (0.5, 'swish/soft', 0.6), (6.4, 'whoosh_f
         (23.6, 'pro_pop_in/round', 0.5), (25.2, 'pro_impact/short', 0.6), (38.0, 'ui_pop/soft', 0.5),
         (50.9, 'swish/soft', 0.6), (57.9, 'pro_pop_in/round', 0.7), (64.6, 'ui_pop/soft', 0.6),
         (65.4, 'pro_pop_in/round', 0.5), (66.8, 'pro_pop_in/round', 0.5), (68.2, 'pro_impact/short', 0.6),
-        (77.7, 'pro_typing_run/soft', 0.6), (81.4, 'whoosh_big/gust', 0.6), (82.6, 'riser/air', 0.6)]
+        (77.7, 'pro_typing_run/soft', 0.6), (81.6, 'whoosh_big/gust', 0.6), (83.3, 'swish/soft', 0.5), (85.0, 'riser/air', 0.6)]
 BEDS = [(0.2, 3.4, 'vagues_rochers', 0.35), (30.6, 50.6, 'vagues_rochers', 0.30), (50.6, 54.4, 'vagues_plage', 0.25)]
 
 

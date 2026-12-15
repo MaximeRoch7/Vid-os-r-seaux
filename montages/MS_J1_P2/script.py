@@ -23,9 +23,11 @@ S = [
     (64.3, 'CAM', "C'est pas des pingouins, c'est des manchots !"),
     (66.6, 'VO', "Le manchot vit au sud, il vole pas. Le pingouin, au nord… et il vole."),
     (70.8, 'CAM', "Quand ils marchent dans les cailloux, ils se vautrent par terre : ils ont pas de mains pour se retenir !"),
-    (76.6, 'VO', "Fin du jour 1 : 186 kilomètres."),
-    (80.0, 'CAM', "Like, abonne-toi, enregistre la vidéo."),
-    (82.8, 'CAM', "Demain, on continue vers Sydney."),
+    (76.8, 'VO', "Jour 1 : 186 kilomètres."),
+    (79.1, 'CAM', "Like, abonne-toi, enregistre la vidéo."),
+    (81.8, 'VO', "Demain, un rocher géant,"),
+    (83.5, 'VO', "un phare au bout du monde…"),
+    (85.2, 'VO', "et je sors le drone !"),
 ]
 SILENCES = {(28.6, 30.6): "la pie au sol, puis les vagues arrivent : respiration avant le moment fort"}
 HOOK = ("Des vagues qui sautent plus haut que les rochers… et des petits manchots qui passent juste devant moi.",

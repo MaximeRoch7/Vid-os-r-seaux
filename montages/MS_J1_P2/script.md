@@ -28,9 +28,11 @@ Première moitié lente et grave (la vague), deuxième moitié plus rapide et so
 | 1:04.3 | face cam en bas à gauche | C'est pas des pingouins, c'est des manchots ! |
 | 1:06.6 | voix seule, face cam cachée (incrustation ou plan à voir en entier) | Le manchot vit au sud, il vole pas. Le pingouin, au nord… et il vole. |
 | 1:10.8 | face cam en bas à gauche | Quand ils marchent dans les cailloux, ils se vautrent par terre : ils ont pas de mains pour se retenir ! |
-| 1:16.6 | voix seule, face cam cachée (incrustation ou plan à voir en entier) | Fin du jour 1 : 186 kilomètres. |
-| 1:20.0 | face cam en bas à gauche | Like, abonne-toi, enregistre la vidéo. |
-| 1:22.8 | face cam en bas à gauche | Demain, on continue vers Sydney. |
+| 1:16.8 | voix seule, face cam cachée (incrustation ou plan à voir en entier) | Jour 1 : 186 kilomètres. |
+| 1:19.1 | face cam en bas à gauche | Like, abonne-toi, enregistre la vidéo. |
+| 1:21.8 | voix seule, face cam cachée (incrustation ou plan à voir en entier) | Demain, un rocher géant, |
+| 1:23.5 | voix seule, face cam cachée (incrustation ou plan à voir en entier) | un phare au bout du monde… |
+| 1:25.2 | voix seule, face cam cachée (incrustation ou plan à voir en entier) | et je sors le drone ! |
 
 **Silences voulus**
 
