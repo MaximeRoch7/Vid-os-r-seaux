@@ -89,7 +89,7 @@ BEDS = [(0.2, 3.4, 'vagues_rochers', 0.35), (30.6, 50.6, 'vagues_rochers', 0.30)
 
 def make_cover():
     os.makedirs(os.path.dirname(COVER), exist_ok=True)
-    c = Cover(hero=P(2459), title='LA PARADE\nDES MANCHOTS', day=1, part=2, parts=2, series='MELBOURNE → SYDNEY',
+    c = Cover(hero=P(2459), title='LA PARADE\nDES MANCHOTS', day=1, part=2, parts=2, series='MELBOURNE → SYDNEY', date='6 déc. 2026',
               place='Phillip Island - Victoria', insets=[P(2447)], focus=(0.42, 0.5), km=186)
     c.save(COVER); c.check(WD + '/out/MS_J1_P2_miniature_check.jpg')
 

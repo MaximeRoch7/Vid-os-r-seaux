@@ -79,7 +79,7 @@ def render(name, bg, t, make):
 
 
 def cover():
-    c = Cover(hero=GORGE, title='GORGES\nTURQUOISE', day=3, part=1, parts=2, series='PERTH → ADÉLAÏDE',
+    c = Cover(hero=GORGE, title='GORGES\nTURQUOISE', day=3, part=1, parts=2, series='PERTH → ADÉLAÏDE', date='14 nov. 2026',
               place='Albany · Australie-Occidentale', insets=[PLAGE], km=1022)
     out = os.path.join(K, 'previews', 'cover.jpg')
     c.im.resize((720, 1280), Image.LANCZOS).save(out, 'JPEG', quality=86)

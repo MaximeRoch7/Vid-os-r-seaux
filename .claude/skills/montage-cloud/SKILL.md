@@ -210,13 +210,13 @@ La miniature est le **premier plan du MP4**. Sur tous les réseaux sauf Bulle, l
 
 - **Outil** : `Cover` de `cover.py`, dans la DA du kit ; jamais refaite à la main.
 - **Dans la vidéo** : `seg_cover`, 0,2 s (6 images), fondu de 0,12 s vers le hook, comptée dans la durée.
-- **Cadrage** : tout le texte dans le 3:4 central (y 240 à 1680).
+- **Cadrage** : tout le texte dans le 3:4 central (y 240 à 1680), et hors des zones que les grilles de profil recouvrent (`cover.ZONES`, encadrées en rouge sur la planche) : coin haut gauche (« Épinglé » de TikTok), coin haut droit (punaise Instagram et Facebook, lecture Bulle, menu YouTube), bande basse gauche (nombre de vues, partout). `Cover` refuse un texte qui y tombe ; un tirage peut y déborder.
 - **Photo principale** : la meilleure image de la partie, regardée avant usage, nette, lisible en tout petit.
 - **Titre** : 4 mots au plus, sur 2 lignes au plus : le lieu ou la promesse de la partie.
-- **Série** : `day`, `part`/`parts`, `series` (ex. `PERTH -> ADÉLAÏDE`), `place` (sans flèche Unicode : Barlow n'en a pas, utiliser un tiret ; seule `series` dessine sa flèche), `km` seulement avec le chiffre donné par l'utilisateur.
+- **Série** : `day`, `part`/`parts`, `series` (ex. `PERTH -> ADÉLAÏDE`), `place` (sans flèche Unicode : Barlow n'en a pas, utiliser un tiret ; seule `series` dessine sa flèche), `km` seulement avec le chiffre donné par l'utilisateur, `date` : la date réelle des images (`'6 déc. 2026'`), toujours, car l'utilisateur publie une vidéo par jour, en décalé (choix du 15 déc. 2026). Elle se lit dans `com.apple.quicktime.creationdate` des .mov iPhone (heure locale), ou l'EXIF des photos ; jamais dans un .mp4 réencodé par l'envoi, qui porte la date d'envoi.
 - **Tirages** : 0 à 2 autres photos de la partie.
 - **Cohérence** : mêmes positions, tailles et couleurs d'une partie à l'autre.
-- **Contrôle** : planche `check()` regardée : titre lisible à taille de grille, rien de coupé en 3:4, orthographe, jour, partie, lieu et km exacts.
+- **Contrôle** : planche `check()` regardée : titre lisible à taille de grille, rien de coupé en 3:4, orthographe, jour, partie, date, lieu et km exacts, aucun texte dans un cadre rouge.
 
 ## Contrôles avant chaque envoi
 

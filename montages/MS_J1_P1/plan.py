@@ -79,7 +79,7 @@ BEDS = [(70.6, 74.4, 'vagues_rochers', 0.35)]
 
 def make_cover():
     os.makedirs(os.path.dirname(COVER), exist_ok=True)
-    c = Cover(hero=P(2404), title='KOALAS\nEN LIBERTÉ', day=1, part=1, parts=2, series='MELBOURNE → SYDNEY',
+    c = Cover(hero=P(2404), title='KOALAS\nEN LIBERTÉ', day=1, part=1, parts=2, series='MELBOURNE → SYDNEY', date='6 déc. 2026',
               place='Phillip Island - Victoria', insets=[P(2376)], focus=(0.5, 0.4))
     c.save(COVER); c.check(WD + '/out/MS_J1_P1_miniature_check.jpg')
 
