@@ -120,6 +120,9 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
         starts, words, end, rep, bad, n = place_fixed2(take, script, take + '.words.json', vo_placed, 200.0, max_gap=float(os.environ.get('MAXGAP', 0.45)), min_gap=float(os.environ.get('MINGAP', 0.2)))
         for r in rep: print('PLACE', r)
         print('MORCEAUX', n, 'COUPES DANS LA PAROLE', bad)
+        from place_fixed import ecarts
+        for t, prevu, dit in ecarts(script, json.load(open(take + '.words.json'))):   # -> carnet/ma_voix.md
+            print(f'ECART {t:6.2f} | prévu : {prevu} | dit : {dit}')
         assert not bad, bad
         tg = [t for t, _ in script]
     else:
