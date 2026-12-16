@@ -5,7 +5,7 @@ import sys, os, json, subprocess, importlib
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rendu_lib import *
-import gfx, gfx4, gfx8, gfx9, gfx10, voicecut as vc, subplace
+import gfx, gfx4, gfx8, gfx9, gfx10, gfx18, voicecut as vc, subplace
 
 
 def word_time(words, text, after=0.0):
@@ -190,6 +190,8 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
         json.dump(st, open(os.path.join(workdir, 'starts.json'), 'w'))
     st = json.load(open(os.path.join(workdir, 'starts.json')))
     els = remap_elements(mod.overlay(), R)
+    manque = gfx18.cale(els, words, LEAD)   # appels à l'engagement : animation calée là où il le dit, quelle que soit la tournure
+    if manque: print('APPELS NON DITS (animation laissée au temps prévu, à signaler) :', manque)
     sd = [b - a for a, b in zip(st, st[1:] + [total])]
     pos = subplace.plan_positions(os.path.join(workdir, 'base.mp4'), st, sd, overlay_boxes=boxes_of(els),
                                   overrides=sub_overrides)
@@ -220,7 +222,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
     if beds:
         fc.append(''.join(f'[b{k}]' for k in range(nb)) + f'amix=inputs={nb}:normalize=0,apad=whole_dur={total:.3f}[amb]')
     sfx = os.path.join(workdir, 'sfx.wav')
-    ev = [(R(t), i, g) for t, i, g in mod.SFXE]
+    ev = [(R(t), i, g) for t, i, g in mod.SFXE] + [x for e in els if isinstance(e, gfx18.Engage) for x in e.sfx()]
     build_sfx(ev, total, sfx)
     ins += ['-i', vo, '-i', sfx]
     fc.append(f'[{nb}:a]asplit=2[v][sc];[amb][sc]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[ambd];'

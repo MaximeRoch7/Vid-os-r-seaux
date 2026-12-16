@@ -241,28 +241,47 @@ class Engage:
                         cy + d1 * math.sin(ang)), fill=ACCENT + (int(255 * (1 - q)),), width=7 * SS)
 
 
-# --- Script : un appel de chaque, étalés sur toute la vidéo ---------------------------------------------
-# « comment » seul (= how) n'est pas un appel : seulement commente / commentaire(s) / commenter.
-APPELS = {'like': r"lik(?:e|es|er|ez)", 'follow': r"abonne(?:-toi|r|z)?|t'abonner",
-          'comment': r"commente(?:r|z)?|commentaires?", 'share': r"partage(?:r|z|-la|-le)?",
-          'save': r"enregistre(?:r|z|-la|-le)?"}
+# --- Script et voix : un appel de chaque, étalés sur toute la vidéo ------------------------------------
+# Tournures reconnues (texte en minuscules, mots séparés par une espace, apostrophes droites). La 1re tournure
+# trouvée donne l'instant de l'animation (début de la tournure). Ajouter ici toute nouvelle tournure de l'utilisateur.
+# « comment » seul (= how) n'est pas un appel ; « envoie » seul non plus : il faut un destinataire derrière.
+_PTIT = r"(?:le |la |un |une |ton |ta |ce |cette )?(?:p'?tits? |petite? |gros |grosse )?"
+APPELS = {
+    'like': rf"\blik(?:e|es|er|ez|é)\b|\b(?:lâche|lache|laisse|mets|met|balance|donne|envoie)(?:-moi)? {_PTIT}(?:cœur|coeur)s?\b",
+    'follow': r"\b(?:s'|t')?abonn(?:e|es|ez|er|ement|é)\b|\bsuis-moi\b|\bfollow\b",
+    'comment': rf"\bcommentaires?\b|\bcommente(?:s|z|r)?\b|\b(?:lâche|lache|laisse|mets|balance) {_PTIT}coms?\b"
+               r"|\br[ée]ponds?(?:-moi)?\b|\br[ée]pondez\b",
+    'share': r"\bpartag(?:e|es|ez|er)(?:-la|-le)?\b|\benvoie(?:-la|-le)?\b.{0,30}?\b(?:à|a) (?:ton|ta|tes|un|une)\b"
+             r"|\b(?:tag|tague|identifie)\b",
+    'save': r"\benregistr(?:e|es|ez|er)(?:-la|-le)?\b|\bsauvegard(?:e|es|ez|er)(?:-la|-le)?\b|\ben favori",
+}
 DUREE = 2.6        # durée d'une animation Engage
+FUSION = 4.0       # deux tournures du même appel à moins de 4 s (« like, lâche un cœur ») = un seul appel
+
+
+def trouve(mots):
+    """mots = [(mot, temps)] dans l'ordre. Rend {kind: [temps du début de chaque appel]}."""
+    import re, bisect
+    txt, deb = '', []
+    for w, _ in mots:
+        deb.append(len(txt)); txt += w.lower().replace('’', "'").strip('.,;:!?…«»"()') + ' '
+    out = {}
+    for k, rx in APPELS.items():
+        for m in re.finditer(rx, txt):
+            t = mots[bisect.bisect_right(deb, m.start()) - 1][1]
+            if not out.get(k) or t - out[k][-1] > FUSION:
+                out.setdefault(k, []).append(round(t, 2))
+    return out
 
 
 def appels(script, total, hook=3.0, teaser=None, gap=8.0):
-    """script = [(timecode, texte)] (format de run_part). Rend {kind: t0 estimé du mot} et la liste des
-    problèmes : appel manquant ou en double, dans le hook ou le teasing, deux appels à moins de `gap` s.
-    t0 estimé au débit de l'utilisateur (prompteur.word_times) ; au rendu, l'ancrer sur le mot dit (word_anchors)."""
-    import re
+    """script = [(timecode, texte)] (format de run_part). Rend {kind: t0 estimé} et la liste des problèmes :
+    appel manquant ou en double, dans le hook ou le teasing, deux appels à moins de `gap` s.
+    Temps estimés au débit de l'utilisateur (prompteur.word_times) ; au rendu, `cale` les remplace par les vrais."""
     from prompteur import word_times
     teaser = total if teaser is None else teaser
-    trouves, pb = {}, []
-    for tc, txt in script:
-        for w, a, _ in word_times(txt)[0]:
-            mot = re.sub(r"[^\w'-]", '', w.lower())
-            for k, rx in APPELS.items():
-                if re.fullmatch(rx, mot):
-                    trouves.setdefault(k, []).append(round(tc + a, 2))
+    trouves = trouve([(w, tc + a) for tc, txt in script for w, a, _ in word_times(txt)[0]])
+    pb = []
     for k in APPELS:
         ts = trouves.get(k, [])
         if not ts: pb.append(f'{k} : absent du script')
@@ -277,11 +296,39 @@ def appels(script, total, hook=3.0, teaser=None, gap=8.0):
     return t0, pb
 
 
-if __name__ == '__main__':   # contrôle : l'ancien script du jour 8 enchaîne trois appels, il doit échouer
+def cale(els, words, lead=0.12):
+    """Rendu final : chaque Engage démarre là où l'appel est vraiment dit dans la voix posée (words = mots alignés,
+    dicts w/t0), quelle que soit la tournure. Rend la liste des appels prévus mais non dits (à signaler)."""
+    dits = trouve([(w['w'], w['t0']) for w in words])
+    manque = []
+    for e in els:
+        if isinstance(e, Engage):
+            if dits.get(e.kind):
+                d = e.t1 - e.t0; e.t0 = max(0.0, dits[e.kind][0] - lead); e.t1 = e.t0 + d
+            else:
+                manque.append(e.kind)
+    return manque
+
+
+if __name__ == '__main__':   # contrôles : tournures de l'utilisateur, ancien script du jour 8
+    import re
+    cas = {'share': ["Envoie la vidéo à ton pote", "partage à ton collègue", "partage-la"],
+           'like': ["Like", "lâche un cœur", "le p'tit like", "laisse un petit coeur"],
+           'follow': ["On s'abonne", "abonne toi", "on oublie pas le p'tit abonnement", "abonne-toi"],
+           'save': ["Enregistre la vidéo", "sauvegarde pour pas oublier", "enregistre-la"],
+           'comment': ["Réponds en commentaire", "lâche un com", "commente", "dis-le en commentaire"]}
+    for k, phrases in cas.items():
+        for ph in phrases:
+            got = trouve([(w, i) for i, w in enumerate(ph.split())])
+            assert list(got) == [k], (ph, got)
+    for ph in ["Comment j'ai fait ?", "J'envoie un message", "au cœur du parc", "elle m'a répondu", "je likais pas"]:
+        assert not trouve([(w, i) for i, w in enumerate(ph.split())]), ph
     from exemple_j8_script import S1v2
     t0, pb = appels(S1v2, 80.0, teaser=77.6)
     assert any('like' in p and 'follow' in p for p in pb) and not any('absent' in p for p in pb), pb
-    bon = [(5.0, "Like si t'as kiffé."), (20.0, "Abonne-toi pour la suite."), (35.0, "Dis-moi en commentaire."),
-           (50.0, "Partage-la à ton pote."), (65.0, "Enregistre-la pour ton trip."), (75.0, "Comment j'ai fait ?")]
+    bon = [(5.0, "Lâche un cœur si t'as kiffé."), (20.0, "On oublie pas le p'tit abonnement."), (35.0, "Lâche un com."),
+           (50.0, "Envoie la vidéo à ton pote."), (65.0, "Sauvegarde pour pas oublier."), (75.0, "Comment j'ai fait ?")]
     assert appels(bon, 85.0)[1] == [], appels(bon, 85.0)[1]
-    print('ok', pb)
+    e = Engage(10, 12.6, 'like')
+    assert cale([e], [{'w': 'lâche', 't0': 31.0}, {'w': 'un', 't0': 31.3}, {'w': 'cœur', 't0': 31.5}]) == [] and abs(e.t0 - 30.88) < 1e-6
+    print('ok')
