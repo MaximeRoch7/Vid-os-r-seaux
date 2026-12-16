@@ -12,7 +12,7 @@ SS = 2                     # dessin en 2x puis réduit : bords lisses
 # début = instant de l'image moins le temps du coup dans le fichier (mesuré sur l'enveloppe).
 SONS = {'like': [('like', 'sparkle/burst', 0.45, 0.7),          # cœur qui se remplit et éclate (u 0,5)
                  ('like_coeur', 'heartbeat/pulse', 0.547, 0.9)], # coups à 0,053 et 0,383 s = battements u 0,6 et 0,93
-        'follow': [('follow', 'success/fifth', 0.69, 0.7)],      # notes à 0,26 et 0,43 s : le « + » qui se change (u 0,95), coche finie
+        'follow': [('follow', 'success/fifth', 0.95, 0.7)],      # audible dès 0 s : part avec la coche (u 0,95) ; notes à 0,26 et 0,43 s = fin des deux traits
         'comment': [('comment', 'type/run', 0.45, 1.0)],          # les trois points qui « écrivent » (dès u 0,45)
         'share': [('share', 'swoosh/out', 0.43, 0.7)],            # l'avion décolle (u 0,45)
         'save': [('save', 'success/click', 0.49, 0.9),            # le signet se pose et se remplit (u 0,5)
@@ -134,7 +134,7 @@ class Engage:
         self._disc(d, cx, cy, r)
         k = back((u - 0.1) / 0.4)
         if k <= 0: return
-        hop = 0.1 * math.sin(math.pi * min(1, max(0, (u - 1.0) / 0.25)))   # petit saut quand il est coché
+        hop = 0.1 * math.sin(math.pi * min(1, max(0, (u - 1.38) / 0.25)))  # petit saut quand la coche est finie
         if self.face:   # sa photo de profil, ronde, qui surgit dans le disque
             f = self.face.resize((max(1, int(self.face.width * k)),) * 2, Image.LANCZOS)
             lay.alpha_composite(f, (int(cx - f.width / 2), int(cy - f.height / 2 - r * hop)))
@@ -144,24 +144,23 @@ class Engage:
             d.ellipse((sx - hr, sy - r * 0.3 - hr, sx + hr, sy - r * 0.3 + hr), fill=WHITE + (255,))
             bw = r * 0.46 * k
             d.chord((sx - bw, sy + r * 0.05, sx + bw, sy + r * 0.05 + 2 * bw * 0.95), 180, 360, fill=WHITE + (255,))
-        # badge : « + » qui tourne en arrivant, puis devient une coche
+        # badge : « + » qui surgit, puis devient une coche dessinée sur les deux notes du son (u 0,95 à 1,38)
         b = back((u - 0.45) / 0.35)
         if b <= 0: return
         bx, by, br = cx + r * 0.62, cy + r * 0.55, r * 0.36 * b
         d.ellipse((bx - br, by - br, bx + br, by + br), fill=ACCENT + (255,), outline=DARK + (255,), width=4 * SS)
-        c = ease_out((u - 0.95) / 0.3)
+        c = min(1, max(0, (u - 0.95) / 0.43))   # linéaire : chaque trait finit sur sa note
         if c < 1:
-            a = (1 - ease_out((u - 0.45) / 0.5)) * math.pi / 2
-            L = br * 0.55 * (1 - c)
-            for ang in (a, a + math.pi / 2):
+            L = br * 0.55 * (1 - min(1, c / 0.6))
+            for ang in (0, math.pi / 2):
                 d.line((bx - L * math.cos(ang), by - L * math.sin(ang), bx + L * math.cos(ang), by + L * math.sin(ang)),
                        fill=DARK + (255,), width=6 * SS)
         if c > 0:
             p0, p1, p2 = (bx - br * 0.45, by), (bx - br * 0.1, by + br * 0.38), (bx + br * 0.5, by - br * 0.38)
-            if c < 0.5:
-                e = c / 0.5; pts = [p0, (p0[0] + (p1[0] - p0[0]) * e, p0[1] + (p1[1] - p0[1]) * e)]
+            if c < 0.6:   # premier trait jusqu'à la 1re note (0,26 s sur 0,43)
+                e = c / 0.6; pts = [p0, (p0[0] + (p1[0] - p0[0]) * e, p0[1] + (p1[1] - p0[1]) * e)]
             else:
-                e = (c - 0.5) / 0.5; pts = [p0, p1, (p1[0] + (p2[0] - p1[0]) * e, p1[1] + (p2[1] - p1[1]) * e)]
+                e = (c - 0.6) / 0.4; pts = [p0, p1, (p1[0] + (p2[0] - p1[0]) * e, p1[1] + (p2[1] - p1[1]) * e)]
             d.line(pts, fill=DARK + (255,), width=6 * SS, joint='curve')
 
     def _comment(self, d, lay, u, cx, cy, r):
