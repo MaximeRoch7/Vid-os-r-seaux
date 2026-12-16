@@ -7,13 +7,16 @@ from engine import KIT, load, W, font, FONT_B, FONT_M, ACCENT, DARK, WHITE, ease
 from gfx import _alpha_in_out, _text_w, _paste
 
 SS = 2                     # dessin en 2x puis réduit : bords lisses
-# Un son par appel, réservé à son animation (jamais réutilisé ailleurs) : (catalogue earshot, début après t0, gain).
-# Début = temps fort de l'animation moins le « peak at » mesuré par earshot.
-SONS = {'like': ('sparkle/burst', 0.45, 0.7),      # cœur qui se remplit et éclate (u 0,5)
-        'follow': ('success/fifth', 0.33, 0.7),    # badge qui arrive (u 0,45), deuxième note sur la coche
-        'comment': ('type/run', 0.45, 1.0),        # les trois points qui « écrivent » (dès u 0,45)
-        'share': ('swoosh/out', 0.43, 0.7),        # l'avion décolle (u 0,45)
-        'save': ('success/click', 0.49, 0.9)}      # le signet se pose et se remplit (u 0,5)
+# Sons propres à chaque appel, réservés à son animation (jamais réutilisés ailleurs).
+# Par appel : [(fichier de kit/engage/sons, catalogue earshot, début après t0, gain)] ;
+# début = instant de l'image moins le temps du coup dans le fichier (mesuré sur l'enveloppe).
+SONS = {'like': [('like', 'sparkle/burst', 0.45, 0.7),          # cœur qui se remplit et éclate (u 0,5)
+                 ('like_coeur', 'heartbeat/pulse', 0.547, 0.9)], # coups à 0,053 et 0,383 s = battements u 0,6 et 0,93
+        'follow': [('follow', 'success/fifth', 0.69, 0.7)],      # notes à 0,26 et 0,43 s : le « + » qui se change (u 0,95), coche finie
+        'comment': [('comment', 'type/run', 0.45, 1.0)],          # les trois points qui « écrivent » (dès u 0,45)
+        'share': [('share', 'swoosh/out', 0.43, 0.7)],            # l'avion décolle (u 0,45)
+        'save': [('save', 'success/click', 0.49, 0.9),            # le signet se pose et se remplit (u 0,5)
+                 ('save_cling', 'notify/mid_tine', 0.927, 0.6)]}  # « cling » des trois traits (u 0,95, coup à 0,023 s)
 AVATAR = os.path.join(KIT, 'engage', 'profil.jpg')   # photo de profil des réseaux, pour « abonne-toi »
 LABELS = {'like': 'LIKE', 'follow': 'ABONNE-TOI', 'comment': 'COMMENTE', 'share': 'PARTAGE', 'save': 'ENREGISTRE'}
 
@@ -60,8 +63,7 @@ class Engage:
 
     def sfx(self):
         """Événement son pour build_sfx : [(t, fichier, gain)], son propre à cet appel (kit/engage/sons/, hors de la bibliothèque real-sfx)."""
-        sid, dt, g = SONS[self.kind]
-        return [(self.t0 + dt, os.path.join(KIT, 'engage', 'sons', self.kind + '.wav'), g)]
+        return [(self.t0 + dt, os.path.join(KIT, 'engage', 'sons', f + '.wav'), g) for f, _, dt, g in SONS[self.kind]]
 
     def draw(self, base, t):
         a = _alpha_in_out(t, self.t0, self.t1, 0.18, 0.3)
@@ -103,7 +105,7 @@ class Engage:
 
     def _like(self, d, lay, u, cx, cy, r):
         beat = 1 + 0.38 * math.sin(math.pi * min(1, max(0, (u - 0.45) / 0.3))) \
-                 + 0.18 * math.sin(math.pi * min(1, max(0, (u - 1.15) / 0.25)))
+                 + 0.22 * math.sin(math.pi * min(1, max(0, (u - 0.83) / 0.2)))   # 2e battement sur le 2e coup du son
         # onde qui part du cœur
         q = (u - 0.5) / 0.55
         if 0 < q < 1:
