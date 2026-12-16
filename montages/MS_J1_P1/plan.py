@@ -32,7 +32,8 @@ segs = [
     dict(kind='v', src=V(2374), ss=0.5, eq=IPH, montre='koala endormi, tête contre le tronc'),          # 7
     dict(kind='p', src=P(2373), move='in', amount=0.12, pfocus=(0.4, 0.5), montre='koala endormi, gros plan'),  # 8
     dict(kind='p', src=P(2372), move='down', amount=0.10, montre='koala endormi, griffes sur le tronc'), # 9
-    dict(kind='v', src=V(2390), ss=0.5, eq=IPH, montre='koala réveillé, gros plan, marque bleue à l\'oreille'),  # 10
+    dict(kind='p', src=P(2385), crop=(0.25, 0.05, 0.85, 0.65), move='in', amount=0.15, pfocus=(0.55, 0.42),
+         montre='koala de dos, gros plan sur la tête, marque bleue à l\'oreille', mot='bleue'),        # 10
     dict(kind='v', src=V(2377), ss=0.0, eq=IPH, montre='koala qui grimpe dans les branches'),           # 11
     dict(kind='v', src=V(2379), ss=0.0, eq=IPH, montre='koala qui grimpe, de face'),                    # 12
     dict(kind='v', src=M(2410), ss=2.0, eq=IPH, montre='koala qui marche le long d\'une branche'),      # 13
