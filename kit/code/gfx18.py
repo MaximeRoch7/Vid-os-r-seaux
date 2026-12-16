@@ -239,3 +239,49 @@ class Engage:
                 d0, d1 = r * (1.2 + 0.4 * q), r * (1.45 + 0.6 * q)
                 d.line((cx + d0 * math.cos(ang), cy + d0 * math.sin(ang), cx + d1 * math.cos(ang),
                         cy + d1 * math.sin(ang)), fill=ACCENT + (int(255 * (1 - q)),), width=7 * SS)
+
+
+# --- Script : un appel de chaque, étalés sur toute la vidéo ---------------------------------------------
+# « comment » seul (= how) n'est pas un appel : seulement commente / commentaire(s) / commenter.
+APPELS = {'like': r"lik(?:e|es|er|ez)", 'follow': r"abonne(?:-toi|r|z)?|t'abonner",
+          'comment': r"commente(?:r|z)?|commentaires?", 'share': r"partage(?:r|z|-la|-le)?",
+          'save': r"enregistre(?:r|z|-la|-le)?"}
+DUREE = 2.6        # durée d'une animation Engage
+
+
+def appels(script, total, hook=3.0, teaser=None, gap=8.0):
+    """script = [(timecode, texte)] (format de run_part). Rend {kind: t0 estimé du mot} et la liste des
+    problèmes : appel manquant ou en double, dans le hook ou le teasing, deux appels à moins de `gap` s.
+    t0 estimé au débit de l'utilisateur (prompteur.word_times) ; au rendu, l'ancrer sur le mot dit (word_anchors)."""
+    import re
+    from prompteur import word_times
+    teaser = total if teaser is None else teaser
+    trouves, pb = {}, []
+    for tc, txt in script:
+        for w, a, _ in word_times(txt)[0]:
+            mot = re.sub(r"[^\w'-]", '', w.lower())
+            for k, rx in APPELS.items():
+                if re.fullmatch(rx, mot):
+                    trouves.setdefault(k, []).append(round(tc + a, 2))
+    for k in APPELS:
+        ts = trouves.get(k, [])
+        if not ts: pb.append(f'{k} : absent du script')
+        if len(ts) > 1: pb.append(f'{k} : {len(ts)} fois ({ts}), une seule voulue')
+    t0 = {k: ts[0] for k, ts in trouves.items()}
+    for k, t in t0.items():
+        if t < hook: pb.append(f'{k} à {t} s : dans le hook (avant {hook} s)')
+        if t + DUREE > teaser: pb.append(f'{k} à {t} s : déborde sur le teasing (dès {teaser} s)')
+    seq = sorted(t0.items(), key=lambda kv: kv[1])
+    for (k1, a), (k2, b) in zip(seq, seq[1:]):
+        if b - a < gap: pb.append(f'{k1} ({a} s) et {k2} ({b} s) : {b - a:.1f} s d\'écart, il en faut {gap}')
+    return t0, pb
+
+
+if __name__ == '__main__':   # contrôle : l'ancien script du jour 8 enchaîne trois appels, il doit échouer
+    from exemple_j8_script import S1v2
+    t0, pb = appels(S1v2, 80.0, teaser=77.6)
+    assert any('like' in p and 'follow' in p for p in pb) and not any('absent' in p for p in pb), pb
+    bon = [(5.0, "Like si t'as kiffé."), (20.0, "Abonne-toi pour la suite."), (35.0, "Dis-moi en commentaire."),
+           (50.0, "Partage-la à ton pote."), (65.0, "Enregistre-la pour ton trip."), (75.0, "Comment j'ai fait ?")]
+    assert appels(bon, 85.0)[1] == [], appels(bon, 85.0)[1]
+    print('ok', pb)
