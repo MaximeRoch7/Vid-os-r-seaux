@@ -223,7 +223,7 @@ La miniature est le **premier plan du MP4**. Sur tous les réseaux sauf Bulle, l
 
 Chaque erreur qui a fait refaire un rendu, une page ou un fichier s'ajoute ici, en une ligne (le piège, puis la parade), **dès qu'elle est corrigée**, même petite. Avant le 1er rendu final de chaque partie, relire la liste et vérifier chaque point sur le montage en cours : le but est qu'aucune de ces erreurs ne revienne.
 
-- **Ponctuation seule à l'écran** : en français, « ! », « ? », « : », « ; », « … » sont précédés d'une espace et deviennent un mot de sous-titre isolé. Les coller au mot d'avant avant `align_words`.
+- **Ponctuation seule à l'écran** : en français, « ! », « ? », « : », « ; », « … » sont précédés d'une espace et deviennent un mot de sous-titre isolé. `voicecut.align_words` les colle désormais au mot d'avant ; vérifier qu'aucun mot de sous-titre n'est une ponctuation seule.
 - **Sous-titres sur une incrustation** : carte, `VersusCard`, `Odometer`, fiche ou tirage occupent aussi le centre. Pour chaque incrustation, comparer ses temps et sa zone à la position des sous-titres, et forcer une autre position (ou cacher la face cam) pendant qu'elle est à l'écran ; regarder une image au milieu de chaque incrustation.
 - **Lieu non trouvé par la carte** : un nom trop local (« The Nobbies, Phillip Island ») ne se géocode pas. Écrire « Lieu, État, Pays » et vérifier chaque point avant de lancer le rendu.
 - **Plan de teaser qui montre autre chose** : un `ss` pris au jugé a montré la colline au lieu du phare. Extraire les images de `ss` à `ss + dur` pour chaque plan, teaser compris.

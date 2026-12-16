@@ -330,7 +330,13 @@ def align_words(words, track, wa=10.0, snap=0.25):
        guidé par les temps Whisper (DTW, retard déjà retiré) ;
     2. chaque attaque mesurée après une pause attire le début de mot le plus proche (<= 0,25 s).
     C'est ce qui donne un calage à 3 images près ; vérifier ensuite avec check_sync."""
-    import align
+    import align, re
+    merged = []   # ponctuation française espacée (« ! », « : ») : collée au mot d'avant, jamais seule à l'écran
+    for w in words:
+        if merged and re.fullmatch(r'[!?:;…–»]+', w['w'].strip()):
+            merged[-1] = dict(merged[-1], w=merged[-1]['w'] + ' ' + w['w'].strip(), t1=w.get('t1', merged[-1].get('t1')))
+        else: merged.append(w)
+    words = merged
     texts = [w['w'] for w in words]
     al = align.align(texts, track, anchors=[w['t0'] - 0.4 for w in words], wa=wa)
     al = [a if a else dict(w) for a, w in zip(al, words)]
