@@ -1,12 +1,20 @@
 """Nouvel élément du kit (signature visuelle) :
 - Engage : pastille d'appel à l'action (like, abonne-toi, commente, partage, enregistre), une icône animée par action,
   calée sur le mot dit (t0 = début du mot). Même DA que le kit (Boussole, définie dans engine.py)."""
-import math
-from PIL import Image, ImageDraw
-from engine import W, font, FONT_B, FONT_M, ACCENT, DARK, WHITE, ease_out
+import math, os
+from PIL import Image, ImageDraw, ImageOps
+from engine import KIT, load, W, font, FONT_B, FONT_M, ACCENT, DARK, WHITE, ease_out
 from gfx import _alpha_in_out, _text_w, _paste
 
 SS = 2                     # dessin en 2x puis réduit : bords lisses
+# Un son par appel, réservé à son animation (jamais réutilisé ailleurs) : (catalogue earshot, début après t0, gain).
+# Début = temps fort de l'animation moins le « peak at » mesuré par earshot.
+SONS = {'like': ('sparkle/burst', 0.45, 0.7),      # cœur qui se remplit et éclate (u 0,5)
+        'follow': ('success/fifth', 0.33, 0.7),    # badge qui arrive (u 0,45), deuxième note sur la coche
+        'comment': ('type/run', 0.45, 1.0),        # les trois points qui « écrivent » (dès u 0,45)
+        'share': ('swoosh/out', 0.43, 0.7),        # l'avion décolle (u 0,45)
+        'save': ('success/click', 0.49, 0.9)}      # le signet se pose et se remplit (u 0,5)
+AVATAR = os.path.join(KIT, 'engage', 'profil.jpg')   # photo de profil des réseaux, pour « abonne-toi »
 LABELS = {'like': 'LIKE', 'follow': 'ABONNE-TOI', 'comment': 'COMMENTE', 'share': 'PARTAGE', 'save': 'ENREGISTRE'}
 
 
@@ -35,14 +43,25 @@ class Engage:
     """kind : 'like' | 'follow' | 'comment' | 'share' | 'save'. label remplace le mot affiché, sub = petite ligne mandarine
     au-dessus (ce que dit la voix, ex. « si t'as kiffé »). y : haut de la pastille (zone sûre, loin des
     sous-titres du centre et de la face cam en bas à gauche)."""
-    def __init__(self, t0, t1, kind, label=None, sub='', y=400):
+    def __init__(self, t0, t1, kind, label=None, sub='', y=400, avatar=AVATAR):
         self.t0, self.t1, self.kind, self.sub, self.y = t0, t1, kind, sub.upper(), y
+        self.face = None
+        if kind == 'follow' and avatar and os.path.exists(avatar):
+            d = int(62 * SS * 2 * 0.92)
+            im = ImageOps.fit(load(avatar), (d, d), Image.LANCZOS).convert('RGBA')
+            m = Image.new('L', (d, d), 0); ImageDraw.Draw(m).ellipse((0, 0, d - 1, d - 1), fill=255)
+            im.putalpha(m); self.face = im
         self.label = label or LABELS[kind]
         self.fl, self.fs = font(FONT_B, 84 * SS), font(FONT_M, 30 * SS)
         d = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         self.tw = max(_text_w(d, self.label, self.fl), _text_w(d, self.sub, self.fs) if self.sub else 0)
         self.h = 160 * SS
         self.w = min(int(self.h + 40 * SS + self.tw + 70 * SS), (W - 80) * SS)
+
+    def sfx(self):
+        """Événement son pour build_sfx : [(t, fichier, gain)], son propre à cet appel (kit/engage/sons/, hors de la bibliothèque real-sfx)."""
+        sid, dt, g = SONS[self.kind]
+        return [(self.t0 + dt, os.path.join(KIT, 'engage', 'sons', self.kind + '.wav'), g)]
 
     def draw(self, base, t):
         a = _alpha_in_out(t, self.t0, self.t1, 0.18, 0.3)
@@ -114,15 +133,19 @@ class Engage:
         k = back((u - 0.1) / 0.4)
         if k <= 0: return
         hop = 0.1 * math.sin(math.pi * min(1, max(0, (u - 1.0) / 0.25)))   # petit saut quand il est coché
-        sx, sy = cx - r * 0.12, cy - r * hop
-        hr = r * 0.24 * k
-        d.ellipse((sx - hr, sy - r * 0.3 - hr, sx + hr, sy - r * 0.3 + hr), fill=WHITE + (255,))
-        bw = r * 0.46 * k
-        d.chord((sx - bw, sy + r * 0.05, sx + bw, sy + r * 0.05 + 2 * bw * 0.95), 180, 360, fill=WHITE + (255,))
+        if self.face:   # sa photo de profil, ronde, qui surgit dans le disque
+            f = self.face.resize((max(1, int(self.face.width * k)),) * 2, Image.LANCZOS)
+            lay.alpha_composite(f, (int(cx - f.width / 2), int(cy - f.height / 2 - r * hop)))
+        else:           # silhouette de secours
+            sx, sy = cx - r * 0.12, cy - r * hop
+            hr = r * 0.24 * k
+            d.ellipse((sx - hr, sy - r * 0.3 - hr, sx + hr, sy - r * 0.3 + hr), fill=WHITE + (255,))
+            bw = r * 0.46 * k
+            d.chord((sx - bw, sy + r * 0.05, sx + bw, sy + r * 0.05 + 2 * bw * 0.95), 180, 360, fill=WHITE + (255,))
         # badge : « + » qui tourne en arrivant, puis devient une coche
         b = back((u - 0.45) / 0.35)
         if b <= 0: return
-        bx, by, br = cx + r * 0.42, cy + r * 0.32, r * 0.36 * b
+        bx, by, br = cx + r * 0.62, cy + r * 0.55, r * 0.36 * b
         d.ellipse((bx - br, by - br, bx + br, by + br), fill=ACCENT + (255,), outline=DARK + (255,), width=4 * SS)
         c = ease_out((u - 0.95) / 0.3)
         if c < 1:

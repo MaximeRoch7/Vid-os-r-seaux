@@ -180,7 +180,7 @@ const E=[
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('count').textContent=E.length;
 document.getElementById('grid').innerHTML=E.map(([f,n,m,d],i)=>`<figure><img loading="lazy" src="previews/${f}.jpg" alt="Aperçu de ${esc(n)} : ${esc(d)}"><figcaption><b>${esc(n)}<i>${String(i+1).padStart(2,'0')}</i></b>${esc(d)}<br><code>${esc(m)}.py</code></figcaption></figure>`).join('');
-const S=[['goelands_cc0.mp3','Goélands'],['goeland_cri_cc0.ogg','Cri de goéland'],['vagues_plage_cc0.mp3','Vagues sur la plage'],['vagues_rochers_cc0.mp3','Vagues sur les rochers'],['pluie_parebrise_cc0.mp3','Pluie sur le pare-brise'],['vent_plaine_cc0.mp3','Vent sur la plaine'],['sousmarin_synth_cc0.mp3','Sous-marin (synthèse)']];
+const S=[['goelands_cc0.mp3','Goélands'],['goeland_cri_cc0.ogg','Cri de goéland'],['vagues_plage_cc0.mp3','Vagues sur la plage'],['vagues_rochers_cc0.mp3','Vagues sur les rochers'],['pluie_parebrise_cc0.mp3','Pluie sur le pare-brise'],['vent_plaine_cc0.mp3','Vent sur la plaine'],['sousmarin_synth_cc0.mp3','Sous-marin (synthèse)'],['engage/like.wav','Engage : like (réservé)'],['engage/follow.wav','Engage : abonne-toi (réservé)'],['engage/comment.wav','Engage : commente (réservé)'],['engage/share.wav','Engage : partage (réservé)'],['engage/save.wav','Engage : enregistre (réservé)']];
 document.getElementById('sounds').innerHTML=S.map(([f,n])=>`<div class="snd"><span>${esc(n)}</span><audio controls preload="none" src="sons/${f}"></audio></div>`).join('');
 }
 </script>
