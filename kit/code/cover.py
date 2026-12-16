@@ -2,7 +2,8 @@
 
 Même DA que le kit (Boussole, définie dans engine.py). Tout ce qui doit se lire
 tient dans le 3:4 central (y 240 -> 1680) : c'est ce que gardent les grilles de profil
-Instagram et TikTok quand elles recadrent une couverture 9:16.
+Instagram et TikTok quand elles recadrent une couverture 9:16. Dans ce 3:4, le texte évite
+aussi le haut des coins (épingle, punaise : y < PIN_B) et la bande basse (nombre de vues : y > VIEWS_T).
 
     from cover import Cover
     c = Cover(hero='copie/IMG_1234.jpg', title='THE GAP\\nALBANY', day=5, part=1, parts=2,
@@ -25,6 +26,9 @@ from engine import WHITE, OCEAN, SAND, PAPER, SEA_LIGHT, LAND_EDGE
 SAFE_T, SAFE_B = 240, 1680      # 3:4 central
 MARGIN = 64
 TXT_T, TXT_B = SAFE_T + 40, SAFE_B - 40   # le texte reste à 40 px des bords du recadrage
+PIN_B = SAFE_T + 190    # sous l'étiquette « Épinglé » (TikTok) et la punaise (Instagram, Facebook)
+VIEWS_T = SAFE_B - 210  # au-dessus du nombre de vues, en bas à gauche de chaque grille
+ZONES = [(0, SAFE_T, 480, PIN_B), (860, SAFE_T, W, PIN_B), (0, VIEWS_T, 600, SAFE_B)]  # sans texte
 
 
 def _tw(s, f):
@@ -102,9 +106,10 @@ class Cover:
     place   : lieu, en pastille sous le titre.
     insets  : 0 à 2 autres photos de la partie, en tirages inclinés.
     km      : kilomètres au compteur depuis le départ (série road trip), sinon None.
+    date    : date réelle des images ('6 DÉC. 2026') : les vidéos sortent en décalé, une par jour.
     """
     def __init__(self, hero, title, day=None, part=None, parts=None, series=None, place=None,
-                 insets=(), km=None, focus=(0.5, 0.5), inset_focus=None, grade=(1.06, 1.12), accent_line=-1):
+                 insets=(), km=None, date=None, focus=(0.5, 0.5), inset_focus=None, grade=(1.06, 1.12), accent_line=-1):
         if len(insets) > 2:
             raise ValueError('2 tirages au plus : au-delà, la miniature est illisible en grille')
         self.boxes = []      # (nom, x0, y0, x1, y1) de chaque texte, pour le contrôle
@@ -112,18 +117,19 @@ class Cover:
         im.alpha_composite(_gradient(760, 150, 0), (0, 0))
         im.alpha_composite(_gradient(1000, 0, 225), (0, H - 1000))
 
-        # --- haut : jour, partie, série ---
-        y = TXT_T
-        x = MARGIN
+        # Zones que les grilles de profil recouvrent (mesurées sur captures TikTok, Instagram, Facebook,
+        # YouTube, Snapchat, Bulle) : coin haut gauche (« Épinglé » TikTok), coin haut droit (punaise,
+        # lecture, menu), bande basse gauche (nombre de vues). Aucun texte n'y va ; un tirage peut y déborder.
+        # --- colonne gauche, sous l'étiquette « Épinglé » : jour, partie, série, date ---
+        y, colw = PIN_B, 0
         if day is not None:
             p = _pill(f'JOUR {day}', font(FONT_B, 92), DARK, ACCENT + (255,), pad=40, h=136)
-            im.alpha_composite(p, (x, y)); self._box('jour', x, y, p)
-            x += p.width + 20
+            im.alpha_composite(p, (MARGIN, y)); self._box('jour', MARGIN, y, p); colw = p.width
+            y += p.height + 16
         if parts and parts > 1:
             p = _pill(f'PARTIE {part}/{parts}', font(FONT_B, 46), WHITE, DARK + (215,), pad=30, h=84)
-            im.alpha_composite(p, (x, y + (26 if day is not None else 0))); self._box('partie', x, y + 26, p)
-        if day is not None or (parts and parts > 1):
-            y += 136 + 22
+            im.alpha_composite(p, (MARGIN, y)); self._box('partie', MARGIN, y, p); colw = max(colw, p.width)
+            y += p.height + 16
         if series:
             f = font(FONT_B, 46)
             x = MARGIN + 4
@@ -132,16 +138,19 @@ class Cover:
                     x = _arrow(im, x, y + 36)
                 _shadow_text(im, (x, y), s, f, WHITE)
                 x += _tw(s, f)
-            self.boxes.append(('serie', MARGIN, y, x, y + 64))
-            y += 64
+            self.boxes.append(('serie', MARGIN, y, x, y + 64)); colw = max(colw, x - MARGIN)
+            y += 64 + 12
+        if date:
+            p = _pill(date.upper(), font(FONT_B, 44), WHITE, DARK + (215,), pad=28, h=84)
+            im.alpha_composite(p, (MARGIN, y)); self._box('date', MARGIN, y, p); colw = max(colw, p.width)
+            y += p.height
         top_end = y
 
-        # --- bas : titre, filet, lieu, km ---
+        # --- bas : pastilles au-dessus de la bande des vues, puis filet et titre au-dessus ---
         lines = [l.strip() for l in title.upper().split('\n') if l.strip()]
         if len(lines) > 2 or len(title.split()) > 4:
             raise ValueError('titre : 2 lignes et 4 mots au plus')
-        ins = list(insets)
-        size = 180 if ins else 210
+        size = 190
         while size > 100 and max(_tw(l, font(FONT_B, size)) for l in lines) > W - 2 * MARGIN:
             size -= 4
         f = font(FONT_B, size)
@@ -149,31 +158,36 @@ class Cover:
             raise ValueError('titre trop long pour rester lisible : le raccourcir')
         lh = int(size * 1.02)
         chips_h = 84 if (place or km is not None) else 0
-        bottom = TXT_B - (chips_h + 34 if chips_h else 0)
-        y = bottom - 14 - 30 - lh * len(lines)
+        yc = VIEWS_T - chips_h
+        yb = (yc - 34 if chips_h else VIEWS_T) - 14
+        y = yb - 26 - lh * len(lines)
+        if y < top_end + 30:
+            raise ValueError('pas la place pour le titre sous la colonne du haut : raccourcir la série ou le titre')
         acc = accent_line % len(lines)
 
-        # --- milieu : tirages, dans l'espace libre entre le haut et le titre (jamais sous le texte) ---
+        # --- tirages : colonne droite, du haut du recadrage jusqu'au titre (la punaise peut en couvrir un coin) ---
+        ins = list(insets)
         foc = list(inset_focus or [(0.5, 0.5)] * len(ins))
-        z0, z1 = top_end + 24, y - 4
+        x0, z0, z1 = MARGIN + colw + 24, TXT_T, y - 4
         if ins:
-            stagger = 90 if len(ins) == 2 else 0
-            wmax = 470 if len(ins) == 1 else 410
-            wd = int(min(wmax, (z1 - z0 - stagger - 116) / 1.29))
+            room = W - 10 - x0
+            if len(ins) == 1:
+                wd = int(min(470, (z1 - z0 - 116) / 1.29, room - 110))
+            else:
+                wd = int(min(380, (z1 - z0 - 150) / 2 / 1.29 + 60, room - 110))
             if wd < 260:
                 raise ValueError('pas la place pour un tirage lisible : raccourcir le titre ou retirer un tirage')
             if len(ins) == 1:
                 pr = _print(ins[0], wd, 4, foc[0]); im.alpha_composite(pr, (W - pr.width - 10, z0 + (z1 - z0 - pr.height) // 2))
             else:
-                pa = _print(ins[0], wd, -5, foc[0]); im.alpha_composite(pa, (10, z0))
-                pb = _print(ins[1], wd, 4, foc[1]); im.alpha_composite(pb, (W - pb.width - 10, z1 - pb.height))
+                pa = _print(ins[0], wd, 5, foc[0]); im.alpha_composite(pa, (W - pa.width - 10, z0))
+                pb = _print(ins[1], wd, -4, foc[1]); im.alpha_composite(pb, (max(x0 - 40, W - pb.width - 150), z1 - pb.height))
         for i, l in enumerate(lines):
             top = y + i * lh + int(size * 0.90) - f.getmetrics()[0]   # ligne de base fixe, accents ou non
             _shadow_text(im, (MARGIN, top), l, f, ACCENT if (i == acc and len(lines) > 1) else WHITE)
             self.boxes.append((f'titre{i + 1}', MARGIN, y + i * lh, MARGIN + _tw(l, f), y + (i + 1) * lh))
-        yb = y + lh * len(lines) + 26
         ImageDraw.Draw(im).rounded_rectangle((MARGIN, yb, MARGIN + 300, yb + 14), 7, fill=ACCENT + (255,))
-        x, yc = MARGIN, TXT_B - chips_h
+        x = MARGIN
         if km is not None:
             p = _pill(f'{km:,}'.replace(',', ' ') + ' km', font(FONT_B, 44), DARK, ACCENT + (255,), pad=28, h=84)
             im.alpha_composite(p, (x, yc)); self._box('km', x, yc, p); x += p.width + 16
@@ -201,6 +215,9 @@ class Cover:
         for n, x0, y0, x1, y1 in self.boxes:
             if y0 < SAFE_T or y1 > SAFE_B or x0 < 0 or x1 > W:
                 raise ValueError(f'« {n} » sort du recadrage 3:4 ({x0},{y0},{x1},{y1})')
+            for zx0, zy0, zx1, zy1 in ZONES:
+                if x0 < zx1 and x1 > zx0 and y0 < zy1 and y1 > zy0:
+                    raise ValueError(f'« {n} » tombe sous une épingle ou le nombre de vues ({x0},{y0},{x1},{y1})')
 
     def save(self, out, quality=92):
         """JPEG sRGB 1080x1920, sous 5 Mo (limite la plus basse relevée pour une couverture importée)."""
@@ -216,7 +233,10 @@ class Cover:
         crop = self.im.crop((0, SAFE_T, W, SAFE_B))
         sheet = Image.new('RGB', (1500, 1000), (30, 34, 38))
         sheet.paste(self.im.resize((540, 960), Image.LANCZOS), (20, 20))
-        sheet.paste(crop.resize((540, 720), Image.LANCZOS), (580, 20))
+        cz = crop.resize((540, 720), Image.LANCZOS); dz = ImageDraw.Draw(cz)
+        for x0, y0, x1, y1 in ZONES:   # zones couvertes par les grilles (épingle, punaise, vues), en rouge
+            dz.rectangle((x0 / 2, (y0 - SAFE_T) / 2, x1 / 2, (y1 - SAFE_T) / 2), outline=(255, 40, 40), width=3)
+        sheet.paste(cz, (580, 20))
         tile = crop.resize((124, 165), Image.LANCZOS)      # ~ une case d'une grille à 3 colonnes sur téléphone
         for i in range(3):
             sheet.paste(tile, (580 + i * 128, 780))

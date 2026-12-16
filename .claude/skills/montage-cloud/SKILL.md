@@ -63,6 +63,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 - **Avant d'utiliser un rush, vérifier ce qu'il montre réellement** (images extraites), sans se fier au nom du fichier ni à la mémoire. Pour un rush long, `scdet` repère les coupes et guide l'extraction.
 - **Rush tremblé** (marche, voiture, à main levée) : le stabiliser (`vidstabdetect=shakiness=6`, puis `vidstabtransform=smoothing=30:zoom=5,unsharp=5:5:0.8`) et comparer les deux sur une planche avant de garder la version stabilisée. Jamais sur un plan de drone ni un plan déjà stable.
 - **Rushes envoyés au fil de la journée** : les copier, les analyser (images extraites uniquement ; pas de son, voir « Son »), dire brièvement ce qui est gardé ou écarté et pourquoi, et n'attaquer le montage que quand l'utilisateur dit « fin de journée » ou « tu peux commencer le montage ».
+- **Lendemain avant tout montage** (règle de l'utilisateur, 15 déc. 2026) : à « fin de journée », ne commencer ni le script ni le rendu ; lui demander d'abord ce qu'il a fait le lendemain et au moins une photo ou une vidéo du lendemain, qui entre dans le teasing de fin de la dernière partie du jour. Sinon le teasing est à refaire, et le rendu avec.
 - Utiliser toutes les vidéos et photos, ou presque ; écarter celles qui ne sont pas pertinentes ou pas publiables (graffiti obscène, par exemple), en le disant.
 - **Parties** : entre 1 minute et 1 min 30 chacune, numérotées, un fil conducteur clair par partie. Le moins de parties possible : n'en ajouter une que si, sinon, de bons moments sautent.
 - **Teasing** : chaque partie se termine par un teasing de la suite, sans spoiler. Tout ce qui est annoncé ou teasé est montré à l'image ET expliqué dans la voix off de la partie suivante, le plan à l'écran pendant qu'on en parle. Si le teasing porte sur le lendemain, dire à l'utilisateur ce qu'il devra filmer pour le payer.
@@ -178,7 +179,7 @@ Les vidéos racontent **sa vie** à ses abonnés, comme à des potes : ce qu'il 
    - les appels à l'engagement et le teasing de la suite, dans le texte.
    Si l'utilisateur fait modifier le texte, vérifier que les nouvelles phrases tiennent dans leurs plans, et le dire sinon.
 3. **Enregistrement** par l'utilisateur, qui fournit le fichier audio (pièce jointe ou Drive).
-4. **Rendu final** : voix posée sur le montage (section « Voix off »), sous-titres, nappes, bruitages, contrôles.
+4. **Rendu final**, après avoir passé en revue chaque point de « Pièges connus » : voix posée sur le montage (section « Voix off »), sous-titres, nappes, bruitages, contrôles.
 5. **Contrôles avant envoi**, puis envoi du MP4 et de la page de publication. Commit et push des `.py` de la partie.
 6. **Retouches** : appliquées sur le rendu final, la voix restant posée.
 
@@ -210,13 +211,25 @@ La miniature est le **premier plan du MP4**. Sur tous les réseaux sauf Bulle, l
 
 - **Outil** : `Cover` de `cover.py`, dans la DA du kit ; jamais refaite à la main.
 - **Dans la vidéo** : `seg_cover`, 0,2 s (6 images), fondu de 0,12 s vers le hook, comptée dans la durée.
-- **Cadrage** : tout le texte dans le 3:4 central (y 240 à 1680).
+- **Cadrage** : tout le texte dans le 3:4 central (y 240 à 1680), et hors des zones que les grilles de profil recouvrent (`cover.ZONES`, encadrées en rouge sur la planche) : coin haut gauche (« Épinglé » de TikTok), coin haut droit (punaise Instagram et Facebook, lecture Bulle, menu YouTube), bande basse gauche (nombre de vues, partout). `Cover` refuse un texte qui y tombe ; un tirage peut y déborder.
 - **Photo principale** : la meilleure image de la partie, regardée avant usage, nette, lisible en tout petit.
 - **Titre** : 4 mots au plus, sur 2 lignes au plus : le lieu ou la promesse de la partie.
-- **Série** : `day`, `part`/`parts`, `series` (ex. `PERTH -> ADÉLAÏDE`), `place` (sans flèche Unicode : Barlow n'en a pas, utiliser un tiret ; seule `series` dessine sa flèche), `km` seulement avec le chiffre donné par l'utilisateur.
+- **Série** : `day`, `part`/`parts`, `series` (ex. `PERTH -> ADÉLAÏDE`), `place` (sans flèche Unicode : Barlow n'en a pas, utiliser un tiret ; seule `series` dessine sa flèche), `km` seulement avec le chiffre donné par l'utilisateur, `date` : la date réelle des images (`'6 déc. 2026'`), toujours, car l'utilisateur publie une vidéo par jour, en décalé (choix du 15 déc. 2026). Elle se lit dans `com.apple.quicktime.creationdate` des .mov iPhone (heure locale), ou l'EXIF des photos ; jamais dans un .mp4 réencodé par l'envoi, qui porte la date d'envoi.
 - **Tirages** : 0 à 2 autres photos de la partie.
 - **Cohérence** : mêmes positions, tailles et couleurs d'une partie à l'autre.
-- **Contrôle** : planche `check()` regardée : titre lisible à taille de grille, rien de coupé en 3:4, orthographe, jour, partie, lieu et km exacts.
+- **Contrôle** : planche `check()` regardée : titre lisible à taille de grille, rien de coupé en 3:4, orthographe, jour, partie, date, lieu et km exacts, aucun texte dans un cadre rouge.
+
+## Pièges connus (à vérifier avant le 1er rendu final)
+
+Chaque erreur qui a fait refaire un rendu, une page ou un fichier s'ajoute ici, en une ligne (le piège, puis la parade), **dès qu'elle est corrigée**, même petite. Avant le 1er rendu final de chaque partie, relire la liste et vérifier chaque point sur le montage en cours : le but est qu'aucune de ces erreurs ne revienne.
+
+- **Ponctuation seule à l'écran** : en français, « ! », « ? », « : », « ; », « … » sont précédés d'une espace et deviennent un mot de sous-titre isolé. `voicecut.align_words` les colle désormais au mot d'avant ; vérifier qu'aucun mot de sous-titre n'est une ponctuation seule.
+- **Sous-titres sur une incrustation** : carte, `VersusCard`, `Odometer`, fiche ou tirage occupent aussi le centre. Pour chaque incrustation, comparer ses temps et sa zone à la position des sous-titres, et forcer une autre position (ou cacher la face cam) pendant qu'elle est à l'écran ; regarder une image au milieu de chaque incrustation.
+- **Lieu non trouvé par la carte** : un nom trop local (« The Nobbies, Phillip Island ») ne se géocode pas. Écrire « Lieu, État, Pays » et vérifier chaque point avant de lancer le rendu.
+- **Plan de teaser qui montre autre chose** : un `ss` pris au jugé a montré la colline au lieu du phare. Extraire les images de `ss` à `ss + dur` pour chaque plan, teaser compris.
+- **Phrases du script qui se chevauchent** : vérifier que chaque phrase tient avant le timecode suivant au débit de l'utilisateur (environ 5,2 syllabes/s).
+- **Face cam et prises** : Whisper peut inventer une phrase en double ; écouter, c'est-à-dire mesurer, les plages de parole avant de choisir une prise, et retirer les ratés (« non, on recommence », phrase abandonnée).
+- **Textes de publication** : aucun ressenti ni chiffre (nombre de jours, distances) qui ne vienne pas de lui ou d'une source vérifiée.
 
 ## Contrôles avant chaque envoi
 
@@ -269,7 +282,7 @@ Facebook Reels : 90 s maximum si la vidéo est enregistrée dans l'application F
 
 ## Sortie pour chaque partie
 
-1. Avec le premier rendu : le script (timecodes, hook) et, seulement si un téléchargement Openverse a échoué, la liste des sons à joindre. En méthode face cam, ajouter la vidéo du prompteur karaoké (`JX_PY_prompteur.mp4`).
+1. Avec le premier rendu : en méthode face cam, seulement la vidéo du prompteur karaoké (`JX_PY_prompteur.mp4`) de chaque partie, plus, si un téléchargement Openverse a échoué, la liste des sons à joindre. Aucun fichier de script envoyé : l'utilisateur ne lit que le prompteur (le script reste dans `montages/`, il le demande s'il en a besoin ; choix du 15 déc. 2026). Après une retouche, ne renvoyer que les prompteurs ; tout le reste (rendus, miniatures, pages) est renvoyé d'un seul envoi, rangé, après l'enregistrement de la face cam, pour qu'il n'ait pas à remonter la conversation.
 2. Avec le rendu final : le MP4 (SendUserFile), la miniature Bulle `JX_PY_miniature_bulle.jpg` (SendUserFile) et la page de publication de la partie.
 
 ## Points non vérifiés à signaler

@@ -31,6 +31,15 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 
 | Partie | Prévu | Ce que j'ai dit |
 |---|---|---|
+| MS J1 P1 | Des koalas en liberté… juste au-dessus de moi ! | Des koalas en liberté, juste au-dessus de ma tête ! |
+| MS J1 P1 | En arrivant, c'était incroyable. | En arrivant, c'est incroyable. |
+| MS J1 P2 | c'est quand même beau à voir. | et c'est quand même beau à voir. |
+| MS J1 P2 | Encore aujourd'hui, une des oies les plus rares du monde. | Encore aujourd'hui, une des oies les plus rares au monde. |
+| MS J1 P2 | Moi je croyais que les vagues venaient de la Lune… En fait, c'est surtout le vent. La Lune fait les marées. | À ton avis, c'est quoi qui fait les vagues ? Le vent ou la Lune ? Eh bien c'est le vent. La Lune, elle, s'occupe des marées. (il pose la question au spectateur au lieu de dire qu'il se trompait) |
+| MS J1 P2 | Mais la Lune qui fait bouger l'océan, c'est une dinguerie quand même. | Mais c'est quand même une dinguerie que ce soit la Lune qui fasse bouger l'océan. |
+| MS J1 P2 | Partage-la à celui qui croit encore que c'est la Lune ! | Partage à quelqu'un qui ne le savait pas ! |
+| MS J1 P2 | Une partie des images vient du parc : ils te donnent un QR code. | Une partie des images vient du parc, il donne un QR code pour télécharger les images. |
+| MS J1 P2 | Le manchot vit au sud, il vole pas. | Le manchot vit au sud, il ne vole pas. |
 
 ## Mes ressentis et avis, par jour et par lieu
 
@@ -45,6 +54,17 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 - Les koalas qui dorment : « Les koalas qui dorment, c'est pas fameux, mais en vrai, c'est toujours mignon à regarder. »
 - Le moment fort : « Mais le plus impressionnant, c'est quand ils bougent, quoi, quand ils se déplacent, quand ils sont réveillés. Les voir sauter de branche en branche, c'est trop bien. C'est incroyable. »
 - Les marques aux oreilles (bleue, rouge) : « je ne sais pas du tout ce que c'est » (à vérifier sur des sources officielles avant d'en parler).
+
+### Melbourne-Sydney Jour 1 · Cowes, la jetée
+- Ce que j'en pense : « Cowell, qui est la seule grande ville, je crois, de Phillip Island. Donc voilà, petite jetée normale comme j'en ai déjà vu, mais voilà. » (réponse du 15 déc. 2026 ; le panneau dit « Cowes Jetty »)
+
+### Melbourne-Sydney Jour 1 · The Nobbies
+- Ce que j'en dis : « Après, direction Nobis. […] c'est la pointe la plus à l'ouest de Phillip Island. Il y avait des animaux gris bizarres, je sais pas ce que c'est. Enfin, les oiseaux là. Voilà, sinon il y avait des bonnes vagues et des petites îles et des cailloux qui sont quand même beaux à voir vu que c'est de la côte. » (réponse du 15 déc. 2026)
+- Les vagues : « Voir les vagues s'écraser contre les rochers et sauter très haut, ça fait... C'est incroyable, c'est trop beau. Et de dire que les vagues, ça se fait avec la lune, quoi, et l'attraction terrestre, c'est une dinguerie quand même. » (à corriger au script : la lune fait les marées ; les vagues viennent surtout du vent)
+
+### Melbourne-Sydney Jour 1 · La parade des manchots
+- Ce que j'en dis : « Et qu'est-ce que ne serait pas Phillip Island avec la parade des manchots? C'est pas des pingouins, c'est des manchots. Ça c'est important à savoir. […] Incroyable de voir les petits manchots passer juste devant nous, c'est trop bien. Et voilà, c'est les voir courir. Quand ils marchent dans les cailloux, on les voit, ils se vautrent par terre parce que ils n'ont pas de main pour se retenir, donc c'est rigolo. » (réponse du 15 déc. 2026)
+- Les photos : « comme on est censé ne pas avoir le droit de prendre de photos et vidéos sur place, ils nous fournissent un QR code pour qu'on puisse télécharger des photos et vidéos qu'ils ont fait eux. […] Parce qu'au final, on peut prendre des photos et des vidéos. Ils nous ont rien dit quoi. »
 
 ## Ce que j'aime raconter / ce qui me fait réagir
 
