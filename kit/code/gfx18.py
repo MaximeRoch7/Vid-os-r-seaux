@@ -1,0 +1,185 @@
+"""Nouvel élément du kit (signature visuelle) :
+- Engage : pastille d'appel à l'action (like, commente, partage, enregistre), une icône animée par action,
+  calée sur le mot dit (t0 = début du mot). Même DA que le kit (Boussole, définie dans engine.py)."""
+import math
+from PIL import Image, ImageDraw
+from engine import W, font, FONT_B, FONT_M, ACCENT, DARK, WHITE, ease_out
+from gfx import _alpha_in_out, _text_w, _paste
+
+SS = 2                     # dessin en 2x puis réduit : bords lisses
+LABELS = {'like': 'LIKE', 'comment': 'COMMENTE', 'share': 'PARTAGE', 'save': 'ENREGISTRE'}
+
+
+def back(x, s=2.2):
+    """Ease out avec dépassement (le « pop »)."""
+    x = max(0, min(1, x)) - 1
+    return 1 + (s + 1) * x ** 3 + s * x ** 2
+
+
+def _heart(cx, cy, r):
+    pts = []
+    for i in range(60):
+        a = 2 * math.pi * i / 60
+        x = 16 * math.sin(a) ** 3
+        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
+        pts.append((cx + x * r / 17, cy - y * r / 17 - r * 0.1))
+    return pts
+
+
+def _rot(pts, cx, cy, a):
+    c, s = math.cos(a), math.sin(a)
+    return [(cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c) for x, y in pts]
+
+
+class Engage:
+    """kind : 'like' | 'comment' | 'share' | 'save'. label remplace le mot affiché, sub = petite ligne mandarine
+    au-dessus (ce que dit la voix, ex. « si t'as kiffé »). y : haut de la pastille (zone sûre, loin des
+    sous-titres du centre et de la face cam en bas à gauche)."""
+    def __init__(self, t0, t1, kind, label=None, sub='', y=400):
+        self.t0, self.t1, self.kind, self.sub, self.y = t0, t1, kind, sub.upper(), y
+        self.label = label or LABELS[kind]
+        self.fl, self.fs = font(FONT_B, 84 * SS), font(FONT_M, 30 * SS)
+        d = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
+        self.tw = max(_text_w(d, self.label, self.fl), _text_w(d, self.sub, self.fs) if self.sub else 0)
+        self.h = 160 * SS
+        self.w = min(int(self.h + 40 * SS + self.tw + 70 * SS), (W - 80) * SS)
+
+    def draw(self, base, t):
+        a = _alpha_in_out(t, self.t0, self.t1, 0.18, 0.3)
+        if a <= 0: return
+        u = t - self.t0
+        S, h = SS, self.h
+        pad = 220 * S                                   # marge pour l'onde et les éclats
+        lay = Image.new('RGBA', (self.w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        # pastille qui s'ouvre depuis l'icône
+        k = ease_out(u / 0.45)
+        wl = h + (self.w - h) * k
+        d.rounded_rectangle((pad, pad, pad + wl, pad + h), h // 2, fill=DARK + (215,))
+        cx, cy, r = pad + h / 2, pad + h / 2, 62 * S
+        # texte révélé de gauche à droite
+        if k > 0.3:
+            txt = Image.new('RGBA', lay.size, (0, 0, 0, 0)); td = ImageDraw.Draw(txt)
+            x0 = pad + h + 6 * S
+            ty = pad + (h - 84 * S) / 2 - (8 * S if self.sub else 14 * S)
+            if self.sub:
+                td.text((x0, pad + 14 * S), self.sub, font=self.fs, fill=ACCENT)
+                ty += 22 * S
+            td.text((x0, ty), self.label, font=self.fl, fill=WHITE)
+            m = Image.new('L', lay.size, 0)
+            ImageDraw.Draw(m).rectangle((0, 0, pad + wl - 30 * S, lay.size[1]), fill=255)
+            txt.putalpha(Image.composite(txt.getchannel('A'), m, m))
+            lay.alpha_composite(txt)
+        getattr(self, '_' + self.kind)(d, lay, u, cx, cy, r)
+        sc = 0.7 + 0.3 * back(u / 0.4)                  # pop d'entrée
+        out = lay.resize((int(lay.width * sc / S), int(lay.height * sc / S)), Image.LANCZOS)
+        gx = (W - self.w / S) / 2 - pad / S             # centré, pivot sur l'icône
+        px, py = gx + (pad + h / 2) / S * (1 - sc), self.y - pad / S + (pad + h / 2) / S * (1 - sc)
+        _paste(base, out, px, py, a)
+
+    # --- icônes -------------------------------------------------------------------------------------
+    def _disc(self, d, cx, cy, r, sc=1.0):
+        R = r * 1.05 * sc
+        d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=DARK + (255,), outline=ACCENT + (255,), width=5 * SS)
+
+    def _like(self, d, lay, u, cx, cy, r):
+        beat = 1 + 0.38 * math.sin(math.pi * min(1, max(0, (u - 0.45) / 0.3))) \
+                 + 0.18 * math.sin(math.pi * min(1, max(0, (u - 1.15) / 0.25)))
+        # onde qui part du cœur
+        q = (u - 0.5) / 0.55
+        if 0 < q < 1:
+            R = r * (1 + 1.1 * ease_out(q)); wd = max(1, int(14 * SS * (1 - q)))
+            d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=ACCENT + (int(255 * (1 - q)),), width=wd)
+        self._disc(d, cx, cy, r)
+        hr = r * 0.62 * beat
+        full = u > 0.5
+        d.polygon(_heart(cx, cy, hr), fill=(ACCENT if full else DARK) + (255,), outline=WHITE + (255,))
+        if not full:
+            d.line(_heart(cx, cy, hr) + [_heart(cx, cy, hr)[0]], fill=WHITE + (255,), width=6 * SS, joint='curve')
+        # éclats
+        q = (u - 0.5) / 0.6
+        if 0 < q < 1:
+            for i in range(8):
+                ang = -math.pi / 2 + i * math.pi / 4
+                dist = r * (1.15 + 0.95 * ease_out(q)); s = 11 * SS * (1 - q)
+                x, y = cx + dist * math.cos(ang), cy + dist * math.sin(ang)
+                col = ACCENT if i % 2 else WHITE
+                if i % 2:
+                    d.polygon(_heart(x, y, s * 1.6), fill=col + (255,))
+                else:
+                    d.ellipse((x - s, y - s, x + s, y + s), fill=col + (255,))
+
+    def _comment(self, d, lay, u, cx, cy, r):
+        self._disc(d, cx, cy, r)
+        k = back((u - 0.15) / 0.35)
+        if k <= 0: return
+        bw, bh = r * 1.15 * k, r * 0.85 * k
+        tilt = 0.12 * math.sin(min(1, max(0, (u - 0.15) / 0.5)) * math.pi * 2) * (1 - min(1, u))
+        box = (cx - bw / 2, cy - bh / 2 - 6 * SS, cx + bw / 2, cy + bh / 2 - 6 * SS)
+        b = Image.new('RGBA', lay.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(b)
+        bd.rounded_rectangle(box, int(bh * 0.35), fill=WHITE + (255,))
+        bd.polygon([(cx - bw * 0.25, box[3] - 2), (cx - bw * 0.32, box[3] + bh * 0.35), (cx - bw * 0.02, box[3] - 2)],
+                   fill=WHITE + (255,))
+        lay.alpha_composite(b.rotate(math.degrees(tilt), center=(cx, cy), resample=Image.BICUBIC))
+        # trois points qui « écrivent »
+        for i in range(3):
+            ph = (u - 0.45 - i * 0.12) / 0.36
+            jump = math.sin(math.pi * (ph % 1)) if ph > 0 and u < 1.9 else 0
+            x = cx + (i - 1) * bw * 0.27; y = cy - 6 * SS - jump * 12 * SS
+            s = 8 * SS * k
+            d.ellipse((x - s, y - s, x + s, y + s), fill=ACCENT + (255,))
+
+    def _share(self, d, lay, u, cx, cy, r):
+        self._disc(d, cx, cy, r)
+        plane = [(-1, -0.55), (1.0, 0), (-1, 0.55), (-0.55, 0)]
+        q = (u - 0.45) / 0.7                             # l'avion part
+        if q > 0:
+            q = min(1, q)
+            # trajectoire en arc vers le haut, au-dessus du texte, traînée en pointillés
+            P = lambda s: (cx + r * 1.6 * s ** 2.5, cy - s * r * 3.2)
+            n = 14
+            for i in range(n):
+                s = q * i / n
+                if i % 2 == 0:
+                    x0, y0 = P(s); x1, y1 = P(s + q / n)
+                    d.line((x0, y0, x1, y1), fill=ACCENT + (int(230 * (1 - q * 0.6)),), width=5 * SS)
+            x, y = P(q); x2, y2 = P(min(1.02, q + 0.02))
+            ang = math.atan2(y2 - y, x2 - x)
+            sc = r * 0.5 * (1 - 0.3 * q)
+            pts = _rot([(x + px * sc, y + py * sc) for px, py in plane], x, y, ang)
+            d.polygon(pts, fill=WHITE + (int(255 * (1 - max(0, q - 0.8) * 5)),))
+        # un nouvel avion revient dans le disque
+        k = back((u - 1.05) / 0.35) if u > 1.05 else (1 if u < 0.45 else 0)
+        if k > 0:
+            sc = r * 0.5 * k
+            pts = _rot([(cx + px * sc, cy + py * sc) for px, py in plane], cx, cy, -0.35)
+            d.polygon(pts, fill=WHITE + (255,))
+            d.line([pts[1], pts[3]], fill=DARK + (255,), width=4 * SS)
+
+    def _save(self, d, lay, u, cx, cy, r):
+        drop = back((u - 0.1) / 0.45) if u > 0.1 else 0
+        bounce = 0.12 * math.sin(math.pi * min(1, max(0, (u - 1.0) / 0.25)))
+        self._disc(d, cx, cy, r, 1 + bounce * 0.6)
+        if drop <= 0: return
+        bw, bh = r * 0.78, r * 1.05
+        top = cy - bh / 2 - (1 - drop) * r * 1.6 + bounce * r * 0.5
+        pts = [(cx - bw / 2, top), (cx + bw / 2, top), (cx + bw / 2, top + bh), (cx, top + bh * 0.72),
+               (cx - bw / 2, top + bh)]
+        d.polygon(pts, fill=DARK + (255,))
+        # remplissage mandarine de haut en bas
+        f = ease_out((u - 0.5) / 0.45)
+        if f > 0:
+            fill = Image.new('RGBA', lay.size, (0, 0, 0, 0)); ImageDraw.Draw(fill).polygon(pts, fill=ACCENT + (255,))
+            m = Image.new('L', lay.size, 0)
+            ImageDraw.Draw(m).rectangle((0, 0, lay.size[0], top + bh * f), fill=255)
+            fill.putalpha(Image.composite(fill.getchannel('A'), m, m))
+            lay.alpha_composite(fill)
+        d.line(pts + [pts[0]], fill=WHITE + (255,), width=6 * SS, joint='curve')
+        # petites étincelles quand il est plein
+        q = (u - 0.95) / 0.5
+        if 0 < q < 1:
+            for i in range(3):
+                ang = -math.pi / 2 + (i - 1) * 0.7
+                d0, d1 = r * (1.2 + 0.4 * q), r * (1.45 + 0.6 * q)
+                d.line((cx + d0 * math.cos(ang), cy + d0 * math.sin(ang), cx + d1 * math.cos(ang),
+                        cy + d1 * math.sin(ang)), fill=ACCENT + (int(255 * (1 - q)),), width=7 * SS)
