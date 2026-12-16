@@ -1,5 +1,5 @@
 """Nouvel élément du kit (signature visuelle) :
-- Engage : pastille d'appel à l'action (like, commente, partage, enregistre), une icône animée par action,
+- Engage : pastille d'appel à l'action (like, abonne-toi, commente, partage, enregistre), une icône animée par action,
   calée sur le mot dit (t0 = début du mot). Même DA que le kit (Boussole, définie dans engine.py)."""
 import math
 from PIL import Image, ImageDraw
@@ -7,7 +7,7 @@ from engine import W, font, FONT_B, FONT_M, ACCENT, DARK, WHITE, ease_out
 from gfx import _alpha_in_out, _text_w, _paste
 
 SS = 2                     # dessin en 2x puis réduit : bords lisses
-LABELS = {'like': 'LIKE', 'comment': 'COMMENTE', 'share': 'PARTAGE', 'save': 'ENREGISTRE'}
+LABELS = {'like': 'LIKE', 'follow': 'ABONNE-TOI', 'comment': 'COMMENTE', 'share': 'PARTAGE', 'save': 'ENREGISTRE'}
 
 
 def back(x, s=2.2):
@@ -32,7 +32,7 @@ def _rot(pts, cx, cy, a):
 
 
 class Engage:
-    """kind : 'like' | 'comment' | 'share' | 'save'. label remplace le mot affiché, sub = petite ligne mandarine
+    """kind : 'like' | 'follow' | 'comment' | 'share' | 'save'. label remplace le mot affiché, sub = petite ligne mandarine
     au-dessus (ce que dit la voix, ex. « si t'as kiffé »). y : haut de la pastille (zone sûre, loin des
     sous-titres du centre et de la face cam en bas à gauche)."""
     def __init__(self, t0, t1, kind, label=None, sub='', y=400):
@@ -109,6 +109,36 @@ class Engage:
                 else:
                     d.ellipse((x - s, y - s, x + s, y + s), fill=col + (255,))
 
+    def _follow(self, d, lay, u, cx, cy, r):
+        self._disc(d, cx, cy, r)
+        k = back((u - 0.1) / 0.4)
+        if k <= 0: return
+        hop = 0.1 * math.sin(math.pi * min(1, max(0, (u - 1.0) / 0.25)))   # petit saut quand il est coché
+        sx, sy = cx - r * 0.12, cy - r * hop
+        hr = r * 0.24 * k
+        d.ellipse((sx - hr, sy - r * 0.3 - hr, sx + hr, sy - r * 0.3 + hr), fill=WHITE + (255,))
+        bw = r * 0.46 * k
+        d.chord((sx - bw, sy + r * 0.05, sx + bw, sy + r * 0.05 + 2 * bw * 0.95), 180, 360, fill=WHITE + (255,))
+        # badge : « + » qui tourne en arrivant, puis devient une coche
+        b = back((u - 0.45) / 0.35)
+        if b <= 0: return
+        bx, by, br = cx + r * 0.42, cy + r * 0.32, r * 0.36 * b
+        d.ellipse((bx - br, by - br, bx + br, by + br), fill=ACCENT + (255,), outline=DARK + (255,), width=4 * SS)
+        c = ease_out((u - 0.95) / 0.3)
+        if c < 1:
+            a = (1 - ease_out((u - 0.45) / 0.5)) * math.pi / 2
+            L = br * 0.55 * (1 - c)
+            for ang in (a, a + math.pi / 2):
+                d.line((bx - L * math.cos(ang), by - L * math.sin(ang), bx + L * math.cos(ang), by + L * math.sin(ang)),
+                       fill=DARK + (255,), width=6 * SS)
+        if c > 0:
+            p0, p1, p2 = (bx - br * 0.45, by), (bx - br * 0.1, by + br * 0.38), (bx + br * 0.5, by - br * 0.38)
+            if c < 0.5:
+                e = c / 0.5; pts = [p0, (p0[0] + (p1[0] - p0[0]) * e, p0[1] + (p1[1] - p0[1]) * e)]
+            else:
+                e = (c - 0.5) / 0.5; pts = [p0, p1, (p1[0] + (p2[0] - p1[0]) * e, p1[1] + (p2[1] - p1[1]) * e)]
+            d.line(pts, fill=DARK + (255,), width=6 * SS, joint='curve')
+
     def _comment(self, d, lay, u, cx, cy, r):
         self._disc(d, cx, cy, r)
         k = back((u - 0.15) / 0.35)
@@ -132,17 +162,18 @@ class Engage:
     def _share(self, d, lay, u, cx, cy, r):
         self._disc(d, cx, cy, r)
         plane = [(-1, -0.55), (1.0, 0), (-1, 0.55), (-0.55, 0)]
-        q = (u - 0.45) / 0.7                             # l'avion part
+        q = (u - 0.45) / 0.8                             # l'avion part
         if q > 0:
             q = min(1, q)
-            # trajectoire en arc vers le haut, au-dessus du texte, traînée en pointillés
-            P = lambda s: (cx + r * 1.6 * s ** 2.5, cy - s * r * 3.2)
-            n = 14
+            # arc au-dessus de la pastille, de l'icône jusqu'au-delà de son bord droit
+            x1, top = cx - self.h / 2 + self.w + 70 * SS, r * 0.15
+            P = lambda s: (cx + (x1 - cx) * s, cy - top - max(0, math.sin(math.pi * s)) ** 0.7 * 120 * SS)
+            n, fade = 18, 1 - ease_out((u - 1.2) / 0.35)   # la traînée s'efface après le départ
             for i in range(n):
-                s = q * i / n
-                if i % 2 == 0:
-                    x0, y0 = P(s); x1, y1 = P(s + q / n)
-                    d.line((x0, y0, x1, y1), fill=ACCENT + (int(230 * (1 - q * 0.6)),), width=5 * SS)
+                s0 = q * i / n
+                x0, y0 = P(s0); xa, ya = P(s0 + q / n)
+                if i % 2 == 0 and fade > 0 and math.hypot(x0 - cx, y0 - cy) > r * 1.1:   # rien dans le disque
+                    d.line((x0, y0, xa, ya), fill=ACCENT + (int(230 * fade),), width=5 * SS)
             x, y = P(q); x2, y2 = P(min(1.02, q + 0.02))
             ang = math.atan2(y2 - y, x2 - x)
             sc = r * 0.5 * (1 - 0.3 * q)

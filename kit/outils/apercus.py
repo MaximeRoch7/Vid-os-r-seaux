@@ -5,7 +5,7 @@ import os, sys
 from PIL import Image, ImageEnhance
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.join(K, 'code'))
-import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15, gfx16, gfx17
+import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15, gfx16, gfx17, gfx18
 from engine import W, H
 from cover import Cover
 
@@ -66,7 +66,17 @@ SPECS = [
     ('versus', PLAGE, 4.0, lambda: gfx17.VersusCard(0, 6, 'MANCHOT', 'PINGOUIN', [(0.6, 'HÉMISPHÈRE', 'SUD', 'NORD'),
                                                                                  (1.6, 'IL VOLE ?', 'NON', 'OUI')],
                                                     win=(2.8, 0))),
+    ('engage', PLAGE, 2.0, lambda: _Pile([gfx18.Engage(0, 6, k, sub=s, y=330 + 230 * i) for i, (k, s) in enumerate(
+        [('like', "si t'as kiffé"), ('follow', 'pour la suite'), ('comment', 'ton avis'), ('share', 'à ton pote'),
+         ('save', 'pour ton trip')])])),
 ]
+
+
+class _Pile:
+    """Plusieurs éléments sur un même aperçu."""
+    def __init__(self, els): self.els = els
+    def draw(self, base, t):
+        for e in self.els: e.draw(base, t)
 
 
 def render(name, bg, t, make):
