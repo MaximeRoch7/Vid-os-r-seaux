@@ -179,7 +179,7 @@ Les vidéos racontent **sa vie** à ses abonnés, comme à des potes : ce qu'il 
    - les appels à l'engagement et le teasing de la suite, dans le texte.
    Si l'utilisateur fait modifier le texte, vérifier que les nouvelles phrases tiennent dans leurs plans, et le dire sinon.
 3. **Enregistrement** par l'utilisateur, qui fournit le fichier audio (pièce jointe ou Drive).
-4. **Rendu final** : voix posée sur le montage (section « Voix off »), sous-titres, nappes, bruitages, contrôles.
+4. **Rendu final**, après avoir passé en revue chaque point de « Pièges connus » : voix posée sur le montage (section « Voix off »), sous-titres, nappes, bruitages, contrôles.
 5. **Contrôles avant envoi**, puis envoi du MP4 et de la page de publication. Commit et push des `.py` de la partie.
 6. **Retouches** : appliquées sur le rendu final, la voix restant posée.
 
@@ -218,6 +218,18 @@ La miniature est le **premier plan du MP4**. Sur tous les réseaux sauf Bulle, l
 - **Tirages** : 0 à 2 autres photos de la partie.
 - **Cohérence** : mêmes positions, tailles et couleurs d'une partie à l'autre.
 - **Contrôle** : planche `check()` regardée : titre lisible à taille de grille, rien de coupé en 3:4, orthographe, jour, partie, date, lieu et km exacts, aucun texte dans un cadre rouge.
+
+## Pièges connus (à vérifier avant le 1er rendu final)
+
+Chaque erreur qui a fait refaire un rendu, une page ou un fichier s'ajoute ici, en une ligne (le piège, puis la parade), **dès qu'elle est corrigée**, même petite. Avant le 1er rendu final de chaque partie, relire la liste et vérifier chaque point sur le montage en cours : le but est qu'aucune de ces erreurs ne revienne.
+
+- **Ponctuation seule à l'écran** : en français, « ! », « ? », « : », « ; », « … » sont précédés d'une espace et deviennent un mot de sous-titre isolé. Les coller au mot d'avant avant `align_words`.
+- **Sous-titres sur une incrustation** : carte, `VersusCard`, `Odometer`, fiche ou tirage occupent aussi le centre. Pour chaque incrustation, comparer ses temps et sa zone à la position des sous-titres, et forcer une autre position (ou cacher la face cam) pendant qu'elle est à l'écran ; regarder une image au milieu de chaque incrustation.
+- **Lieu non trouvé par la carte** : un nom trop local (« The Nobbies, Phillip Island ») ne se géocode pas. Écrire « Lieu, État, Pays » et vérifier chaque point avant de lancer le rendu.
+- **Plan de teaser qui montre autre chose** : un `ss` pris au jugé a montré la colline au lieu du phare. Extraire les images de `ss` à `ss + dur` pour chaque plan, teaser compris.
+- **Phrases du script qui se chevauchent** : vérifier que chaque phrase tient avant le timecode suivant au débit de l'utilisateur (environ 5,2 syllabes/s).
+- **Face cam et prises** : Whisper peut inventer une phrase en double ; écouter, c'est-à-dire mesurer, les plages de parole avant de choisir une prise, et retirer les ratés (« non, on recommence », phrase abandonnée).
+- **Textes de publication** : aucun ressenti ni chiffre (nombre de jours, distances) qui ne vienne pas de lui ou d'une source vérifiée.
 
 ## Contrôles avant chaque envoi
 
