@@ -10,11 +10,12 @@ SS = 2                     # dessin en 2x puis réduit : bords lisses
 # Sons propres à chaque appel, réservés à son animation (jamais réutilisés ailleurs).
 # Par appel : [(fichier de kit/engage/sons, catalogue earshot, début après t0, gain)] ;
 # début = instant de l'image moins le temps du coup dans le fichier (mesuré sur l'enveloppe).
+# Fichiers nettoyés de leur fond de souffle (porte douce sous fond + 10 dB) : silence parfait autour.
 SONS = {'like': [('like', 'sparkle/burst', 0.45, 0.7),          # cœur qui se remplit et éclate (u 0,5)
                  ('like_coeur', 'heartbeat/pulse', 0.547, 0.9)], # coups à 0,053 et 0,383 s = battements u 0,6 et 0,93
         'follow': [('follow', 'success/fifth', 0.95, 0.7)],      # audible dès 0 s : part avec la coche (u 0,95) ; notes à 0,26 et 0,43 s = fin des deux traits
         'comment': [('comment', 'type/run', 0.45, 1.0)],          # les trois points qui « écrivent » (dès u 0,45)
-        'share': [('share', 'swoosh/out', 0.43, 0.7)],            # l'avion décolle (u 0,45)
+        'share': [('share', 'swoosh/out', 0.42, 0.6)],            # version douce (énergie, brillance, dureté -0,6, montée 0,15 s) : monte au décollage (u 0,45)
         'save': [('save', 'success/click', 0.49, 0.9),            # le signet se pose et se remplit (u 0,5)
                  ('save_cling', 'notify/mid_tine', 0.927, 0.6)]}  # « cling » des trois traits (u 0,95, coup à 0,023 s)
 AVATAR = os.path.join(KIT, 'engage', 'profil.jpg')   # photo de profil des réseaux, pour « abonne-toi »
