@@ -31,6 +31,15 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 
 | Partie | Prévu | Ce que j'ai dit |
 |---|---|---|
+| MS J1 P1 | Des koalas en liberté… juste au-dessus de moi ! | Des koalas en liberté, juste au-dessus de ma tête ! |
+| MS J1 P1 | En arrivant, c'était incroyable. | En arrivant, c'est incroyable. |
+| MS J1 P2 | c'est quand même beau à voir. | et c'est quand même beau à voir. |
+| MS J1 P2 | Encore aujourd'hui, une des oies les plus rares du monde. | Encore aujourd'hui, une des oies les plus rares au monde. |
+| MS J1 P2 | Moi je croyais que les vagues venaient de la Lune… En fait, c'est surtout le vent. La Lune fait les marées. | À ton avis, c'est quoi qui fait les vagues ? Le vent ou la Lune ? Eh bien c'est le vent. La Lune, elle, s'occupe des marées. (il pose la question au spectateur au lieu de dire qu'il se trompait) |
+| MS J1 P2 | Mais la Lune qui fait bouger l'océan, c'est une dinguerie quand même. | Mais c'est quand même une dinguerie que ce soit la Lune qui fasse bouger l'océan. |
+| MS J1 P2 | Partage-la à celui qui croit encore que c'est la Lune ! | Partage à quelqu'un qui ne le savait pas ! |
+| MS J1 P2 | Une partie des images vient du parc : ils te donnent un QR code. | Une partie des images vient du parc, il donne un QR code pour télécharger les images. |
+| MS J1 P2 | Le manchot vit au sud, il vole pas. | Le manchot vit au sud, il ne vole pas. |
 
 ## Mes ressentis et avis, par jour et par lieu
 
