@@ -1,4 +1,5 @@
 <title>Kit montage Boussole</title>
+<meta name="claude:search" content="Planche du kit de montage vidéo vertical Boussole : couleurs, polices, aperçus de chaque élément animé (titres, cartes, compteurs, appels à l'action like et abonne-toi), sons et outils. Fond papier, accents mandarine, bande façon pellicule. Sert de référence et de catalogue pour monter des vidéos de voyage.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;600&display=swap">
 <style>
@@ -173,12 +174,13 @@ const E=[
  ['lottag','LotTag','gfx16','Étiquette numérotée d\'un bâtiment'],
  ['villagemap','VillageMap','gfx16','Plan de village, bâtiments allumés au fil de la visite'],
  ['versus','VersusCard','gfx17','Deux colonnes face à face, gagnant coché'],
+ ['engage','Engage','gfx18','Appels à l\'action animés : like, abonne-toi, commente, partage, enregistre'],
  ['cover','Cover','cover','Miniature, premier plan']
 ];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('count').textContent=E.length;
 document.getElementById('grid').innerHTML=E.map(([f,n,m,d],i)=>`<figure><img loading="lazy" src="previews/${f}.jpg" alt="Aperçu de ${esc(n)} : ${esc(d)}"><figcaption><b>${esc(n)}<i>${String(i+1).padStart(2,'0')}</i></b>${esc(d)}<br><code>${esc(m)}.py</code></figcaption></figure>`).join('');
-const S=[['goelands_cc0.mp3','Goélands'],['goeland_cri_cc0.ogg','Cri de goéland'],['vagues_plage_cc0.mp3','Vagues sur la plage'],['vagues_rochers_cc0.mp3','Vagues sur les rochers'],['pluie_parebrise_cc0.mp3','Pluie sur le pare-brise'],['vent_plaine_cc0.mp3','Vent sur la plaine'],['sousmarin_synth_cc0.mp3','Sous-marin (synthèse)']];
+const S=[['goelands_cc0.mp3','Goélands'],['goeland_cri_cc0.ogg','Cri de goéland'],['vagues_plage_cc0.mp3','Vagues sur la plage'],['vagues_rochers_cc0.mp3','Vagues sur les rochers'],['pluie_parebrise_cc0.mp3','Pluie sur le pare-brise'],['vent_plaine_cc0.mp3','Vent sur la plaine'],['sousmarin_synth_cc0.mp3','Sous-marin (synthèse)'],['engage/like.wav','Engage : like (réservé)'],['engage/like_coeur.wav','Engage : like, battement de cœur (réservé)'],['engage/follow.wav','Engage : abonne-toi (réservé)'],['engage/comment.wav','Engage : commente (réservé)'],['engage/share.wav','Engage : partage (réservé)'],['engage/save.wav','Engage : enregistre (réservé)'],['engage/save_cling.wav','Engage : enregistre, cling (réservé)']];
 document.getElementById('sounds').innerHTML=S.map(([f,n])=>`<div class="snd"><span>${esc(n)}</span><audio controls preload="none" src="sons/${f}"></audio></div>`).join('');
 }
 </script>

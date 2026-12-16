@@ -46,7 +46,10 @@ def run(cmd):
 
 
 def sfx_path(sid, lib=SFX):
-    """Wav d'un son de la banque earshot ('cut_hit/punch') ; rendu par `earshot sfx render` s'il manque."""
+    """Wav d'un son de la banque earshot ('cut_hit/punch') ; rendu par `earshot sfx render` s'il manque.
+    Un chemin de fichier existant (son propre à un élément, ex. Engage.sfx) est rendu tel quel."""
+    if os.path.isfile(sid):
+        return sid
     p = os.path.join(lib, sid.replace('/', '_') + '.wav')
     if not os.path.exists(p):
         os.makedirs(lib, exist_ok=True)
