@@ -44,8 +44,14 @@ def render(segs, trans, targets, total, overlay_factory, workdir, out, sfx_event
     if not only_overlay:
         for i, s in enumerate(segs):
             s['name'] = f's{i:02d}'; o = os.path.join(workdir, s['name']); k = s['kind']
-            if os.path.exists(o + '.mp4') and s.get('cache', True) and abs(_dur(o + '.mp4') - s['dur']) < 0.05:
+            # clé = tout ce qui change l'image (source, ss, crop, zoom…) : changer de rush refait le morceau
+            key = repr(sorted((a, b) for a, b in s.items() if a not in ('name', 'montre', 'mot', 'audio')))
+            kf = o + '.key'
+            if os.path.exists(o + '.mp4') and s.get('cache', True) and abs(_dur(o + '.mp4') - s['dur']) < 0.05 \
+                    and os.path.exists(kf) and open(kf).read() == key:
                 s['audio'] = False; continue
+            if os.path.exists(o + '.mp4'): os.remove(o + '.mp4')
+            open(kf, 'w').write(key)
             if k == 'cover':
                 seg_cover(o, s['src'], s['dur'])
             elif k == 'v':

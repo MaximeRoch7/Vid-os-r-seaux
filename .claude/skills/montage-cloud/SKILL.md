@@ -228,6 +228,7 @@ Chaque erreur qui a fait refaire un rendu, une page ou un fichier s'ajoute ici, 
 - **Lieu non trouvé par la carte** : un nom trop local (« The Nobbies, Phillip Island ») ne se géocode pas. Écrire « Lieu, État, Pays » et vérifier chaque point avant de lancer le rendu.
 - **Plan de teaser qui montre autre chose** : un `ss` pris au jugé a montré la colline au lieu du phare. Extraire les images de `ss` à `ss + dur` pour chaque plan, teaser compris.
 - **`montre` recopié d'un autre rush** : la marque bleue à l'oreille était dans IMG_2384 / photo 2385, mais le `montre` a été collé sur IMG_2390, qui ne la montre pas ; `check_mots` n'a rien vu, puisqu'il fait confiance au `montre`. Écrire chaque `montre` en regardant les images du fichier exact du segment (de `ss` à `ss + dur`), jamais depuis l'inventaire. Pour chaque détail nommé par la voix (marque, panneau, objet), extraire l'image du MP4 au moment du mot et chercher ce détail précis dessus. Un détail petit doit être visible sur un téléphone : zoomer dessus (`pfocus`, `amount`) et ne pas le cacher sous la face cam ou les sous-titres.
+- **Morceau en cache non refait** : `render` réutilisait un morceau de même durée même quand le rush avait changé (la marque bleue est restée l'ancienne image). Il compare maintenant tous les réglages du segment (fichier `.key`) ; après une retouche, regarder quand même l'image retouchée dans le MP4 final avant d'envoyer.
 - **Phrases du script qui se chevauchent** : vérifier que chaque phrase tient avant le timecode suivant au débit de l'utilisateur (environ 5,2 syllabes/s).
 - **Face cam et prises** : Whisper peut inventer une phrase en double ; écouter, c'est-à-dire mesurer, les plages de parole avant de choisir une prise, et retirer les ratés (« non, on recommence », phrase abandonnée).
 - **Textes de publication** : aucun ressenti ni chiffre (nombre de jours, distances) qui ne vienne pas de lui ou d'une source vérifiée.
@@ -285,6 +286,7 @@ Facebook Reels : 90 s maximum si la vidéo est enregistrée dans l'application F
 
 1. Avec le premier rendu : en méthode face cam, seulement la vidéo du prompteur karaoké (`JX_PY_prompteur.mp4`) de chaque partie, plus, si un téléchargement Openverse a échoué, la liste des sons à joindre. Aucun fichier de script envoyé : l'utilisateur ne lit que le prompteur (le script reste dans `montages/`, il le demande s'il en a besoin ; choix du 15 déc. 2026). Après une retouche, ne renvoyer que les prompteurs ; tout le reste (rendus, miniatures, pages) est renvoyé d'un seul envoi, rangé, après l'enregistrement de la face cam, pour qu'il n'ait pas à remonter la conversation.
 2. Avec le rendu final : le MP4 (SendUserFile), la miniature Bulle `JX_PY_miniature_bulle.jpg` (SendUserFile) et la page de publication de la partie.
+3. **Après toute retouche d'un rendu final**, même d'un seul plan : tout renvoyer d'un seul envoi, rangé, pour toutes les parties de la journée : rendus finaux (SendUserFile), miniatures Bulle (SendUserFile) et liens des pages de publication. L'utilisateur ne doit jamais avoir à remonter la conversation pour publier (choix du 16 déc. 2026).
 
 ## Points non vérifiés à signaler
 
