@@ -6,6 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rendu_lib import *
 import gfx, gfx4, gfx8, gfx9, gfx10, gfx18, voicecut as vc, subplace
+import sfxcheck
 
 
 def word_time(words, text, after=0.0):
@@ -222,19 +223,31 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
     if beds:
         fc.append(''.join(f'[b{k}]' for k in range(nb)) + f'amix=inputs={nb}:normalize=0,apad=whole_dur={total:.3f}[amb]')
     sfx = os.path.join(workdir, 'sfx.wav')
-    ev = [(R(t), i, g) for t, i, g in mod.SFXE] + [x for e in els if isinstance(e, gfx18.Engage) for x in e.sfx()]
-    build_sfx(ev, total, sfx)
+    ev = [(R(t), i, g, os.path.basename(str(i))) for t, i, g in mod.SFXE] + \
+         [(t, f, g, e.kind + ':' + os.path.basename(f)) for e in els if isinstance(e, gfx18.Engage) for t, f, g in e.sfx()]
     ins += ['-i', vo, '-i', sfx]
     fc.append(f'[{nb}:a]asplit=2[v][sc];[amb][sc]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[ambd];'
               f'[{nb + 1}:a]volume=0.55[s];[v][ambd][s]amix=inputs=3:normalize=0[o]')
     mix = os.path.join(workdir, 'mix.wav')
-    run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-ar', '48000',
-                                                 '-ac', '2', '-t', f'{total:.3f}', mix])
+    def make_mix(up):   # up[i] : dB ajoutés au bruitage i par le contrôle sfxcheck
+        build_sfx([(t, f, g * 10 ** (up[k] / 20)) for k, (t, f, g, _) in enumerate(ev)], total, sfx)
+        run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-ar', '48000',
+                                                     '-ac', '2', '-t', f'{total:.3f}', mix])
+        sfxcheck.pre_norm(mix)
+    up = [0.0] * len(ev); make_mix(up)
     run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f'{total:.3f}',
          os.path.join(workdir, 'amb.wav')])
     sil = os.path.join(workdir, 'sil.wav'); run(['cp', os.path.join(workdir, 'amb.wav'), sil])
     finalize_preview(workdir, gfx.make_overlay(els), total, out, sil)
     print(fixaudio.fix(out, mix, total))
+    # bruitages et sons des appels mesurés dans le MP4 livré (bug du J2 P1 Melbourne-Sydney) : remontés s'ils manquent
+    for _ in range(3):
+        sfxcheck._cache.clear(); ok, rows = sfxcheck.check_sfx(out, [(t, n) for t, _, _, n in ev], os.path.join(workdir, 'sfxcheck'), stems=(vo, sfx, 0.55))
+        print('BRUITAGES', 'OK' if ok else 'À REMONTER', *sfxcheck.lignes(rows), sep='\n  ')
+        if ok: break
+        up = [min(18.0, u + (x['manque'] + 2 if not x['etat'].startswith('OK') else 0)) for u, x in zip(up, rows)]
+        make_mix(up); print(fixaudio.fix(out, mix, total))
+    assert ok, 'bruitages encore absents ou noyés sous la voix après 3 essais : lire les lignes BRUITAGES'
     print('VOIX', vc.check_voice_intact(vo, out, total))
     st = json.load(open(os.path.join(workdir, 'starts.json')))
     ok, bad = check_mots(mod, segs, st, words, out, os.path.join(workdir, 'mots_images.jpg'))
