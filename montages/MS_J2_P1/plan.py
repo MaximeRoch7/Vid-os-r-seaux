@@ -16,7 +16,7 @@ COVER = WD + '/out/MS_J2_P1_miniature.jpg'
 def V(n): return R + f'IMG_{n}.mov'
 def M(n): return R + f'IMG_{n}.mp4'
 def P(n): return R + f'IMG_{n}.jpeg'
-def D(n): return R + f'DJI_{n}_D.mp4'
+def D(n): return R + f'drive/DJI_{n}_D.MP4'      # originaux 2,7K du Drive
 
 
 TOTAL = 87.0
@@ -47,10 +47,10 @@ segs = [
     dict(kind='p', src=P(2492), move='down', amount=0.10, montre='falaise à lichen orange, récifs, mer bleue'),  # 16
     dict(kind='v', src=V(2496), ss=0.0, eq=IPH, montre='le phare blanc de Cape Liptrap', mot='phare'),    # 17
     dict(kind='v', src=V(2503), ss=0.0, eq=IPH, montre='le phare vu d\'en bas, ciel bleu'),               # 18
-    dict(kind='v', src=M(2501), ss=12.2, montre='le phare depuis la plateforme en bois'),                 # 19
+    dict(kind='v', src=M(2501), ss=12.8, montre='le phare en entier depuis la plateforme en bois'),                 # 19
     dict(kind='p', src=P(2493), move='left', amount=0.10, montre='vagues et écume vues d\'en haut'),       # 20
-    dict(kind='p', src=P(2500), crop=(0.21, 0.22, 0.52, 0.86), move='in', amount=0.08, pfocus=(0.5, 0.75),
-         montre='panneau « an unforgiving coastline » : liste des naufrages, dont Bertha (1870)', mot='Bertha'),  # 21
+    dict(kind='card', src=P(2500), crop=(0.21, 0.56, 0.52, 0.87), tilt=-2.0, bg=P(2494),
+         montre='panneau « an unforgiving coastline » en carte : naufrages dont Bertha (1870), récit du Bertha', mot='Bertha'),  # 21
     dict(kind='p', src=P(2494), move='right', amount=0.10, montre='grosses vagues, rochers à gauche'),     # 22
     dict(kind='v', src=V(2502), ss=0.0, eq=IPH, montre='mer, récifs, puis la côte et une plage au loin'), # 23
     dict(kind='v', src=M(2501), ss=15.0, montre='côte et mer turquoise depuis la plateforme du phare'),   # 24
