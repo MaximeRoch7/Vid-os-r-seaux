@@ -6,7 +6,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'kit', 'code'))
 from engine import W, H, FPS, TRAVAIL, WHISPER
-import gfx, gfx18, facecam as fc, voicecut as vc, subplace, fixaudio
+import sfxcheck, gfx, gfx18, facecam as fc, voicecut as vc, subplace, fixaudio
 from gfx4 import build_sfx
 from rendu_final import LEAD
 from gfx4 import finalize_preview
@@ -163,15 +163,32 @@ els += [fc.FaceHook(FACE, HOOK[0], HOOK[1]), FaceCam(FACE, WIN, POSE), Subs(wds,
 # comme run_part) jamais baissés sous la voix, sinon ils disparaissent (J2 P1 : appels inaudibles).
 sfx = WORK + '/sfx_final.wav'
 BOOST = {'follow': 1.8, 'share': 1.8}   # leurs fichiers sont ~10 dB plus faibles que ceux du like et du save
-build_sfx(list(mod.SFXE) + [(t, f, g * BOOST.get(e.kind, 1)) for e in els if isinstance(e, gfx18.Engage) for t, f, g in e.sfx()], T, sfx)
+EV = [(t, f, g, os.path.basename(str(f))) for t, f, g in mod.SFXE] + \
+     [(t, f, g * BOOST.get(e.kind, 1), e.kind + ':' + os.path.basename(f)) for e in els if isinstance(e, gfx18.Engage) for t, f, g in e.sfx()]
 mix = WORK + '/mix_final.wav'
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', WORK + '/amb.wav', '-i', vo, '-i', sfx, '-filter_complex',
-                '[0:a]volume=0.8[bg];[1:a]asplit=2[v1][v2];[bg][v1]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bgd];'
-                '[2:a]volume=0.85[s];[bgd][v2][s]amix=inputs=3:normalize=0', '-ar', '48000', '-ac', '2', '-t', f'{T:.3f}', mix], check=True)
+from sfxcheck import pre_norm
+def make_mix(up):
+    """up[i] = dB ajoutés au bruitage i (contrôle sfxcheck) ; plafond 0 dBFS par son géré par fixaudio ensuite."""
+    build_sfx([(t, f, g * 10 ** (up[i] / 20)) for i, (t, f, g, _) in enumerate(EV)], T, sfx)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', WORK + '/amb.wav', '-i', vo, '-i', sfx, '-filter_complex',
+                    '[0:a]volume=0.8[bg];[1:a]asplit=2[v1][v2];[bg][v1]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bgd];'
+                    '[2:a]volume=0.85[s];[bgd][v2][s]amix=inputs=3:normalize=0', '-ar', '48000', '-ac', '2', '-t', f'{T:.3f}', mix], check=True)
+    pre_norm(mix)
+UP = [0.0] * len(EV)
+make_mix(UP)
 sil = WORK + '/sil.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f'{T:.3f}', sil], check=True)
-finalize_preview(WORK, gfx.make_overlay(els), T, OUT, sil)
+if not ('son' in sys.argv and os.path.exists(OUT)):   # « son » : refaire seulement le mix sur l'image déjà rendue
+    finalize_preview(WORK, gfx.make_overlay(els), T, OUT, sil)
 print('NIVEAU', fixaudio.fix(OUT, mix, T))
+# bruitages mesurés dans le MP4 livré (voix séparée par Demucs) : un son absent ou noyé est remonté, puis on remesure
+for essai in range(3):
+    sfxcheck._cache.clear(); ok, rows = sfxcheck.check_sfx(OUT, [(t, n) for t, _, _, n in EV], WORK + '/sfxcheck', stems=(vo, sfx, 0.85))
+    print('BRUITAGES', 'OK' if ok else 'À REMONTER', *sfxcheck.lignes(rows), sep='\n  ')
+    if ok: break
+    UP = [min(18.0, u + (x['manque'] + 2 if not x['etat'].startswith('OK') else 0)) for u, x in zip(UP, rows)]
+    make_mix(UP); print('NIVEAU', fixaudio.fix(OUT, mix, T))
+assert ok, 'bruitages encore absents ou noyés après 3 essais : regarder les lignes BRUITAGES'
 print('VOIX', vc.check_voice_intact(vo, OUT, T))
 print('INTELLIGIBLE', vc.check_intelligible(vo, OUT, WHISPER, 'Eagles Nest, Inverloch, Cape Liptrap, Bertha, Wilsons Prom, Tidal River, Squeaky Beach'))
 segs = [dict(s) for s in mod.segs]
