@@ -30,12 +30,13 @@ segs = [
     dict(kind='v', src=D('160500_0004'), ss=0.0, eq=DJI_COUVERT, montre='drone : forêt et montagnes à perte de vue'),  # 2 carte
     dict(kind='v', src=V(2505), ss=2.0, eq=IPH, montre='cimes des arbres, montagnes au loin'),            # 3
     dict(kind='v', src=D('160923_0015'), ss=0.0, eq=DJI, montre='drone : route qui serpente, baies et plages au loin'),  # 4
-    dict(kind='v', src=D('160530_0005'), ss=8.0, eq=DJI_COUVERT, montre='drone : broussailles, dunes, forêt, aucune ville'),  # 5
+    dict(kind='p', src=DP(2544), move='in', amount=0.10, pfocus=(0.45, 0.5),
+         montre='photo drone : forêt et plaine sauvages à perte de vue, côte à gauche, aucune ville'),      # 5
     dict(kind='p', src=DP(2546), move='in', amount=0.10, pfocus=(0.62, 0.5),
          montre='photo drone : montagnes, route, plages en arc, mer'),                                     # 6
     dict(kind='v', src=D('160500_0004'), ss=12.0, eq=DJI, montre='drone : mer turquoise, pointe rocheuse, plage'),  # 7
     dict(kind='v', src=D('160714_0011'), ss=0.0, eq=DJI, montre='drone : trois plages en arc l\'une après l\'autre'),  # 8
-    dict(kind='p', src=DP(2545), move='in', amount=0.14, pfocus=(0.47, 0.42),
+    dict(kind='p', src=DP(2547), move='in', amount=0.14, pfocus=(0.47, 0.42),
          montre='photo drone : Tidal River, maisons et camping derrière la longue plage', mot='Tidal'),   # 9
     dict(kind='v', src=D('160714_0011'), ss=8.0, eq=DJI, montre='drone : Squeaky Beach, sable blanc et vagues', mot='Squeaky'),  # 10
     dict(kind='v', src=D('161058_0016'), ss=4.0, eq=DJI, montre='drone : sable blanc en gros plan, vagues'),  # 11
@@ -46,12 +47,11 @@ segs = [
     dict(kind='v', src=D('160610_0008'), ss=8.0, eq=DJI, montre='drone : pointe rocheuse et plage'),       # 15
     dict(kind='v', src=D('160812_0012'), ss=0.0, eq=DJI, montre='drone : pointe rocheuse, plage, mer turquoise'),  # 16
     dict(kind='v', src=D('160901_0014'), ss=2.0, eq=DJI_COUVERT, montre='drone : côte, vagues, plage, personne'),  # 17
-    dict(kind='p', src=DP(2547), move='in', amount=0.10, pfocus=(0.35, 0.45),
+    dict(kind='p', src=DP(2545), move='in', amount=0.10, pfocus=(0.35, 0.45),
          montre='photo drone : crête, île au large, longue plage'),                                         # 18
     dict(kind='v', src=D('161058_0016'), ss=0.0, eq=DJI, montre='drone : plage, dunes, baie au loin'),     # 19
     dict(kind='v', src=D('160500_0004'), ss=18.0, eq=DJI_COUVERT, montre='drone : côte et rangées de vagues'),  # 20
-    dict(kind='p', src=DP(2544), move='in', amount=0.10, pfocus=(0.3, 0.5),
-         montre='photo drone : côte boisée, plage au loin, ciel couvert'),                                  # 21
+    dict(kind='v', src=D('160901_0014'), ss=10.2, eq=DJI, montre='drone : pointe rocheuse et plage en arc'),  # 21
     dict(kind='v', src=R3 + 'IMG_2523.mov', ss=0.0, eq=IPH, montre='jour 3 : Agnes Falls, cascade dans la roche', mot='cascade'),  # 22 teaser
     dict(kind='v', src=R3 + 'IMG_2535.mov', ss=0.0, eq=IPH, montre='jour 3 : pont métallique ancien sur la rivière (Sale)', mot='pont'),  # 23 fin
 ]
