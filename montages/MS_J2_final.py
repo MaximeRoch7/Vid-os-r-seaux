@@ -6,7 +6,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'kit', 'code'))
 from engine import W, H, FPS, TRAVAIL, WHISPER
-import gfx, facecam as fc, voicecut as vc, subplace, fixaudio
+import gfx, gfx18, facecam as fc, voicecut as vc, subplace, fixaudio
+from gfx4 import build_sfx
+from rendu_final import LEAD
 from gfx4 import finalize_preview
 from rendu_final import check_mots, boxes_of
 from prompteur import syllables
@@ -135,6 +137,8 @@ ok, rep = vc.check_sync(vo, wds); print('CHECK_SYNC', ok, rep)
 json.dump(wds, open(WORK + '/mots_final.json', 'w'), ensure_ascii=False)
 POSE = json.load(open(FCD + '/pose.json'))
 els = mod.overlay()
+manque = gfx18.cale(els, wds, LEAD)   # chaque appel démarre là où il est vraiment dit
+print('APPELS NON DITS', manque)
 # sous-titres au centre pendant chaque appel animé (en haut) : jamais sur l'icône ni sur sa légende
 SUBY[PART] = SUBY[PART] + [(e.t0, e.t1 + 0.2, 960) for e in els if type(e).__name__ == 'Engage']
 # sous-titres : au-dessus de la face cam (jamais sur lui), sinon au centre
@@ -155,11 +159,15 @@ class FaceCam(fc.FaceCam):
         if not any(a <= t < b for a, b in XHIDE[PART]): super().draw(base, t)
 FCW = [(a, b) for a, b in FCW if not any(x <= a and b <= y for x, y in XHIDE[PART])]
 els += [fc.FaceHook(FACE, HOOK[0], HOOK[1]), FaceCam(FACE, WIN, POSE), Subs(wds, yfn)]
-# son : nappes + bruitages du premier rendu (mix.wav, mêmes timecodes), baissés sous la voix
+# son : nappes du premier rendu (amb.wav) baissées sous la voix ; bruitages (SFXE + son propre de chaque appel,
+# comme run_part) jamais baissés sous la voix, sinon ils disparaissent (J2 P1 : appels inaudibles).
+sfx = WORK + '/sfx_final.wav'
+BOOST = {'follow': 1.8, 'share': 1.8}   # leurs fichiers sont ~10 dB plus faibles que ceux du like et du save
+build_sfx(list(mod.SFXE) + [(t, f, g * BOOST.get(e.kind, 1)) for e in els if isinstance(e, gfx18.Engage) for t, f, g in e.sfx()], T, sfx)
 mix = WORK + '/mix_final.wav'
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', WORK + '/mix.wav', '-i', vo, '-filter_complex',
-                '[0:a]volume=0.55[bg];[1:a]asplit=2[v1][v2];[bg][v1]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bgd];'
-                '[bgd][v2]amix=inputs=2:normalize=0', '-ar', '48000', '-ac', '2', '-t', f'{T:.3f}', mix], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', WORK + '/amb.wav', '-i', vo, '-i', sfx, '-filter_complex',
+                '[0:a]volume=0.8[bg];[1:a]asplit=2[v1][v2];[bg][v1]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bgd];'
+                '[2:a]volume=0.85[s];[bgd][v2][s]amix=inputs=3:normalize=0', '-ar', '48000', '-ac', '2', '-t', f'{T:.3f}', mix], check=True)
 sil = WORK + '/sil.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f'{T:.3f}', sil], check=True)
 finalize_preview(WORK, gfx.make_overlay(els), T, OUT, sil)
