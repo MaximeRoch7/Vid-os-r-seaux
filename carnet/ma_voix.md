@@ -24,6 +24,12 @@ Règles d'usage (pour Claude) :
 | « à la microseconde près » | pour insister sur la précision | message du 15 déc. 2026 |
 | « ya plusieurs situations comme ça » | « il y a », à l'oral | message du 15 déc. 2026 |
 | « je sais pas si je suis clair » | quand j'explique un truc compliqué | message du 15 déc. 2026 |
+| « c'est grandiose quoi » | pour un lieu qui impressionne | réponse du 21 déc. 2026 |
+| « c'est un truc de dingue » | enthousiasme | réponse du 21 déc. 2026 |
+| « une vue de malade mental » | vue exceptionnelle | réponse du 21 déc. 2026 |
+| « ultra sauvage » | nature sans villes | réponse du 21 déc. 2026 |
+| « époustouflant » | coup de cœur | réponse du 21 déc. 2026 |
+| « c'est à faire » | recommandation | réponse du 21 déc. 2026 |
 
 ## Tournures à l'enregistrement
 
@@ -65,6 +71,21 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 ### Melbourne-Sydney Jour 1 · La parade des manchots
 - Ce que j'en dis : « Et qu'est-ce que ne serait pas Phillip Island avec la parade des manchots? C'est pas des pingouins, c'est des manchots. Ça c'est important à savoir. […] Incroyable de voir les petits manchots passer juste devant nous, c'est trop bien. Et voilà, c'est les voir courir. Quand ils marchent dans les cailloux, on les voit, ils se vautrent par terre parce que ils n'ont pas de main pour se retenir, donc c'est rigolo. » (réponse du 15 déc. 2026)
 - Les photos : « comme on est censé ne pas avoir le droit de prendre de photos et vidéos sur place, ils nous fournissent un QR code pour qu'on puisse télécharger des photos et vidéos qu'ils ont fait eux. […] Parce qu'au final, on peut prendre des photos et des vidéos. Ils nous ont rien dit quoi. »
+
+### Melbourne-Sydney Jour 2 · Eagles Nest (Bunurong Marine National Park)
+- Ce que j'ai ressenti : « Alors pour Eagle Nest, ce que j'ai ressenti, c'est grandiose quoi. Et c'est quand même fou de se dire que la mer elle creuse comme ça dans la roche pour faire des colonnes comme ça. » (réponse du 21 déc. 2026)
+
+### Melbourne-Sydney Jour 2 · Cape Liptrap et son phare
+- Ce que j'en dis : « Ensuite le cap Lip Trap, il y avait beaucoup de vent, ouais, c'était très très venteux. Et le phare il est quand même plutôt beau, malgré qu'il soit ancien. » (réponse du 21 déc. 2026)
+
+### Melbourne-Sydney Jour 2 · Wilsons Promontory
+- Ce que j'ai ressenti : « Wilson Promontory, ça c'est vraiment c'est époustouflant, c'est un truc de dingue, c'est vraiment c'est ultra sauvage, il n'y a pas beaucoup de villes à cet endroit là et non franchement faire voler le drone ici c'était extraordinaire, vraiment une vue de malade mental. » (réponse du 21 déc. 2026)
+- Anecdote vécue : « Ah si, à Wilson Promontory, on voit plein d'animaux traverser la route. Mais il n'y a pas forcément le temps de les filmer parce qu'ils vont vite. »
+- Ce que je dirais à un pote : « Vraiment, Wilson Promontory, c'est à faire, c'est incroyable. Si j'avais un truc à un pote à dire à faire à cette région, c'est Wilson Promontory. »
+
+### Melbourne-Sydney Jour 2 · La route (416 km)
+- « La route s'est passée sans encombre en vrai, il n'y a pas grand chose à dire entre les arrêts. » (réponse du 21 déc. 2026)
+- Résumé de la journée en une phrase : « je sais pas. Je te laisse faire ça. »
 
 ## Ce que j'aime raconter / ce qui me fait réagir
 
