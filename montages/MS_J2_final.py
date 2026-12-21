@@ -75,7 +75,7 @@ def _hide(part):
     tcs = [t for t, _, _ in m.S] + [99]
     return [(0.0, 3.5)] + [(tcs[i] - 0.1, tcs[i + 1] - 0.1) for i, (_, md, _) in enumerate(m.S) if md == 'VO']
 HIDE = {p: _hide(p) for p in ('P1', 'P2')}
-SUBY = {'P1': [], 'P2': []}
+SUBY = {'P1': [], 'P2': [(3.7, 10.3, 1380)]}   # P2 : sous la carte (face cam cachée)
 XHIDE = {'P1': [], 'P2': [(3.7, 10.3), (36.3, 40.5)]}   # carte P2 ; anneaux « le sable qui couine » sur la zone face cam
 PAD0, PAD1 = 0.08, 0.15
 PART = sys.argv[1]

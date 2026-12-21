@@ -144,7 +144,119 @@ for _k, _d in (('P1', P1),):
             _i = _d[_f].index('Tout ça, c\'est sur la route'); _d[_f] = _d[_f][:_i] + _add + _d[_f][_i:]
         else:
             _i = _d[_f].rindex('\n\n' + ROAD); _d[_f] = _d[_f][:_i] + '\n\n' + _add + _d[_f][_i:]
-PARTS = {'P1': P1}
+
+TIPS2 = """Mes conseils si tu vas à Wilsons Prom :
+• Fais le plein et les courses avant d'entrer dans le parc : il n'y a pas beaucoup de villes à cet endroit-là.
+• Roule doucement, surtout le soir : plein d'animaux traversent la route, et ils vont vite.
+• Tidal River, le camping du parc, est le point de départ de presque tout : plages, sentiers et points de vue.
+• À Squeaky Beach, marche pieds nus sur le sable sec pour l'entendre couiner.
+• Garde une journée entière, voire deux : c'est le genre d'endroit qu'on n'a pas envie de quitter."""
+P2 = dict(
+tiktok="""Si tu dois faire un seul arrêt dans le coin… c'est celui-là 🌊 Dernière étape du jour 2 de Melbourne – Sydney : Wilsons Promontory, le bout sud de l'Australie continentale.
+
+Et franchement, c'est époustouflant. C'est un truc de dingue. C'est ultra sauvage : il n'y a pas beaucoup de villes à cet endroit-là, juste des montagnes couvertes de forêt, des baies turquoise et des plages immenses. Faire voler le drone ici, c'était extraordinaire. Vraiment, une vue de malade mental.
+
+En bas, Tidal River, le camping du parc, niché entre la rivière et la plage. Et là, Squeaky Beach : son sable blanc couine quand tu marches dessus. C'est du quartz, des grains très ronds et très fins qui frottent entre eux sous tes pas. Tu savais que du sable pouvait chanter ? Dis-le en commentaire.
+
+Un peu d'histoire : c'est le plus vieux parc national du Victoria, protégé depuis 1898. Plus d'un siècle que cette nature est gardée telle quelle, et ça se voit.
+
+Et sur la route, plein d'animaux traversent. Pas le temps de les filmer, ils vont trop vite. Des plages, des vagues… et personne. Vraiment, Wilsons Prom, c'est à faire. C'est incroyable. Si j'avais un seul endroit à conseiller à un pote dans la région, c'est celui-là, sans hésiter.
+
+""" + TIPS2 + """
+
+Fin du jour 2 : 416 bornes au compteur, et la route s'est passée sans encombre. Demain, une cascade au milieu de la forêt, et une ville avec un pont vraiment spécial.
+
+Lâche un cœur si toi aussi t'as les yeux qui brillent, abonne-toi pour pas rater la suite du road trip, envoie ça à ton pote qui croit que l'Australie, c'est que du désert, et enregistre la vidéo pour pas oublier Wilsons Prom.
+
+Et toi, tu préfères la plage ou la vue d'en haut ? Réponds en commentaire, je lis tout 👇
+
+""" + ROAD + """
+
+""" + OSM + """
+
+#australie #roadtrip #wilsonspromontory #victoria #drone""",
+meta="""Si tu dois faire un seul arrêt dans le coin… c'est celui-là 🌊 Wilsons Promontory, le bout sud de l'Australie continentale, vu du drone. Ultra sauvage, Squeaky Beach et son sable de quartz qui couine, et le plus vieux parc national du Victoria, protégé depuis 1898. Jour 2 de Melbourne – Sydney.
+""" + OSM + """
+#wilsonspromontory #australie #victoria #roadtrip #drone""",
+snap="""Si tu dois faire un seul arrêt dans le coin, c'est celui-là 🌊 Wilsons Prom vu du drone, jour 2 de Melbourne – Sydney. #australie #roadtrip #drone""",
+yt_title="""Si tu dois faire un seul arrêt dans le coin, c'est celui-là 🌊 Wilsons Prom #australie #drone""",
+yt_desc="""Si tu dois faire un seul arrêt dans le coin… c'est celui-là. Wilsons Promontory, vu du drone. Jour 2 de la dernière partie de mon road trip en Australie : Melbourne – Sydney, avant les fêtes. Partie 2 sur 2.
+
+Au programme de cette partie :
+0:00 Le seul arrêt à faire
+0:04 Wilsons Promontory, le bout sud du continent
+0:19 Le drone au-dessus du parc
+0:29 Tidal River
+0:33 Squeaky Beach, le sable qui couine
+0:44 Le plus vieux parc national du Victoria
+0:50 Les animaux sur la route
+1:10 Fin du jour 2 et ce qui t'attend demain
+
+Wilsons Promontory, ou Wilsons Prom pour les intimes, c'est le bout sud de l'Australie continentale. Et franchement, c'est époustouflant. C'est un truc de dingue. C'est ultra sauvage : il n'y a pas beaucoup de villes à cet endroit-là, juste des montagnes couvertes de forêt, des baies turquoise, des rochers de granit et des plages immenses.
+
+Faire voler le drone ici, c'était extraordinaire. Vraiment, une vue de malade mental. Vu d'en haut, tu comprends l'échelle du parc : des baies qui s'enchaînent, chacune avec sa plage, et presque personne dessus.
+
+En bas, Tidal River, le camping du parc, entre la rivière et la mer. C'est là que dorment la plupart des visiteurs, et c'est le point de départ des sentiers et des plages.
+
+Et puis Squeaky Beach. Son sable blanc couine quand tu marches dessus. C'est du quartz : des grains très ronds et très fins qui frottent entre eux sous tes pas et font ce petit bruit. Tu savais que du sable pouvait chanter ? Dis-le en commentaire.
+
+Un peu d'histoire : Wilsons Prom, c'est le plus vieux parc national du Victoria, protégé depuis 1898. Plus d'un siècle que cette nature est gardée, et ça se voit : pas de bâtiments sur les plages, pas de routes le long de la côte, juste la nature.
+
+Et sur la route, plein d'animaux traversent. Pas le temps de les filmer, ils vont trop vite. Des plages, des vagues… et personne. Vraiment, Wilsons Prom, c'est à faire. C'est incroyable. Si j'avais un seul endroit à conseiller à un pote dans la région, c'est celui-là.
+
+""" + TIPS2 + """
+
+Fin du jour 2 : 416 bornes au compteur. Demain, une cascade au milieu de la forêt, et une ville avec un pont vraiment spécial.
+
+Ce road trip, je le raconte jour après jour : départ de Perth, traversée jusqu'à Adélaïde, puis Adélaïde – Melbourne par la côte, et maintenant Melbourne – Sydney pour finir avant les fêtes. Une vidéo par jour, découpée en parties.
+
+Si la vidéo t'a plu : lâche un cœur, abonne-toi pour pas rater la suite du road trip, envoie-la à ton pote qui croit que l'Australie, c'est que du désert, et enregistre-la pour pas oublier Wilsons Prom.
+
+Question pour toi : tu préfères la plage ou la vue d'en haut ? Réponds en commentaire.
+
+""" + OSM + """
+
+#wilsonspromontory #roadtripaustralie #voyage #victoria #squeakybeach #pvt #backpacker #voyageaustralie #nature""",
+bulle_title="""Si tu dois faire un seul arrêt dans le coin, c'est celui-là ! Wilsons Prom vu du drone, jour 2 🌊""",
+bulle_desc="""Si tu dois faire un seul arrêt dans le coin… c'est celui-là 🌊 Wilsons Promontory, le bout sud de l'Australie continentale. Jour 2 de Melbourne – Sydney, partie 2 sur 2.
+
+Franchement, c'est époustouflant. C'est un truc de dingue. C'est ultra sauvage : il n'y a pas beaucoup de villes à cet endroit-là. Faire voler le drone ici, c'était extraordinaire. Vraiment, une vue de malade mental : des baies turquoise, des plages immenses, et presque personne.
+
+En bas, Tidal River, le camping du parc. Et là, Squeaky Beach : son sable blanc couine quand tu marches dessus. C'est du quartz, des grains très ronds qui frottent entre eux. Tu savais que du sable pouvait chanter ?
+
+C'est aussi le plus vieux parc national du Victoria, protégé depuis 1898. Et sur la route, plein d'animaux traversent. Pas le temps de les filmer, ils vont trop vite.
+
+Vraiment, Wilsons Prom, c'est à faire. C'est incroyable.
+
+""" + TIPS2 + """
+
+Fin du jour 2 : 416 bornes au compteur. Demain, une cascade au milieu de la forêt, et une ville avec un pont vraiment spécial.
+
+Abonne-toi pour pas rater la suite du road trip, et dis-moi : tu préfères la plage ou la vue d'en haut ?
+
+""" + ROAD + """
+
+""" + OSM + """
+
+#wilsonspromontory #australie #squeakybeach #roadtrip #voyage #victoria #drone #nature #backpacker #voyageaustralie""",
+)
+
+MARQUE2 = """Ce qui m'a marqué : le contraste. Après le vent de Cape Liptrap, tu arrives dans un parc où tout est calme, où l'eau passe du bleu foncé au turquoise d'une baie à l'autre, et où tu peux rouler longtemps sans croiser une maison. Vu du drone, ça prend une autre dimension : les plages s'enchaînent, chacune dans sa baie, entourées de collines couvertes de forêt et de gros rochers de granit arrondis."""
+VENIR2 = """Pour y aller : Wilsons Prom est à environ trois heures de route au sud-est de Melbourne, et une seule route entre dans le parc jusqu'à Tidal River. Pour la vue d'en haut sans drone, la montée au Mount Oberon, au-dessus de Tidal River, donne un panorama sur toutes les baies."""
+X2 = {
+'tiktok': MARQUE2 + "\n\n" + DAY + "\n\n" + VENIR2,
+'meta': "Le plus bel arrêt de toute la côte, vraiment.",
+'yt_desc': MARQUE2 + "\n\n" + VENIR2 + "\n\n" + DAY + "\n\nPourquoi ce coin vaut le détour : beaucoup de gens font Melbourne – Sydney par l'intérieur des terres, plus rapide. Passer par la côte et descendre jusqu'à Wilsons Prom rallonge la route, mais c'est le passage le plus sauvage et le plus beau de tout le trajet, et la plupart des plages y sont presque vides.\n\n",
+'bulle_desc': MARQUE2 + "\n\n" + VENIR2,
+}
+for _f, _add in X2.items():
+    if _f == 'meta':
+        _i = P2[_f].index('\n' + OSM); P2[_f] = P2[_f][:_i] + ' ' + _add + P2[_f][_i:]
+    elif _f == 'yt_desc':
+        _i = P2[_f].index('Fin du jour 2'); P2[_f] = P2[_f][:_i] + _add + P2[_f][_i:]
+    else:
+        _i = P2[_f].rindex('\n\n' + ROAD); P2[_f] = P2[_f][:_i] + '\n\n' + _add + P2[_f][_i:]
+PARTS = {'P1': P1, 'P2': P2}
 
 if __name__ == '__main__':
     out = os.path.join(ROOT, 'travail', 'ms_j2', 'out')
