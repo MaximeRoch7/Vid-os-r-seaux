@@ -99,9 +99,11 @@ BEDS = [(45.0, 52.4, 'vagues_rochers', 0.30)]
 
 def make_cover():
     os.makedirs(os.path.dirname(COVER), exist_ok=True)
-    c = Cover(hero=P(2487), title="L'AIGUILLE\nET LE PHARE", day=2, part=1, parts=2, series='MELBOURNE → SYDNEY',
-              date='7 déc. 2026', place='Eagles Nest - Cape Liptrap', insets=[], focus=(0.5, 0.4))
-    c.save(COVER); c.check(WD + '/out/MS_J2_P1_miniature_check.jpg')
+    args = dict(hero=P(2487), title="L'AIGUILLE\nET LE PHARE", day=2, part=1, parts=2, series='MELBOURNE → SYDNEY',
+                date='7 déc. 2026', place='Eagles Nest - Cape Liptrap', insets=[], focus=(0.5, 0.4))
+    c = Cover(**args); c.save(COVER); c.check(WD + '/out/MS_J2_P1_miniature_check.jpg')
+    b = Cover(**args, bulle=True)   # mise en page propre à la grille Bulle
+    b.save(COVER.replace('.jpg', '_bulle.jpg')); b.check(COVER.replace('.jpg', '_bulle_check.jpg'))
 
 
 if __name__ == '__main__':
