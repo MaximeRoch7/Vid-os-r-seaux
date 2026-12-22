@@ -30,6 +30,11 @@ Règles d'usage (pour Claude) :
 | « ultra sauvage » | nature sans villes | réponse du 21 déc. 2026 |
 | « époustouflant » | coup de cœur | réponse du 21 déc. 2026 |
 | « c'est à faire » | recommandation | réponse du 21 déc. 2026 |
+| « bien sympathique » | pour un lieu agréable, sans plus | réponse du 22 déc. 2026 |
+| « comme on en a vu plein » | quand c'est banal | réponse du 22 déc. 2026 |
+| « Ah oui, si » | quand je me corrige et change d'avis | réponse du 22 déc. 2026 |
+| « c'est trop marrant » / « c'était rigolo » | pour les animaux | réponse du 22 déc. 2026 |
+| « j'ai vu des trucs » | fin de liste, à l'oral | réponse du 22 déc. 2026 |
 
 ## Tournures à l'enregistrement
 
@@ -86,6 +91,21 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 ### Melbourne-Sydney Jour 2 · La route (416 km)
 - « La route s'est passée sans encombre en vrai, il n'y a pas grand chose à dire entre les arrêts. » (réponse du 21 déc. 2026)
 - Résumé de la journée en une phrase : « je sais pas. Je te laisse faire ça. »
+
+### Melbourne-Sydney Jour 3 · Agnes Falls
+- Ce que j'en pense : « c'est une petite cascade bien sympathique. Je crois que c'est une des cascades avec le plus d'eau que j'ai vu jusqu'à maintenant. Je suis pas sûr de ça, mais je crois. » (réponse du 22 déc. 2026)
+- Un seul arrêt ce jour-là : « Agnès Falls, hein, puisque c'est le truc vraiment le plus impressionnant. […] la cascade, elle est bien belle quand même. »
+
+### Melbourne-Sydney Jour 3 · Port Welshpool Long Jetty
+- Ce que j'en pense : « je suis pas allé jusqu'au bout. Et est-ce que ça vaut le détour? Pas spécialement. Franchement, c'est une jetty comme on en a vu plein. Non, pas du tout. C'est une jetty qui est hyper longue et qui est coudée. Elle tourne au bout d'un moment. Ah oui, si, elle vaut le détour celle-là. Non, j'avais oublié. » (réponse du 22 déc. 2026)
+
+### Melbourne-Sydney Jour 3 · Lake Guyatt
+- L'îlot aux ibis : « Ah oui, c'est trop marrant de voir tous les petits oiseaux au milieu sur l'îlot là. C'est incroyable. Les oiseaux comme ça, là, les ibis, on en voit énormément en Australie. Mais du coup, les voir tous rassemblés sur le petit îlot, là, c'était rigolo. » (réponse du 22 déc. 2026)
+- Ce que j'en pense : « il y a plein de petits animaux sympas à voir. Hein. J'ai vu des perroquets, j'ai vu des trucs. Lac Guya, c'est une bonne petite pause pour se dégourdir les jambes. »
+
+### Melbourne-Sydney Jour 3 · Le pont tournant de Sale
+- Ce que j'en pense : « je ne savais pas du tout au début, mais après, j'ai lu les affiches qui expliquent et c'est fou de se dire qu'on tournait des ponts à la main avant. » (réponse du 22 déc. 2026)
+- La journée : « J'ai pas eu de galère spécialement. »
 
 ## Ce que j'aime raconter / ce qui me fait réagir
 
