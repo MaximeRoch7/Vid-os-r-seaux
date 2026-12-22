@@ -13,11 +13,10 @@ aussi le haut des coins (épingle, punaise : y < PIN_B) et la bande basse (nombr
     c.check('J5_P1_miniature_controle.jpg')  # planche de contrôle : 9:16, recadrage 3:4, taille réelle en grille
     seg_cover('seg_cover', 'J5_P1_miniature.jpg')  # PREMIER segment du montage (0,2 s) -> seg_cover.mp4
 
-Bulle : la couverture ne se prend pas sur la première image de la vidéo. Le MÊME JPEG (c.save) est
-livré en fichier à part, nommé JX_PY_miniature_bulle.jpg, avec le MP4 final, et affiché dans la page
-de publication (pubpage.page(..., cover=...)). Le profil Bulle n'en montre que le centre en 3:4 :
-c'est déjà la zone de texte de Cover. Rien d'autre à changer : même image, même DA, aucun fichier
-séparé pour les autres réseaux.
+Bulle : la couverture ne se prend pas sur la première image de la vidéo, elle s'importe à part. Elle a donc sa propre
+mise en page, `Cover(..., bulle=True)`, enregistrée sous JX_PY_miniature_bulle.jpg : mêmes photos, mêmes textes, même
+DA, mais placés selon ce que la grille Bulle recouvre (ZONES_BULLE, mesurées sur sa capture du 22 déc. 2026).
+    Cover(**args).save('JX_PY_miniature.jpg'); Cover(**args, bulle=True).save('JX_PY_miniature_bulle.jpg')
 """
 from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageEnhance
 from engine import W, H, font, FONT_B, FONT_M, ACCENT, DARK, load, seg_photo
@@ -29,6 +28,9 @@ TXT_T, TXT_B = SAFE_T + 40, SAFE_B - 40   # le texte reste à 40 px des bords du
 PIN_B = SAFE_T + 190    # sous l'étiquette « Épinglé » (TikTok) et la punaise (Instagram, Facebook)
 VIEWS_T = SAFE_B - 210  # au-dessus du nombre de vues, en bas à gauche de chaque grille
 ZONES = [(0, SAFE_T, 480, PIN_B), (860, SAFE_T, W, PIN_B), (0, VIEWS_T, 600, SAFE_B)]  # sans texte
+# Grille Bulle : lecture en haut à droite, punaise rose à sa gauche (vidéo épinglée), vues + hexagone en bas à gauche
+# (marge pour des vues à 4 ou 5 chiffres). Le coin haut gauche est libre. Rien n'y va, ni texte ni tirage.
+ZONES_BULLE = [(615, SAFE_T, W, 490), (0, 1495, 760, SAFE_B)]
 
 
 def _tw(s, f):
@@ -109,9 +111,12 @@ class Cover:
     date    : date réelle des images ('6 DÉC. 2026') : les vidéos sortent en décalé, une par jour.
     """
     def __init__(self, hero, title, day=None, part=None, parts=None, series=None, place=None,
-                 insets=(), km=None, date=None, focus=(0.5, 0.5), inset_focus=None, grade=(1.06, 1.12), accent_line=-1):
+                 insets=(), km=None, date=None, focus=(0.5, 0.5), inset_focus=None, grade=(1.06, 1.12), accent_line=-1, bulle=False):
         if len(insets) > 2:
             raise ValueError('2 tirages au plus : au-delà, la miniature est illisible en grille')
+        self.zones = ZONES_BULLE if bulle else ZONES
+        pin_b, views_t, ins_t = (TXT_T, 1490, 455) if bulle else (PIN_B, VIEWS_T, TXT_T)
+        # 455 : le tirage a 40 px d'ombre transparente autour, son cadre commence donc sous 490
         self.boxes = []      # (nom, x0, y0, x1, y1) de chaque texte, pour le contrôle
         im = _grade(_fill(hero, (W, H), focus), *grade).convert('RGBA')
         im.alpha_composite(_gradient(760, 150, 0), (0, 0))
@@ -121,7 +126,7 @@ class Cover:
         # YouTube, Snapchat, Bulle) : coin haut gauche (« Épinglé » TikTok), coin haut droit (punaise,
         # lecture, menu), bande basse gauche (nombre de vues). Aucun texte n'y va ; un tirage peut y déborder.
         # --- colonne gauche, sous l'étiquette « Épinglé » : jour, partie, série, date ---
-        y, colw = PIN_B, 0
+        y, colw = pin_b, 0
         if day is not None:
             p = _pill(f'JOUR {day}', font(FONT_B, 92), DARK, ACCENT + (255,), pad=40, h=136)
             im.alpha_composite(p, (MARGIN, y)); self._box('jour', MARGIN, y, p); colw = p.width
@@ -158,17 +163,17 @@ class Cover:
             raise ValueError('titre trop long pour rester lisible : le raccourcir')
         lh = int(size * 1.02)
         chips_h = 84 if (place or km is not None) else 0
-        yc = VIEWS_T - chips_h
-        yb = (yc - 34 if chips_h else VIEWS_T) - 14
+        yc = views_t - chips_h
+        yb = (yc - 34 if chips_h else views_t) - 14
         y = yb - 26 - lh * len(lines)
         if y < top_end + 30:
             raise ValueError('pas la place pour le titre sous la colonne du haut : raccourcir la série ou le titre')
         acc = accent_line % len(lines)
 
         # --- tirages : colonne droite, du haut du recadrage jusqu'au titre (la punaise peut en couvrir un coin) ---
-        ins = list(insets)
+        ins = list(insets)[:1] if bulle else list(insets)   # Bulle : la place sous ses icônes n'en laisse qu'un lisible
         foc = list(inset_focus or [(0.5, 0.5)] * len(ins))
-        x0, z0, z1 = MARGIN + colw + 24, TXT_T, y - 4
+        x0, z0, z1 = MARGIN + colw + 24, ins_t, y - 4
         if ins:
             room = W - 10 - x0
             if len(ins) == 1:
@@ -215,7 +220,7 @@ class Cover:
         for n, x0, y0, x1, y1 in self.boxes:
             if y0 < SAFE_T or y1 > SAFE_B or x0 < 0 or x1 > W:
                 raise ValueError(f'« {n} » sort du recadrage 3:4 ({x0},{y0},{x1},{y1})')
-            for zx0, zy0, zx1, zy1 in ZONES:
+            for zx0, zy0, zx1, zy1 in self.zones:
                 if x0 < zx1 and x1 > zx0 and y0 < zy1 and y1 > zy0:
                     raise ValueError(f'« {n} » tombe sous une épingle ou le nombre de vues ({x0},{y0},{x1},{y1})')
 
@@ -234,7 +239,7 @@ class Cover:
         sheet = Image.new('RGB', (1500, 1000), (30, 34, 38))
         sheet.paste(self.im.resize((540, 960), Image.LANCZOS), (20, 20))
         cz = crop.resize((540, 720), Image.LANCZOS); dz = ImageDraw.Draw(cz)
-        for x0, y0, x1, y1 in ZONES:   # zones couvertes par les grilles (épingle, punaise, vues), en rouge
+        for x0, y0, x1, y1 in self.zones:   # zones couvertes par les grilles (épingle, punaise, vues), en rouge
             dz.rectangle((x0 / 2, (y0 - SAFE_T) / 2, x1 / 2, (y1 - SAFE_T) / 2), outline=(255, 40, 40), width=3)
         sheet.paste(cz, (580, 20))
         tile = crop.resize((124, 165), Image.LANCZOS)      # ~ une case d'une grille à 3 colonnes sur téléphone

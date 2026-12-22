@@ -94,9 +94,11 @@ BEDS = [(33.2, 41.0, 'vagues_plage', 0.25)]
 
 def make_cover():
     os.makedirs(os.path.dirname(COVER), exist_ok=True)
-    c = Cover(hero=DP(2546), title='WILSONS PROM\nDU CIEL', day=2, part=2, parts=2, series='MELBOURNE → SYDNEY',
-              date='7 déc. 2026', place='Wilsons Promontory - Victoria', insets=[], focus=(0.68, 0.5), km=416)
-    c.save(COVER); c.check(WD + '/out/MS_J2_P2_miniature_check.jpg')
+    args = dict(hero=DP(2546), title='WILSONS PROM\nDU CIEL', day=2, part=2, parts=2, series='MELBOURNE → SYDNEY',
+                date='7 déc. 2026', place='Wilsons Promontory - Victoria', insets=[], focus=(0.68, 0.5), km=416)
+    c = Cover(**args); c.save(COVER); c.check(WD + '/out/MS_J2_P2_miniature_check.jpg')
+    b = Cover(**args, bulle=True)   # mise en page propre à la grille Bulle
+    b.save(COVER.replace('.jpg', '_bulle.jpg')); b.check(COVER.replace('.jpg', '_bulle_check.jpg'))
 
 
 if __name__ == '__main__':
