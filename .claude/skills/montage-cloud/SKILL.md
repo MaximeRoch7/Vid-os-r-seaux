@@ -264,6 +264,8 @@ Un contrôle qui échoue : corriger et refaire, sans envoyer. Dire les résultat
 
 ## Textes de publication
 
+**Aucun ressenti ni souvenir inventé dans les textes**, même pour atteindre 90 % : seulement ses mots du carnet. Pour remplir : faits vérifiés, panneaux photographiés, conseils pratiques sourcés. Relire chaque champ généré en entier avant l'envoi : `pubpage.check` ne compte que les caractères (J2, 21 déc. 2026 : ressentis inventés et sommaire YouTube coupé en deux par un bloc inséré, contrôle pourtant réussi).
+
 **Utiliser toute la capacité de chaque champ** : au moins 90 % de la limite, sans la dépasser. Contenu utile uniquement : hook dans les premiers mots, histoire et anecdotes de chaque lieu (faits vérifiés), itinéraire, conseils pratiques, question pour les commentaires, appels à l'engagement. Pas de répétition ni de liste de mots-clés. Limites à confirmer sur chaque plateforme.
 
 **Partie avec une carte** : la mention `osm.ATTRIBUTION` (60 caractères) va à la fin de la légende TikTok, de la publication Meta, de la description Snapchat, de la description YouTube et de la description Bulle, et compte dans leurs limites. Pas dans les titres.
@@ -292,7 +294,7 @@ Facebook Reels : 90 s maximum si la vidéo est enregistrée dans l'application F
 
 1. Avec le premier rendu : en méthode face cam, seulement la vidéo du prompteur karaoké (`JX_PY_prompteur.mp4`) de chaque partie, plus, si un téléchargement Openverse a échoué, la liste des sons à joindre. Aucun fichier de script envoyé : l'utilisateur ne lit que le prompteur (le script reste dans `montages/`, il le demande s'il en a besoin ; choix du 15 déc. 2026). Après une retouche, ne renvoyer que les prompteurs ; tout le reste (rendus, miniatures, pages) est renvoyé d'un seul envoi, rangé, après l'enregistrement de la face cam, pour qu'il n'ait pas à remonter la conversation.
 2. Avec le rendu final : le MP4 (SendUserFile), la miniature Bulle `JX_PY_miniature_bulle.jpg` (SendUserFile) et la page de publication de la partie.
-3. **Après toute retouche d'un rendu final**, même d'un seul plan : tout renvoyer d'un seul envoi, rangé, pour toutes les parties de la journée : rendus finaux (SendUserFile), miniatures Bulle (SendUserFile) et liens des pages de publication. L'utilisateur ne doit jamais avoir à remonter la conversation pour publier (choix du 16 déc. 2026).
+3. **Après toute retouche d'un rendu final**, même d'un seul plan : tout renvoyer d'un seul envoi, rangé, pour toutes les parties de la journée : rendus finaux (SendUserFile), miniatures Bulle (SendUserFile) et liens des pages de publication. L'utilisateur ne doit jamais avoir à remonter la conversation pour publier (choix du 16 déc. 2026). **Règle définitive redite le 22 déc. 2026** : une fois tout fini, chaque réponse à une demande d'ajustement (son, texte, image, miniature…) renvoie l'intégralité des documents finaux de toutes les parties de la journée, même ceux qui n'ont pas changé : MP4, miniatures Bulle et pages de publication. Jamais le seul fichier retouché (erreur du 21 déc. : la partie 2 renvoyée seule, sans sa page). Tant que tout n'est pas fini, ou si le message ne demande pas d'ajustement, ne rien renvoyer.
 
 ## Points non vérifiés à signaler
 
