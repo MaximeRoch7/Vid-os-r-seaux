@@ -231,7 +231,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
               f'[{nb + 1}:a]volume=0.55[s];[v][ambd][s]amix=inputs=3:normalize=0[o]')
     mix = os.path.join(workdir, 'mix.wav')
     def make_mix(up):   # up[i] : dB ajoutés au bruitage i par le contrôle sfxcheck
-        build_sfx([(t, f, g * 10 ** (up[k] / 20)) for k, (t, f, g, _) in enumerate(ev)], total, sfx)
+        build_sfx(sfxcheck.plafonne([(t, f, g * 10 ** (up[k] / 20)) for k, (t, f, g, _) in enumerate(ev)], vo, 0.55), total, sfx)
         run(['ffmpeg', '-y', '-v', 'error'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[o]', '-ar', '48000',
                                                      '-ac', '2', '-t', f'{total:.3f}', mix])
         sfxcheck.pre_norm(mix)
@@ -243,7 +243,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
     print(fixaudio.fix(out, mix, total))
     # bruitages et sons des appels mesurés dans le MP4 livré (bug du J2 P1 Melbourne-Sydney) : remontés s'ils manquent
     for _ in range(3):
-        sfxcheck._cache.clear(); ok, rows = sfxcheck.check_sfx(out, [(t, n) for t, _, _, n in ev], os.path.join(workdir, 'sfxcheck'), stems=(vo, sfx, 0.55))
+        sfxcheck._cache.clear(); ok, rows = sfxcheck.check_sfx(out, [(t, n, vc._dur(sfx_path(f))) for t, f, _, n in ev], os.path.join(workdir, 'sfxcheck'), stems=(vo, sfx, 0.55))
         print('BRUITAGES', 'OK' if ok else 'À REMONTER', *sfxcheck.lignes(rows), sep='\n  ')
         if ok: break
         up = [min(18.0, u + (x['manque'] + 2 if not x['etat'].startswith('OK') else 0)) for u, x in zip(up, rows)]

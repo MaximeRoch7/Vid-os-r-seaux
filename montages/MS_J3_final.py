@@ -5,7 +5,7 @@ import os, sys, json, subprocess, importlib.util, re
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'kit', 'code'))
-from engine import W, H, FPS, TRAVAIL, WHISPER
+from engine import W, H, FPS, TRAVAIL, WHISPER, sfx_path
 import sfxcheck, gfx, gfx18, facecam as fc, voicecut as vc, subplace, fixaudio
 from gfx4 import build_sfx
 from rendu_final import LEAD
@@ -153,7 +153,7 @@ mix = WORK + '/mix_final.wav'
 from sfxcheck import pre_norm
 def make_mix(up):
     """up[i] = dB ajoutés au bruitage i (contrôle sfxcheck) ; plafond 0 dBFS par son géré par fixaudio ensuite."""
-    build_sfx([(t, f, g * 10 ** (up[i] / 20)) for i, (t, f, g, _) in enumerate(EV)], T, sfx)
+    build_sfx(sfxcheck.plafonne([(t, f, g * 10 ** (up[i] / 20)) for i, (t, f, g, _) in enumerate(EV)], vo, 0.85), T, sfx)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', WORK + '/amb.wav', '-i', vo, '-i', sfx, '-filter_complex',
                     '[0:a]volume=0.8[bg];[1:a]asplit=2[v1][v2];[bg][v1]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bgd];'
                     '[2:a]volume=0.85[s];[bgd][v2][s]amix=inputs=3:normalize=0', '-ar', '48000', '-ac', '2', '-t', f'{T:.3f}', mix], check=True)
@@ -167,7 +167,7 @@ if not ('son' in sys.argv and os.path.exists(OUT)):   # « son » : refaire seul
 print('NIVEAU', fixaudio.fix(OUT, mix, T))
 # bruitages mesurés dans le MP4 livré (voix séparée par Demucs) : un son absent ou noyé est remonté, puis on remesure
 for essai in range(3):
-    sfxcheck._cache.clear(); ok, rows = sfxcheck.check_sfx(OUT, [(t, n) for t, _, _, n in EV], WORK + '/sfxcheck', stems=(vo, sfx, 0.85))
+    sfxcheck._cache.clear(); ok, rows = sfxcheck.check_sfx(OUT, [(t, n, vc._dur(sfx_path(f))) for t, f, _, n in EV], WORK + '/sfxcheck', stems=(vo, sfx, 0.85))
     print('BRUITAGES', 'OK' if ok else 'À REMONTER', *sfxcheck.lignes(rows), sep='\n  ')
     if ok: break
     UP = [min(18.0, u + (x['manque'] + 2 if not x['etat'].startswith('OK') else 0)) for u, x in zip(UP, rows)]
