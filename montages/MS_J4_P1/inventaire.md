@@ -44,3 +44,9 @@ Ordre des lieux : silt jetties, Lakes Entrance, Stony Creek, Cape Conran, Sailor
 - Lakes Entrance : passe creusée par l'homme ; ouverte le 14 juin 1889 par une tempête qui a fini de percer le sable (à recouper avant d'écrire).
 - Stony Creek (panneau 2575) : 1916, 247 m de long, 20 m de haut, red ironbark et grey box ; feu de brousse en 1980, dernier train en 1988 ; juin 1964 : 11 wagons de bois déraillent, 3 tombent du pont tout de suite, 8 pendant le déblaiement, aucun blessé. Plus grand pont de ce type encore debout de l'État.
 - Sailors Grave : histoire incertaine (Victorian Heritage Database, fiche 14058) : trois corps du voilier Ridge Park échoués, ou des hommes morts en récupérant l'épave, selon les sources. Date du naufrage : 1878 sur le panneau 2584, 1880 sur la fiche. Dire « on ne sait pas vraiment » ; ne pas donner de date.
+
+## Lendemain (jour 5, pour le teasing) : rushes/MS_J5/
+- IMG_2632.jpg : panneau « Welcome to New South Wales » (baleine, autocollants), bord de route.
+- IMG_2650.mov (10,9 s) : Pinnacles, falaise orange en haut et blanche en bas (3,5 à 6 s), mer turquoise ensuite.
+- IMG_2659.jpg : Tathra, bâtiment rouge et jetée en bois.
+Sa phrase : « Le lendemain, passage de la frontière NSW, petite randonnée pour aller voir pinnacles et Tathra. »

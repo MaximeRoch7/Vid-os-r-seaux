@@ -135,6 +135,7 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 ### Melbourne-Sydney Jour 4 · La journée (315 km, 1003 au compteur)
 - « Pas de galère, pas de surprise, pas de trucs marrants, non, non, non. » (réponse du 23 déc. 2026)
 - Un seul arrêt à conseiller : « Non, en vrai, rien de spécial sur cette journée-là, en vrai. Hein. À part Cap Conran, peut-être, mais... Parce que le reste, bon, faut aimer les ponts, quoi. »
+- Finalement, l'arrêt à conseiller : « Et oui les silt jetties » (réponse du 23 déc. 2026)
 
 ## Ce que j'aime raconter / ce qui me fait réagir
 
