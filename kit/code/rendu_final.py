@@ -116,9 +116,10 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
              sub_overrides=None, script=None):
     os.makedirs(workdir, exist_ok=True)
     vo_placed = os.path.join(workdir, 'vo_placed.wav')
+    prise = vc.sans_echo(take, os.path.join(workdir, 'prise_sans_echo.wav'))   # écho de la pièce enlevé avant toute découpe
     if script:   # voix posée sur les timecodes du montage (la vidéo ne s'allonge que là où la voix déborde)
         from place_fixed import place_fixed2
-        starts, words, end, rep, bad, n = place_fixed2(take, script, take + '.words.json', vo_placed, 200.0, max_gap=float(os.environ.get('MAXGAP', 0.45)), min_gap=float(os.environ.get('MINGAP', 0.2)))
+        starts, words, end, rep, bad, n = place_fixed2(prise, script, take + '.words.json', vo_placed, 200.0, max_gap=float(os.environ.get('MAXGAP', 0.45)), min_gap=float(os.environ.get('MINGAP', 0.2)))
         for r in rep: print('PLACE', r)
         print('MORCEAUX', n, 'COUPES DANS LA PAROLE', bad)
         from place_fixed import ecarts
@@ -128,7 +129,7 @@ def run_part(mod, take, workdir, out, word_anchors, extras, fixes, beds=(), drop
         tg = [t for t, _ in script]
     else:
         ph = json.load(open(take + '.ph.json'))
-        starts, words, end = vc.place_natural(take, ph, vo_placed, start=0.45, extra=extras)
+        starts, words, end = vc.place_natural(prise, ph, vo_placed, start=0.45, extra=extras)
         tg = [p['t_target'] for p in ph]
     anchors = [(0.0, 0.0), (0.2, 0.2)]
     for k, (p, s) in enumerate(zip(tg, starts)):
