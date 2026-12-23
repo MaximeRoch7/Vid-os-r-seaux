@@ -66,7 +66,7 @@ segs = [
     dict(kind='v', src=R4 + 'DJI_20261209153330_0011_D.mp4', ss=6.0, eq=DJI,
          montre='jour 4, drone : long pont en bois dans la forêt', mot='pont'),                            # 27 teaser
 ]
-targets = [0, 0.2, 3.6, 7.3, 9.8, 14.0, 16.0, 19.0, 22.0, 25.2, 28.6, 33.2, 37.2, 40.2, 42.6, 45.4, 48.4, 51.8, 54.0,
+targets = [0, 0.2, 3.6, 7.3, 9.8, 14.0, 15.4, 19.0, 22.0, 25.2, 28.6, 33.2, 37.2, 40.2, 42.6, 45.4, 48.4, 51.8, 54.0,
            56.6, 59.0, 63.7, 68.8, 72.1, 75.0, 78.3, 80.8, 83.7]
 trans = [('fade', 0.12), ('fade', 0.3), ('fade', 0.35), ('fade', 0.35), ('wipeup', 0.35), ('fade', 0.3), ('fade', 0.35),
          ('slideleft', 0.35), ('fade', 0.35), ('fade', 0.3), ('fade', 0.35), ('fade', 0.35), ('slideleft', 0.35),
@@ -78,11 +78,11 @@ def overlay():
     carte = dict(title='JOUR 3', subtitle='Wilsons Prom – Sale', labels=LABELS, offsets={'Agnes Falls': (-30, -62)})
     return [
         gfx.Vignette(),
-        gfx.Title(0.5, 3.4, 'JOUR 3 · MELBOURNE – SYDNEY', 'LE PONT\nQUI TOURNE', y=330),
+        gfx.Title(0.5, 3.4, 'JOUR 3 · MELBOURNE – SYDNEY', 'LE PONT QUI TOURNE', y=320),
         gfx4.RealMap(3.8, 7.2, STOPS, p_from=0, p_to=1, show_upto=1, **carte),
         gfx.Banner(7.6, 9.9, 'AGNES FALLS', 'Scenic Reserve'),
-        gfx4.HeightGauge(14.1, 16.1, 59, 'de chute', vmax=60),
-        gfx.Fact(16.6, 19.0, 'AGNES', 'Agnes Louisa Gellion', y=480),
+        gfx4.HeightGauge(14.1, 15.6, 59, 'de chute', vmax=60),
+        gfx.Fact(15.9, 19.0, 'AGNES', 'Agnes Louisa Gellion', y=480),
         gfx18.Engage(19.5, 22.1, 'like', sub='si t\'as envie d\'y aller'),
         gfx.Fact(33.5, 36.9, ' m', 'du rivage jusqu\'au bout', y=1250, count=762),
         gfx18.Engage(38.0, 40.6, 'comment', sub='t\'irais au bout ?'),
@@ -100,8 +100,8 @@ def overlay():
     ]
 
 
-SFXE = [(0.3, 'whoosh_big/gust', 0.7), (0.5, 'swish/soft', 0.6), (3.5, 'whoosh_fast/crisp', 0.6), (7.6, 'swish/soft', 0.6),
-        (14.1, 'riser/air', 0.5), (16.6, 'pro_pop_in/round', 0.7), (21.9, 'whoosh_fast/crisp', 0.6),
+SFXE = [(3.0, 'riser/air', 0.4), (3.5, 'whoosh_fast/crisp', 0.6), (7.6, 'swish/soft', 0.6),
+        (14.1, 'riser/air', 0.5), (15.9, 'pro_pop_in/round', 0.7), (21.9, 'whoosh_fast/crisp', 0.6),
         (33.5, 'pro_pop_in/round', 0.7), (40.1, 'whoosh_fast/crisp', 0.6), (42.9, 'swish/soft', 0.6),
         (49.6, 'pro_pop_in/round', 0.7), (57.0, 'swish/soft', 0.6), (61.6, 'pro_pop_in/round', 0.7),
         (63.9, 'whoosh_fast/crisp', 0.5), (68.7, 'pro_impact/short', 0.5), (78.5, 'pro_typing_run/soft', 0.6),

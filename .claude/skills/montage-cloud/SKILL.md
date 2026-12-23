@@ -236,6 +236,9 @@ Chaque erreur qui a fait refaire un rendu, une page ou un fichier s'ajoute ici, 
 - **Phrases du script qui se chevauchent** : vérifier que chaque phrase tient avant le timecode suivant au débit de l'utilisateur (environ 5,2 syllabes/s).
 - **Face cam et prises** : Whisper peut inventer une phrase en double ; écouter, c'est-à-dire mesurer, les plages de parole avant de choisir une prise, et retirer les ratés (« non, on recommence », phrase abandonnée).
 - **Appels enchaînés** : le script du jour 8 disait « Like, abonne-toi, et partage-la » d'une traite, trois animations l'une sur l'autre. `gfx18.appels` refuse désormais tout script où deux appels sont à moins de 8 s ; il reconnaît les mêmes tournures que la voix.
+- **Titre du hook caché par lui** : `FaceHook` se dessine par-dessus `Title`, et sa casquette cachait le titre. Dessiner le titre après `FaceHook`, sur une seule ligne au-dessus de la casquette (`y=320`, modèle : `montages/MS_J3_final.py`).
+- **Sous-titre à 960 par défaut pendant un appel** : cette position couvrait la voiture, un panneau, les ibis. La placer plan par plan dans `SUBY` et regarder une image de chaque appel.
+- **Premier mot noyé** : un gros whoosh à 0,3 s couvrait « pont » dans le hook. « Ce pont » s'entendait « ce con », même à gain réduit. Aucun bruitage sous les premiers mots du hook ; transcrire les 8 premières secondes du MP4 sans prompt.
 - **Textes de publication** : aucun ressenti ni chiffre (nombre de jours, distances) qui ne vienne pas de lui ou d'une source vérifiée.
 
 ## Contrôles avant chaque envoi

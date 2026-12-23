@@ -51,6 +51,13 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 | MS J1 P2 | Partage-la à celui qui croit encore que c'est la Lune ! | Partage à quelqu'un qui ne le savait pas ! |
 | MS J1 P2 | Une partie des images vient du parc : ils te donnent un QR code. | Une partie des images vient du parc, il donne un QR code pour télécharger les images. |
 | MS J1 P2 | Le manchot vit au sud, il vole pas. | Le manchot vit au sud, il ne vole pas. |
+| MS J3 P1 | Je crois que c'est une des cascades avec le plus d'eau que j'ai vues. | … que j'ai vues jusqu'à maintenant. |
+| MS J3 P1 | Et Agnes ? C'est la fille d'un éleveur du coin. | Et Agnes, c'est la fille d'un éleveur du coin. |
+| MS J3 P1 | J'allais te dire : une jetée comme on en a vu plein. | J'allais dire une jetée comme on en a vu plein. |
+| MS J3 P1 | Ah non, si ! Elle est hyper longue, et regarde… elle est coudée. | Mais non, celle-ci est hyper longue et regarde, elle est courbée. |
+| MS J3 P1 | Moi, je suis pas allé au bout. | Moi, je ne suis pas allé au bout. |
+| MS J3 P1 | Et toi, t'irais ? | Et toi, est-ce que tu irais ? |
+| MS J3 P1 | 688 bornes au compteur. | Allez, 688 bornes au compteur. |
 
 ## Mes ressentis et avis, par jour et par lieu
 
