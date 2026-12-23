@@ -40,7 +40,8 @@ def vo_source(prises, out_mkv, out_wav):
     fc += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[v][a]'
     subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', fc, '-map', '[v]', '-map', '[a]',
                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-c:a', 'pcm_s16le', out_mkv], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out_mkv, '-ac', '1', '-ar', '48000', out_wav], check=True)
+    from voicecut import sans_echo, _dur
+    sans_echo(out_mkv, out_wav, [_dur(p) for p in prises])   # écho de la pièce enlevé dès la source
 
 
 def windows(clips, hide, pre=0.5, post=0.35, bridge=0.9):

@@ -403,12 +403,18 @@ def check_intelligible(voice_track, final_media, model, prompt='', min_ratio=0.9
     return ratio >= min_ratio, round(ratio, 3), lost
 
 
+ECHO_MAX = -28.0   # J3 : l'utilisateur entendait l'écho à -23 dB ; -32,6 après sans_echo
+
+
 def check_voice_intact(voice_track, final_media, total, floor_margin=6.0):
     """Contrôle obligatoire : aucune coupure de voix dans le rendu final.
     1) la piste voix posée doit finir AVANT la fin de la vidéo (marge >= 0,5 s) ;
     2) partout où la voix posée parle (> bruit de fond + 15 dB), le son final ne doit jamais
        tomber à un quasi-silence (< -50 dB) : un trou = une coupure (filtre, limiteur, troncature).
     Retourne (ok, rapport)."""
+    e = echo_db(voice_track)
+    print('ECHO RESTANT', e, 'dB sous la voix')
+    assert e <= ECHO_MAX, f'écho de pièce audible dans la voix ({e} dB) : passer la prise ENTIÈRE par sans_echo avant de la découper'
     import numpy as np
     dv, hop = _env(voice_track); df, _ = _env(final_media)
     live = dv[dv > -100]
@@ -430,3 +436,49 @@ def check_voice_intact(voice_track, final_media, total, floor_margin=6.0):
            f"{len(holes)} coupure(s) de voix" + (f" : {holes[:10]}" if holes else '')
            + ('' if len(df) * hop >= vend else f", SON FINAL ARRÊTÉ à {len(df) * hop:.2f} s"))
     return ok, rep
+
+
+def _wpe(y):
+    """y (micros, échantillons) à 48 kHz -> sans la traîne de la pièce (WPE : prédiction linéaire, aucun décalage)."""
+    import numpy as np
+    from nara_wpe.wpe import wpe
+    from nara_wpe.utils import stft, istft
+    Y = stft(y, size=2048, shift=512).transpose(2, 0, 1)
+    Z = np.concatenate([wpe(Y[k:k + 32], taps=20, delay=2, iterations=3, statistics_mode='full')
+                        for k in range(0, len(Y), 32)]).transpose(1, 2, 0)   # par bandes : la prise entière d'un coup sature la mémoire
+    return istft(Z, size=2048, shift=512)[:, :y.shape[1]]
+
+
+def _lire48(src):
+    import numpy as np
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-vn', '-ac', '2', '-ar', '48000', '-f', 'f32le', '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(np.float64)
+
+
+def _part_echo(avant, apres):
+    import numpy as np
+    return float(10 * np.log10(((avant - apres) ** 2).sum() / (avant ** 2).sum() + 1e-12))
+
+
+def echo_db(src):
+    """Écho de pièce qui reste dans une voix, en dB sous la voix (ce que le WPE trouve encore à enlever)."""
+    x = _lire48(src).mean(0)[None]
+    return round(_part_echo(x, _wpe(x)), 1)
+
+
+def sans_echo(src, out, durees=None):
+    """Prise brute -> out (mono 48 kHz, même durée, même calage) sans l'écho de la pièce, et sur UN micro : mélanger
+    les deux micros du téléphone brouille la voix. durees : durée de chaque prise si src en contient plusieurs (l'écho
+    change avec la place du téléphone). À appeler sur la prise entière, avant toute découpe."""
+    import numpy as np, soundfile as sf
+    x = _lire48(src); n = x.shape[1]
+    b = [0] + [min(n, int(round(c * 48000))) for c in np.cumsum(durees[:-1] if durees else [])] + [n]
+    res = []
+    for i, j in zip(b, b[1:]):
+        if not np.abs(x[:, i:j]).max(): res.append(np.zeros(j - i)); continue
+        y = x[:, i:j]; z = _wpe(y)
+        k = min((0, 1), key=lambda c: _part_echo(y[c], z[c]) if y[c].any() else 99)   # micro le moins réverbéré
+        print(f'ECHO ENLEVÉ {_part_echo(y[k], z[k]):.1f} dB sous la voix (micro {k + 1})'); res.append(z[k])
+    r = np.concatenate(res); sf.write(out, r / max(1.0, np.abs(r).max() / 0.99), 48000)
+    return out
