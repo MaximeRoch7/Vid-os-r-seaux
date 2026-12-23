@@ -52,7 +52,10 @@ def _hide(part):
     tcs = [t for t, _, _ in m.S] + [99]
     return [(0.0, 3.5)] + [(tcs[i] - 0.1, tcs[i + 1] - 0.1) for i, (_, md, _) in enumerate(m.S) if md == 'VO']
 HIDE = {p: _hide(p) for p in ('P1',)}
-SUBY = {'P1': [(3.6, 7.3, 1360), (15.4, 19.0, 1340), (33.2, 37.2, 960), (40.2, 42.6, 1360), (63.7, 68.8, 1340), (68.8, 72.1, 440), (78.3, 80.9, 1260)]}   # hors cartes, panneau, 762 m, schéma, archive, compteur
+# hors cartes, panneaux écrits, cascade, ibis, îlot, schéma, archive, compteur et voiture (regardé plan par plan)
+SUBY = {'P1': [(3.6, 7.3, 1360), (9.8, 14.0, 420), (15.4, 19.0, 1340), (19.0, 22.0, 680), (25.2, 28.6, 400), (33.2, 37.2, 960),
+               (40.2, 42.6, 1360), (42.6, 45.4, 1250), (45.4, 48.4, 450), (51.8, 54.0, 640), (63.7, 68.8, 1340),
+               (68.8, 72.1, 440), (78.3, 80.8, 1260), (80.8, 83.7, 700)]}
 XHIDE = {'P1': []}
 PAD0, PAD1 = 0.08, 0.15
 PART = sys.argv[1]
@@ -132,10 +135,14 @@ class Subs(gfx.Subs):
     def draw(self, base, t):
         if t >= HOOK[1] + 0.05 or t < 0.2: super().draw(base, t)   # hook : il parle en plein écran, sous-titres après
 class FaceCam(fc.FaceCam):
+    def __init__(self, *a):
+        super().__init__(*a)   # épaules coupées par le bord de la prise : fondu sur les côtés
+        self.fade[:, -70:] *= np.linspace(1, 0, 70); self.fade[:, :20] *= np.linspace(0, 1, 20)
     def draw(self, base, t):
         if not any(a <= t < b for a, b in XHIDE[PART]): super().draw(base, t)
 FCW = [(a, b) for a, b in FCW if not any(x <= a and b <= y for x, y in XHIDE[PART])]
-els += [fc.FaceHook(FACE, HOOK[0], HOOK[1]), FaceCam(FACE, WIN, POSE), Subs(wds, yfn)]
+titre = [e for e in els if type(e).__name__ == 'Title']; els = [e for e in els if e not in titre]   # titre devant lui, pas derrière sa casquette
+els += [fc.FaceHook(FACE, HOOK[0], HOOK[1]), *titre, FaceCam(FACE, WIN, POSE), Subs(wds, yfn)]
 # son : nappes du premier rendu (amb.wav) baissées sous la voix ; bruitages (SFXE + son propre de chaque appel,
 # comme run_part) jamais baissés sous la voix, sinon ils disparaissent (J2 P1 : appels inaudibles).
 sfx = WORK + '/sfx_final.wav'

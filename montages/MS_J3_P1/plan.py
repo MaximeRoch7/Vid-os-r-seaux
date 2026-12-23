@@ -78,7 +78,7 @@ def overlay():
     carte = dict(title='JOUR 3', subtitle='Wilsons Prom – Sale', labels=LABELS, offsets={'Agnes Falls': (-30, -62)})
     return [
         gfx.Vignette(),
-        gfx.Title(0.5, 3.4, 'JOUR 3 · MELBOURNE – SYDNEY', 'LE PONT\nQUI TOURNE', y=330),
+        gfx.Title(0.5, 3.4, 'JOUR 3 · MELBOURNE – SYDNEY', 'LE PONT QUI TOURNE', y=320),
         gfx4.RealMap(3.8, 7.2, STOPS, p_from=0, p_to=1, show_upto=1, **carte),
         gfx.Banner(7.6, 9.9, 'AGNES FALLS', 'Scenic Reserve'),
         gfx4.HeightGauge(14.1, 15.6, 59, 'de chute', vmax=60),
@@ -100,7 +100,7 @@ def overlay():
     ]
 
 
-SFXE = [(0.3, 'whoosh_big/gust', 0.7), (0.5, 'swish/soft', 0.6), (3.5, 'whoosh_fast/crisp', 0.6), (7.6, 'swish/soft', 0.6),
+SFXE = [(0.3, 'whoosh_big/gust', 0.35), (0.5, 'swish/soft', 0.6), (3.5, 'whoosh_fast/crisp', 0.6), (7.6, 'swish/soft', 0.6),
         (14.1, 'riser/air', 0.5), (15.9, 'pro_pop_in/round', 0.7), (21.9, 'whoosh_fast/crisp', 0.6),
         (33.5, 'pro_pop_in/round', 0.7), (40.1, 'whoosh_fast/crisp', 0.6), (42.9, 'swish/soft', 0.6),
         (49.6, 'pro_pop_in/round', 0.7), (57.0, 'swish/soft', 0.6), (61.6, 'pro_pop_in/round', 0.7),
