@@ -238,7 +238,7 @@ Chaque erreur qui a fait refaire un rendu, une page ou un fichier s'ajoute ici, 
 - **Appels enchaînés** : le script du jour 8 disait « Like, abonne-toi, et partage-la » d'une traite, trois animations l'une sur l'autre. `gfx18.appels` refuse désormais tout script où deux appels sont à moins de 8 s ; il reconnaît les mêmes tournures que la voix.
 - **Titre du hook caché par lui** : `FaceHook` se dessine par-dessus `Title`, et sa casquette cachait le titre. Dessiner le titre après `FaceHook`, sur une seule ligne au-dessus de la casquette (`y=320`, modèle : `montages/MS_J3_final.py`).
 - **Sous-titre à 960 par défaut pendant un appel** : cette position couvrait la voiture, un panneau, les ibis. La placer plan par plan dans `SUBY` et regarder une image de chaque appel.
-- **Premier mot noyé** : un gros whoosh à 0,3 s couvrait « pont » dans le hook. Gain 0,35 au plus sur le bruitage posé sous le premier mot, puis relire `INTELLIGIBLE`.
+- **Premier mot noyé** : un gros whoosh à 0,3 s couvrait « pont » dans le hook. « Ce pont » s'entendait « ce con », même à gain réduit. Aucun bruitage sous les premiers mots du hook ; transcrire les 8 premières secondes du MP4 sans prompt.
 - **Textes de publication** : aucun ressenti ni chiffre (nombre de jours, distances) qui ne vienne pas de lui ou d'une source vérifiée.
 
 ## Contrôles avant chaque envoi

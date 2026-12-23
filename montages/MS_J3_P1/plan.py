@@ -100,7 +100,7 @@ def overlay():
     ]
 
 
-SFXE = [(0.3, 'whoosh_big/gust', 0.35), (0.5, 'swish/soft', 0.6), (3.5, 'whoosh_fast/crisp', 0.6), (7.6, 'swish/soft', 0.6),
+SFXE = [(3.0, 'riser/air', 0.4), (3.5, 'whoosh_fast/crisp', 0.6), (7.6, 'swish/soft', 0.6),
         (14.1, 'riser/air', 0.5), (15.9, 'pro_pop_in/round', 0.7), (21.9, 'whoosh_fast/crisp', 0.6),
         (33.5, 'pro_pop_in/round', 0.7), (40.1, 'whoosh_fast/crisp', 0.6), (42.9, 'swish/soft', 0.6),
         (49.6, 'pro_pop_in/round', 0.7), (57.0, 'swish/soft', 0.6), (61.6, 'pro_pop_in/round', 0.7),
