@@ -81,7 +81,7 @@ Tout le circuit tient dans le repo `Vid-os-r-seaux` : le code du kit Boussole, s
 
 ## Réglages imposés
 
-- **Image** : 1080 × 1920, 30 images/s constant, H.264 High niveau 4.1, CRF 20 plafonné à 9 Mbit/s (buffer 18 Mbit), GOP 60, BT.709, `-movflags +faststart`. Moins de 100 Mo par partie. Un seul export pour toutes les plateformes.
+- **Image** : 1080 × 1920, 30 images/s constant, H.264 High niveau 4.1, CRF 20 plafonné à 8,5 Mbit/s (buffer 17 Mbit : à 9, 89 s pesaient 103 Mo), GOP 60, BT.709, `-movflags +faststart`. Moins de 100 Mo par partie. Un seul export pour toutes les plateformes.
 - **Son** : AAC 192 kbit/s, stéréo (2 canaux), 48 kHz, -14 LUFS (± 0,5), crête ≤ -1,5 dB, mesurés sur le MP4 final (`fixaudio`, qui vise -1,6 dB pour garder une marge).
 - **Étalonnage** : iPhone (HLG 10 bits) contraste 1,06 / saturation 1,12 ; drone DJI contraste 1,08 / saturation 1,15 (un peu de gamma si le ciel est couvert). Ne pas changer de méthode d'étalonnage en cours de série.
 - **Coupes** : jamais de coupe d'une seule image entre deux plans : fondu de 0,12 s minimum.

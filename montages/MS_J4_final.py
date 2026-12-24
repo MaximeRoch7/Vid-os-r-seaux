@@ -32,10 +32,10 @@ CLIPS = {
     (57.85, 61.93, 48.1, "Passer le drone entre les poteaux ? Tranquille, je sais maîtriser mon drone."),
     (62.98, 65.02, 53.1, "Et toi, tu oserais ? Dis-le en commentaire."),
     (66.46, 68.06, 56.2, "On repart, direction la côte."),
-    (69.19, 74.52, 58.5, "Cape Conran, c'est beau, hein ? Mais bon, des rochers, des vagues, c'est la côte, et voilà quoi."),
+    (69.19, 74.43, 58.59, "Cape Conran, c'est beau, hein ? Mais bon, des rochers, des vagues, c'est la côte, et voilà quoi."),
     (75.52, 77.30, 64.1, "Enregistre la vidéo si tu prépares ton road trip."),
     (79.14, 80.78, 67.0, "Dernier arrêt, juste à côté."),
-    (82.11, 87.26, 69.4, "Sailors Grave, la tombe des marins. J'ai vu que le panneau, et personne n'est sûr de l'histoire."),
+    (82.11, 87.15, 69.51, "Sailors Grave, la tombe des marins. J'ai vu que le panneau, et personne n'est sûr de l'histoire."),
     (88.27, 89.94, 74.9, "Envoie ça à un pote qui aime les mystères."),
     (91.78, 94.08, 77.05, "Si t'as un seul arrêt à faire, les silt jetties."),
     (95.08, 97.00, 79.7, "Et ça y est, on a passé les mille bornes."),
@@ -52,7 +52,7 @@ HIDE = {p: _hide(p) for p in ('P1',)}
 # hors carte, panneaux, cadre orange, schéma, compteur, voiture et lui (regardé plan par plan)
 SUBY = {'P1': [(3.6, 7.3, 1360), (7.3, 10.0, 640), (10.0, 17.2, 400), (17.2, 20.7, 560), (20.7, 24.0, 740), (24.0, 26.2, 1300),
                (26.2, 30.1, 1360), (30.1, 37.3, 480), (37.3, 42.2, 760), (42.2, 47.9, 1060), (56.0, 58.3, 1300), (58.3, 63.8, 1360),
-               (63.8, 66.8, 1030), (66.8, 69.0, 1300), (69.0, 71.6, 560), (71.6, 74.2, 500), (74.2, 76.8, 680), (76.8, 79.5, 560),
+               (63.8, 66.8, 1030), (66.8, 69.0, 1300), (69.0, 71.6, 560), (71.6, 74.2, 500), (74.2, 76.8, 680), (76.8, 79.5, 690),
                (79.5, 82.4, 1360), (82.4, 85.1, 700), (85.1, 87.1, 1360)]}
 XHIDE = {'P1': []}
 PAD0, PAD1 = 0.08, 0.15
