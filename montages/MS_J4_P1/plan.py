@@ -37,7 +37,7 @@ segs = [
     dict(kind='v', src=V(2571), ss=0.0, eq=IPH, montre='cadre orange #LakesEntrance, puis la mer', mot='Lakes'),  # 9
     dict(kind='v', src=V(2572), ss=0.8, eq=IPH, montre='la passe entre les lacs et la mer', mot='passage'),  # 10
     dict(kind='v', src=V(2574), ss=2.5, eq=IPH, montre='transition : piste de gravier en forêt, vers Stony Creek'),  # 11
-    dict(kind='v', src=D('0014'), ss=0.0, eq=DJI, montre='drone : le pont en bois entier, dans la forêt', mot='pont'),  # 12
+    dict(kind='v', src=D('0014'), ss=0.0, eq=DJI, montre='drone : le pont en bois entier, dans la forêt', mot=('pont', 37.0)),  # 12
     dict(kind='v', src=D('0010'), ss=20.0, eq=DJI, montre='drone : au-dessus des rails, tout le long du pont'),  # 13
     dict(kind='v', src=D('0010'), ss=25.0, eq=DJI, montre='drone : les rails et les traverses abîmées, vus du dessus'),  # 14 schéma
     dict(kind='v', src=D('0013'), ss=0.0, eq=DJI, montre='drone : passage entre les poteaux du pont'),     # 15
@@ -50,7 +50,7 @@ segs = [
     dict(kind='p', src=P(2588), move='in', amount=0.10, pfocus=(0.52, 0.45), montre='panneau vert Sailors Grave', mot='Sailors'),  # 22
     dict(kind='v', src=V(2587), ss=3.6, eq=IPH, montre='plage grise, algues et rochers près de Sailors Grave'),  # 23
     dict(kind='v', src=V(2587), ss=9.6, eq=IPH, montre='la même plage, vagues et forêt au loin'),          # 24
-    dict(kind='v', src=D('0002'), ss=20.0, eq=DJI, montre='drone : la voiture sur la langue de terre des silt jetties', mot='jetties'),  # 25
+    dict(kind='v', src=D('0002'), ss=20.0, eq=DJI, montre='drone : la voiture sur la langue de terre des silt jetties', mot=('jetties', 70.0)),  # 25
     dict(kind='v', src=D('0004'), ss=16.0, eq=DJI, montre='drone : la voiture de dos sur la piste'),       # 26 compteur
     dict(kind='v', src=D('0009'), ss=13.5, eq=DJI, montre='drone : les silt jetties vues de très haut'),   # 27 abonne-toi
     dict(kind='p', src=R5 + 'IMG_2632.jpg', move='in', amount=0.12, pfocus=(0.38, 0.45), montre='jour 5 : panneau Welcome to New South Wales', mot='État'),  # 28
@@ -75,9 +75,9 @@ def overlay():
         gfx.Fact(14.6, 17.0, ' km', 'environ, de terre dans le lac', y=1180, count=8),
         gfx18.Engage(21.0, 23.6, 'like', sub='pour la vue'),
         gfx.Banner(26.6, 29.4, 'LAKES ENTRANCE', 'Victoria', y=1000),
-        gfx.Fact(38.6, 40.1, 'STONY CREEK', 'Trestle Bridge, 1916', y=480, big_size=120),
-        gfx.Fact(40.4, 42.1, ' m', 'de long', y=480, count=247),
-        gfx20.TrestleWreck(42.5, 47.7, 44.6, 'JUIN 1964 · LE DÉRAILLEMENT', '11 wagons déraillent, 3 tombent aussitôt'),
+        gfx.Fact(37.7, 39.75, 'STONY CREEK', 'Trestle Bridge, 1916', y=480, big_size=120),
+        gfx.Fact(39.95, 42.1, ' m', 'd\'après le panneau sur place', y=480, count=247),
+        gfx20.TrestleWreck(42.5, 47.7, 45.6, 'JUIN 1964 · LE DÉRAILLEMENT', '11 wagons déraillent, 3 tombent aussitôt'),
         gfx18.Engage(53.9, 56.5, 'comment', sub='t\'oserais ?'),
         gfx.Banner(58.6, 61.3, 'CAPE CONRAN', 'Coastal Park, Victoria'),
         gfx18.Engage(64.0, 66.6, 'save', sub='pour ton road trip'),
@@ -89,8 +89,8 @@ def overlay():
 
 
 SFXE = [(3.4, 'whoosh_fast/crisp', 0.6), (7.6, 'swish/soft', 0.6), (12.3, 'riser/air', 0.4), (14.6, 'pro_pop_in/round', 0.7),
-        (23.8, 'whoosh_fast/crisp', 0.6), (26.6, 'swish/soft', 0.6), (33.4, 'whoosh_fast/crisp', 0.6), (38.6, 'pro_pop_in/round', 0.7),
-        (40.4, 'pro_pop_in/round', 0.6), (42.4, 'swish/soft', 0.5), (45.2, 'pro_impact/short', 0.7),
+        (23.8, 'whoosh_fast/crisp', 0.6), (26.6, 'swish/soft', 0.6), (33.4, 'whoosh_fast/crisp', 0.6), (37.7, 'pro_pop_in/round', 0.7),
+        (39.95, 'pro_pop_in/round', 0.6), (42.4, 'swish/soft', 0.5), (46.2, 'pro_impact/short', 0.7),
         (55.8, 'whoosh_fast/crisp', 0.5), (58.6, 'swish/soft', 0.6), (66.6, 'whoosh_fast/crisp', 0.6),
         (69.2, 'pro_impact/short', 0.4), (79.7, 'pro_typing_run/soft', 0.6), (85.0, 'whoosh_big/gust', 0.7),
         (86.8, 'riser/air', 0.5), (87.0, 'pro_pop_in/round', 0.6)]
