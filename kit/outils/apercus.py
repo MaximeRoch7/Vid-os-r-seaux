@@ -5,7 +5,7 @@ import os, sys
 from PIL import Image, ImageEnhance
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.join(K, 'code'))
-import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15, gfx16, gfx17, gfx18, gfx19
+import gfx, gfx4, gfx5, gfx6, gfx7, gfx8, gfx9, gfx10, gfx11, gfx12, gfx13, gfx14, gfx15, gfx16, gfx17, gfx18, gfx19, gfx20, gfx21
 from engine import W, H
 from cover import Cover
 
@@ -67,6 +67,8 @@ SPECS = [
                                                                                  (1.6, 'IL VOLE ?', 'NON', 'OUI')],
                                                     win=(2.8, 0))),
     ('swingbridge', GORGE, 2.2, lambda: gfx19.SwingBridge(0, 6, 0.5)),
+    ('trestlewreck', GORGE, 3.5, lambda: gfx20.TrestleWreck(0, 6, 2.0, 'JUIN 1964 · LE DÉRAILLEMENT', '11 wagons déraillent, 3 tombent aussitôt')),
+    ('orcahunt', PLAGE, 2.6, lambda: gfx21.OrcaHunt(0, 6, 4.0, 'EDEN · LES ORQUES ET LES BALEINIERS', 'elles poussent la baleine vers la barque', 'en échange : la langue de la baleine')),
     ('engage', PLAGE, 2.0, lambda: _Pile([gfx18.Engage(0, 6, k, sub=s, y=330 + 230 * i) for i, (k, s) in enumerate(
         [('like', "si t'as kiffé"), ('follow', 'pour la suite'), ('comment', 'ton avis'), ('share', 'à ton pote'),
          ('save', 'pour ton trip')])])),

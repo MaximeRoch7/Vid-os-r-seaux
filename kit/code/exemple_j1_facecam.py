@@ -137,7 +137,7 @@ if __name__ == '__main__':
     n = int(round(T * FPS))
     cmd = ['ffmpeg', '-y', '-v', 'error', '-i', WD + '/base.mp4', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}',
            '-r', str(FPS), '-i', '-', '-i', mix, '-filter_complex', '[0:v][1:v]overlay=0:0:format=auto,format=yuv420p[v]',
-           '-map', '[v]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', '9M', '-bufsize', '18M',
+           '-map', '[v]', '-map', '2:a', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', '8500k', '-bufsize', '17M',
            '-profile:v', 'high', '-level:v', '4.1', '-g', '60', '-r', str(FPS), '-color_primaries', 'bt709',
            '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '48000',
            '-movflags', '+faststart', '-t', f'{T:.3f}', OUT]

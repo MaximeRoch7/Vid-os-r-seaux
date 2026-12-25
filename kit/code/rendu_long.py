@@ -150,7 +150,7 @@ def render_long(segs, trans, targets, total, overlay_fn, workdir, out, sfx_event
     cmd = ['ffmpeg', '-y', '-v', 'error', '-i', os.path.join(workdir, 'base.mp4'),
            '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', mix,
            '-filter_complex', '[0:v][1:v]overlay=0:0:format=auto,format=yuv420p[v]', '-map', '[v]', '-map', '2:a',
-           '-c:v', 'libx264', '-preset', preset, '-crf', '20', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high',
+           '-c:v', 'libx264', '-preset', preset, '-crf', '20', '-maxrate', '8500k', '-bufsize', '17M', '-profile:v', 'high',
            '-level:v', '4.1', '-g', '60', '-r', str(FPS), '-color_primaries', 'bt709', '-color_trc', 'bt709',
            '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '48000',
            '-movflags', '+faststart', '-t', f'{total:.3f}', out]
