@@ -28,3 +28,16 @@ Boucle de randonnée des Pinnacles (nom donné par l'utilisateur ; Beowa Nationa
 | 2649 photo | | Pinnacles serrés, la plus nette séparation orange et blanc ; candidate miniature |
 | 2650 mov | 10,9 s | Pinnacles de loin (0 s), zoom et panoramique sur la falaise (2 à 6 s), puis mer et pins (7 à 10 s) |
 | 2651 photo | | Pinnacles de l'autre côté, grand ciel et mer |
+
+Tathra, de 16 h 48 à 16 h 52. Vidéos en HLG 10 bits.
+
+| Fichier | Durée | Ce que l'image montre |
+|---|---|---|
+| 2652 mov | 10,1 s | bâtiment rouge et ponton en bois de Tathra (0 à 3 s), baie (4 s), côte rocheuse et vagues (5 à 8 s), retour sur le ponton (9 s) |
+| 2653 mov | 4,6 s | plan presque fixe : rocher au milieu de l'écume, mer bleu foncé |
+| 2654 mov | 9,2 s | plan fixe **horizontal** : vagues sur une crique de galets (à recadrer en 9:16) |
+| 2655 photo | | panneau Tathra Headland Walk, courant est-australien (EAC), de la mer de Corail vers le sud. Vitesse « up to 3? km/h », chiffre abîmé et valeur suspecte : ne pas la citer sans source |
+| 2656 photo | | panneau Tathra Headland Walk : baleines (*walambura*) vers le nord en juin-juillet, vers le sud de septembre à novembre ; grands requins blancs (*narangga*) aperçus parfois |
+| 2657 mov | 10,4 s | panoramique : rochers, écume (2 à 6 s, son ombre au sol vers 3 s), cap rocheux, chemin à rambarde (9 s) |
+| 2658 photo | | panneau Tathra Headland Walk : route taillée à la main dans les années 1860 pour le quai, abîmée dans les années 1950, emportée par la mer dans les années 1970 ; le sentier suit l'ancienne route |
+| 2659 photo | | Tathra Wharf entier : bâtiment rouge, ponton sur pilotis, pêcheurs, plage derrière |
