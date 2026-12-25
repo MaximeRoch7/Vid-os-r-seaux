@@ -42,7 +42,7 @@ Tathra, de 16 h 48 à 16 h 52. Vidéos en HLG 10 bits.
 | 2658 photo | | panneau Tathra Headland Walk : route taillée à la main dans les années 1860 pour le quai, abîmée dans les années 1950, emportée par la mer dans les années 1970 ; le sentier suit l'ancienne route |
 | 2659 photo | | Tathra Wharf entier : bâtiment rouge, ponton sur pilotis, pêcheurs, plage derrière |
 
-Dernier arrêt, 17 h 42 à 17 h 44, entre Tathra et Bermagui : nom du lieu à demander à l'utilisateur. Vidéos en HLG 10 bits.
+Dernier arrêt, 17 h 42 à 17 h 44, entre Tathra et Bermagui : Michael Lerner Lookout (nom donné par l'utilisateur). Vidéos en HLG 10 bits.
 
 | Fichier | Durée | Ce que l'image montre |
 |---|---|---|
@@ -56,8 +56,8 @@ Dernier arrêt, 17 h 42 à 17 h 44, entre Tathra et Bermagui : nom du lieu à de
 ## Repères
 
 - Compteur donné par l'utilisateur : 1228 km en fin de journée, non loin de Bermagui ; 1003 à la fin du jour 4, soit 225 km.
-- Teasing du jour 4 à payer : « Demain… on change d'État » et les falaises orange et blanches (Pinnacles). Texte dans la branche `claude/pensive-fermat-te4iml` (demande 23, pas encore dans `main`) : partir de cette branche pour le montage.
-- Aucun plan de drone ni de route dans les rushes reçus.
+- Teasing du jour 4 à payer : « Demain… on change d'État » et les falaises orange et blanches (Pinnacles).
+- Aucun plan de drone ni de route ce jour-là. L'utilisateur envoie des plans de route de ses archives (Drive ou ici), à ajouter au dépôt `plans-de-route` : **attendre ces plans avant de commencer le montage**.
 
 ## Faits relevés
 

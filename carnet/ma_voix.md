@@ -137,6 +137,25 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 - Un seul arrêt à conseiller : « Non, en vrai, rien de spécial sur cette journée-là, en vrai. Hein. À part Cap Conran, peut-être, mais... Parce que le reste, bon, faut aimer les ponts, quoi. »
 - Finalement, l'arrêt à conseiller : « Et oui les silt jetties » (réponse du 23 déc. 2026)
 
+### Melbourne-Sydney Jour 5 · Le panneau New South Wales
+- Ce que j'en pense : « c'est un panneau classique, hein. Il n'y a rien de spécial, c'est juste qu'il est plein d'autocollants et c'est impressionnant à voir le nombre d'autocollants qu'il y a. Et moi, j'en ai pas mis et j'ai pas laissé de mots non plus dessus parce que j'avais rien sous la main. » (réponse du 25 déc. 2026)
+
+### Melbourne-Sydney Jour 5 · Eden
+- Les orques : « je ne connaissais pas du tout l'histoire des orques et des baleiniers, j'ai découvert avec le panneau et c'est fou quand même, les animaux ils aident les hommes quoi. » (réponse du 25 déc. 2026)
+
+### Melbourne-Sydney Jour 5 · Les Pinnacles
+- Ce que j'en pense : « c'était magnifique. C'est le plus bel endroit du tronçon là que j'ai fait cette journée-là. Donc s'il y a un seul arrêt à faire, c'est ça, c'est les pinacles. Trop beau. » (réponse du 25 déc. 2026)
+
+### Melbourne-Sydney Jour 5 · Tathra
+- Le quai : « de voir la grosse maison sur la jetée. C'est une jetée, je crois, non ? Voilà, c'est quand même une grosse maison sur la jetée, quoi. » (réponse du 25 déc. 2026)
+- Le sentier sur l'ancienne route : « J'ai fait ça, moi ? Je sais plus. » (ne rien lui faire dire dessus)
+
+### Melbourne-Sydney Jour 5 · Michael Lerner Lookout
+- Dernier arrêt, 17 h 43 ; aucun avis donné. (réponse du 25 déc. 2026)
+
+### Melbourne-Sydney Jour 5 · La journée (225 km, 1228 au compteur)
+- « il n'y a pas eu de galère, je crois pas, je me rappelle pas. Un truc marrant. Non, le truc marrant, c'est sur la journée du lendemain. » (réponse du 25 déc. 2026)
+
 ## Ce que j'aime raconter / ce qui me fait réagir
 
 ## Ce que je ne dirais jamais
