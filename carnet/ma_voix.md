@@ -35,6 +35,10 @@ Règles d'usage (pour Claude) :
 | « Ah oui, si » | quand je me corrige et change d'avis | réponse du 22 déc. 2026 |
 | « c'est trop marrant » / « c'était rigolo » | pour les animaux | réponse du 22 déc. 2026 |
 | « j'ai vu des trucs » | fin de liste, à l'oral | réponse du 22 déc. 2026 |
+| « c'était ouf » | enthousiasme | réponse du 23 déc. 2026 |
+| « bah go, je vais y aller » | quand je me décide sur un coup de tête | réponse du 23 déc. 2026 |
+| « un petit lopin de terre » | pour une bande de terre étroite | réponse du 23 déc. 2026 |
+| « faut aimer les ponts, quoi » | pour nuancer un conseil | réponse du 23 déc. 2026 |
 
 ## Tournures à l'enregistrement
 
@@ -113,6 +117,25 @@ Phrases du script que j'ai dites autrement en enregistrant (sortie `ECART` du re
 ### Melbourne-Sydney Jour 3 · Le pont tournant de Sale
 - Ce que j'en pense : « je ne savais pas du tout au début, mais après, j'ai lu les affiches qui expliquent et c'est fou de se dire qu'on tournait des ponts à la main avant. » (réponse du 22 déc. 2026)
 - La journée : « J'ai pas eu de galère spécialement. »
+
+### Melbourne-Sydney Jour 4 · Silt jetties (Mitchell River)
+- Ce que j'ai ressenti : « Quand j'ai vu que la route elle se rétrécissait comme ça et que que le côté de la route se rétrécissait comme ça et que j'avais de l'eau juste à droite et à gauche, je me suis dit il faut que je sorte le drone. C'est une trop belle vidéo à faire, c'était incroyable. C'était non vraiment c'était ouf de rouler sur un petit lopin de terre comme ça entre l'eau, c'était vraiment trop bien. » (réponse du 23 déc. 2026)
+
+### Melbourne-Sydney Jour 4 · Lakes Entrance
+- Ce que j'en pense : « c'est juste une belle vue en vrai, mais ça vaut quand même l'arrêt, ouais. » (réponse du 23 déc. 2026)
+
+### Melbourne-Sydney Jour 4 · Stony Creek Trestle Bridge
+- Comment j'y suis allé : « j'avais vu le pont sur Google et du coup je me suis dit bah go, je vais y aller, il a l'air d'être bien le pont et pareil du coup c'était un petit endroit bien isolé pour faire voler le drone entre les pieds du pont et c'était entre les poteaux et voilà c'est ça. » (réponse du 23 déc. 2026)
+- Le drone entre les poteaux : « Non, c'était tranquille de le faire voler, moi je sais maîtriser mon drone quoi. »
+
+### Melbourne-Sydney Jour 4 · Cape Conran et Sailors Grave
+- Cape Conran : « En vrai, c'était beau, hein. Mais bon, ça ressemble à tout ce que j'ai vu précédemment, quoi. C'est la côte et voilà, quoi. Il y a des rochers, il y a des vagues. Il n'y a rien de plus à cet endroit-là, quoi. » (réponse du 23 déc. 2026)
+- Sailors Grave : « j'ai vu seulement le panneau de Sailor's Grave. »
+
+### Melbourne-Sydney Jour 4 · La journée (315 km, 1003 au compteur)
+- « Pas de galère, pas de surprise, pas de trucs marrants, non, non, non. » (réponse du 23 déc. 2026)
+- Un seul arrêt à conseiller : « Non, en vrai, rien de spécial sur cette journée-là, en vrai. Hein. À part Cap Conran, peut-être, mais... Parce que le reste, bon, faut aimer les ponts, quoi. »
+- Finalement, l'arrêt à conseiller : « Et oui les silt jetties » (réponse du 23 déc. 2026)
 
 ## Ce que j'aime raconter / ce qui me fait réagir
 

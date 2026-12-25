@@ -321,7 +321,7 @@ def finalize_preview(workdir, overlay_fn, total, out, sfx_wav, amb_gain=1.0, sfx
            '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
            '-i', os.path.join(workdir, 'amb.wav'), '-i', sfx_wav,
            '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
-           '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-level:v', '4.1', '-g', '60', '-r', str(FPS),
+           '-maxrate', '8500k', '-bufsize', '17M', '-profile:v', 'high', '-level:v', '4.1', '-g', '60', '-r', str(FPS),
            '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
            '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '48000', '-movflags', '+faststart',
            '-t', f'{total:.3f}', out]
