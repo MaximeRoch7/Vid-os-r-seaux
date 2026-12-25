@@ -57,7 +57,7 @@ Dernier arrêt, 17 h 42 à 17 h 44, entre Tathra et Bermagui : Michael Lerner Lo
 
 - Compteur donné par l'utilisateur : 1228 km en fin de journée, non loin de Bermagui ; 1003 à la fin du jour 4, soit 225 km.
 - Teasing du jour 4 à payer : « Demain… on change d'État » et les falaises orange et blanches (Pinnacles).
-- Aucun plan de drone ni de route ce jour-là. L'utilisateur envoie des plans de route de ses archives (Drive ou ici), à ajouter au dépôt `plans-de-route` : **attendre ces plans avant de commencer le montage**.
+- Aucun plan de drone ni de route ce jour-là : les transitions viennent de la banque `plans-de-route` (`bitume_cote/DJI_1128_a`, `b`, `c`, `e`, `f` et `bitume_foret/IMG_0671`, reçus le 25 déc. 2026). Ne pas les reprendre au jour 6.
 
 ## Faits relevés
 
