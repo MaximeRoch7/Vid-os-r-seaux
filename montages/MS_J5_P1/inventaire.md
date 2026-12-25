@@ -41,3 +41,37 @@ Tathra, de 16 h 48 à 16 h 52. Vidéos en HLG 10 bits.
 | 2657 mov | 10,4 s | panoramique : rochers, écume (2 à 6 s, son ombre au sol vers 3 s), cap rocheux, chemin à rambarde (9 s) |
 | 2658 photo | | panneau Tathra Headland Walk : route taillée à la main dans les années 1860 pour le quai, abîmée dans les années 1950, emportée par la mer dans les années 1970 ; le sentier suit l'ancienne route |
 | 2659 photo | | Tathra Wharf entier : bâtiment rouge, ponton sur pilotis, pêcheurs, plage derrière |
+
+Dernier arrêt, 17 h 42 à 17 h 44, entre Tathra et Bermagui : nom du lieu à demander à l'utilisateur. Vidéos en HLG 10 bits.
+
+| Fichier | Durée | Ce que l'image montre |
+|---|---|---|
+| 2660 photo | | panneau Bangalay Sand Forest : forêt rare, du sud de Sydney au sud de Bega ; environ 100 ans pour qu'un creux d'arbre serve au petit possum pygmée |
+| 2661 photo | | crique de sable, rochers dans l'écume, branches au premier plan |
+| 2662 photo | | même crique, plus dégagée (la meilleure des deux) |
+| 2663 mov | 10,9 s | crique et rochers (0 à 1 s), zoom sur la roche claire (2 à 3 s), rochers dans l'eau turquoise (4 à 5 s), mer et ville au loin (6 s), retour sur les rochers (8 à 10 s) |
+| 2664 mov | 8,0 s | panoramique vers la gauche à travers les arbres ; mer souvent cachée |
+| 2665 mov | 9,1 s | même vue dans l'autre sens, finit dégagée sur le rocher ocre et le cap (6 à 9 s) |
+
+## Repères
+
+- Compteur donné par l'utilisateur : 1228 km en fin de journée, non loin de Bermagui ; 1003 à la fin du jour 4, soit 225 km.
+- Teasing du jour 4 à payer : « Demain… on change d'État » et les falaises orange et blanches (Pinnacles). Texte dans la branche `claude/pensive-fermat-te4iml` (demande 23, pas encore dans `main`) : partir de cette branche pour le montage.
+- Aucun plan de drone ni de route dans les rushes reçus.
+
+## Faits relevés
+
+- Pinnacles : boucle d'environ 1,1 km (trailhiking.com.au), Beowa National Park, secteur Pambula-Haycock au sud de Pambula (NSW National Parks) ; donc au nord d'Eden. Âge de 65 millions d'années donné par VisitNSW seulement.
+- Tathra Wharf : seul quai en bois en pleine mer de l'époque des vapeurs côtiers encore debout sur la côte est (Engineers Australia) ; Crown Lands dit seulement « un des rares ». Rouvert après réparation le 14 août 2024 au plus tard (Crown Lands).
+
+## Lendemain (jour 6, 11 déc. 2026, pour le teasing) : rushes/MS_J6/
+
+Programme donné : piscine creusée dans la roche de Bermagui, Camel Rock, Bar Rock et Australia Rock, Warden Head Lighthouse, Tianjara Falls (sans eau).
+
+| Fichier | Durée | Ce que l'image montre |
+|---|---|---|
+| 2671 mov | 9,8 s | vagues, puis piscine d'eau de mer turquoise dans les rochers (2 à 8 s), petit bassin à côté |
+| 2678 mov | 11,9 s | ses pas dans le sable (0 à 4 s), plage, puis Camel Rock, zoom (6 à 12 s) |
+| 2683 photo | | Australia Rock : trou dans la roche, vague turquoise derrière |
+| 2689 mov | 10,9 s | phare blanc de Warden Head (0 à 4 s), puis belvédère et mer |
+| 2692 mov | 8,1 s | Tianjara Falls à sec : falaise, forêt, vallée |
