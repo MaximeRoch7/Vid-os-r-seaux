@@ -5,6 +5,9 @@ set -e
 cd "$(dirname "$0")"
 K="$PWD/kit"
 
+# nettoyage des fichiers livrés (kit/outils/nettoie.py)
+command -v exiftool >/dev/null && command -v qpdf >/dev/null || { apt-get update -qq; apt-get install -y -qq libimage-exiftool-perl qpdf; }
+
 pip install --break-system-packages -q torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
 pip install --break-system-packages -q "earshot[listen,measure,images] @ git+https://github.com/Leonxlnx/earshot@v1.0.0"
 pip install --break-system-packages -q librosa soxr pyloudnorm scikit-learn rapidocr_onnxruntime pywhispercpp "rembg[cpu]" uniface gdown pyshp pillow-heif
